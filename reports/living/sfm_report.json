@@ -7,82 +7,82 @@
   "registered_panoramas": 7,
   "registration_percentage": 100.0,
   "total_crops": 126,
-  "registered_crops": 126,
-  "total_3d_points": 10448,
-  "mean_reprojection_error_px": 0.8139,
+  "registered_crops": 108,
+  "total_3d_points": 6247,
+  "mean_reprojection_error_px": 0.7945,
   "number_of_components": 1,
-  "mean_nearest_neighbour_distance_model_units": 1.181,
-  "max_gap_distance_model_units": 2.355,
+  "mean_nearest_neighbour_distance_model_units": 1.85,
+  "max_gap_distance_model_units": 2.627,
   "panorama_details": {
     "back_left": {
-      "registered_crops_count": 18,
+      "registered_crops_count": 9,
       "position_model_xyz": [
-        -3.702,
-        0.466,
-        -0.292
+        -3.655,
+        -0.108,
+        -0.226
       ],
-      "nearest_neighbor": "back_right",
-      "nearest_neighbor_distance": 2.355
+      "nearest_neighbor": "back_middle",
+      "nearest_neighbor_distance": 0.755
     },
     "back_middle": {
       "registered_crops_count": 18,
       "position_model_xyz": [
-        -2.05,
-        -1.006,
-        1.608
+        -3.495,
+        0.382,
+        0.326
       ],
-      "nearest_neighbor": "back_right",
-      "nearest_neighbor_distance": 0.763
+      "nearest_neighbor": "back_left",
+      "nearest_neighbor_distance": 0.755
     },
     "back_right": {
       "registered_crops_count": 18,
       "position_model_xyz": [
-        -2.774,
-        -0.849,
-        1.427
+        -2.228,
+        1.548,
+        2.309
       ],
       "nearest_neighbor": "back_middle",
-      "nearest_neighbor_distance": 0.763
+      "nearest_neighbor_distance": 2.627
     },
     "centre": {
       "registered_crops_count": 18,
       "position_model_xyz": [
-        -0.301,
-        0.493,
-        -0.368
+        0.239,
+        0.143,
+        0.278
       ],
       "nearest_neighbor": "front_middle",
-      "nearest_neighbor_distance": 2.077
+      "nearest_neighbor_distance": 2.398
     },
     "front_left": {
-      "registered_crops_count": 18,
+      "registered_crops_count": 9,
       "position_model_xyz": [
-        2.722,
-        0.361,
-        -0.389
+        1.828,
+        -1.946,
+        -2.78
       ],
-      "nearest_neighbor": "front_right",
-      "nearest_neighbor_distance": 0.32
+      "nearest_neighbor": "front_middle",
+      "nearest_neighbor_distance": 2.579
     },
     "front_middle": {
       "registered_crops_count": 18,
       "position_model_xyz": [
-        1.31,
-        1.276,
-        -1.42
+        2.33,
+        -0.541,
+        -0.677
       ],
       "nearest_neighbor": "front_right",
-      "nearest_neighbor_distance": 1.668
+      "nearest_neighbor_distance": 1.917
     },
     "front_right": {
       "registered_crops_count": 18,
       "position_model_xyz": [
-        2.536,
-        0.58,
-        -0.528
+        3.493,
+        0.294,
+        0.599
       ],
-      "nearest_neighbor": "front_left",
-      "nearest_neighbor_distance": 0.32
+      "nearest_neighbor": "front_middle",
+      "nearest_neighbor_distance": 1.917
     }
   },
   "warnings": [],

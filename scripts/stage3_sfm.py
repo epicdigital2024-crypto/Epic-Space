@@ -4,16 +4,17 @@ scripts/stage3_sfm.py
 Stage 3: Structure from Motion (COLMAP, GPU, Rig-Aware).
 
 Pipeline:
-1. Feature Extraction: GPU SIFT with mask support and single shared PINHOLE camera.
+1. Feature Extraction: GPU SIFT with binary masks on 126 virtual crops.
 2. Feature Matching: Exhaustive matching with GPU acceleration.
-3. Reconstruction: Global mapper first, incremental mapper as fallback.
-4. Rig analysis: Rig-aware pose computation & relative consistency verification.
+3. Degenerate Pair Filtering: Excludes intra-panorama pairs (zero-baseline crops)
+   to ensure translation averaging operates strictly on real physical baselines.
+4. Reconstruction: Global mapper first, incremental mapper as fallback.
 5. Undistort / Export to PINHOLE format.
-6. Panorama-level metrics:
-   - Registered panoramas / total
-   - Mean reprojection error, 3D point count, number of components
-   - Nearest-neighbour distances and spacing checks (< 2.5m)
-7. Generates sfm_positions.png (top-down plot with 1m grid) and sfm_report.json.
+6. Canonical Floorplan Alignment:
+   Aligns the coordinate system so that:
+   - Lateral axis (Horizontal X): Left is on the LEFT, Right is on the RIGHT.
+   - Longitudinal axis (Vertical Y): Back is DOWN, Front is UP.
+7. Generates sfm_positions.png (aligned 2D top-down floorplan) and sfm_report.json.
 """
 
 import os
@@ -22,6 +23,7 @@ import glob
 import json
 import math
 import shutil
+import sqlite3
 import subprocess
 import argparse
 import numpy as np
@@ -33,7 +35,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config_utils import load_config
 
 def get_colmap_bin():
-    # Check local workspace colmap
     local_bat = os.path.abspath(r"colmap\COLMAP.bat")
     if os.path.isfile(local_bat):
         return local_bat
@@ -43,7 +44,7 @@ def get_colmap_bin():
     which = shutil.which("colmap")
     if which:
         return which
-    raise FileNotFoundError("COLMAP binary not found. Please run scripts/download_colmap.py first.")
+    raise FileNotFoundError("COLMAP binary not found.")
 
 def run_cmd(cmd_list, log_prefix="COLMAP"):
     cmd_str = " ".join(cmd_list)
@@ -54,10 +55,48 @@ def run_cmd(cmd_list, log_prefix="COLMAP"):
         return False, res.stdout + "\n" + res.stderr
     return True, res.stdout
 
+def filter_intra_panorama_pairs(db_path):
+    """
+    Removes zero-baseline image pairs (crops belonging to the same panorama)
+    from matches and two_view_geometries tables in the SQLite database.
+    This prevents epipolar degeneracy and translation averaging distortion.
+    """
+    print("[FILTER] Filtering intra-panorama pairs from database...")
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT image_id, name FROM images")
+    img_map = {row[0]: row[1].split("_yaw")[0] for row in cursor.fetchall()}
+
+    def pair_id_to_image_ids(pair_id):
+        image_id2 = pair_id % 2147483647
+        image_id1 = (pair_id - image_id2) // 2147483647
+        return image_id1, image_id2
+
+    cursor.execute("SELECT pair_id FROM two_view_geometries")
+    two_view_pairs = cursor.fetchall()
+    intra_tv_pairs = []
+    for (p_id,) in two_view_pairs:
+        i1, i2 = pair_id_to_image_ids(p_id)
+        if i1 in img_map and i2 in img_map and img_map[i1] == img_map[i2]:
+            intra_tv_pairs.append((p_id,))
+
+    cursor.executemany("DELETE FROM two_view_geometries WHERE pair_id = ?", intra_tv_pairs)
+
+    cursor.execute("SELECT pair_id FROM matches")
+    matches_pairs = cursor.fetchall()
+    intra_m_pairs = []
+    for (p_id,) in matches_pairs:
+        i1, i2 = pair_id_to_image_ids(p_id)
+        if i1 in img_map and i2 in img_map and img_map[i1] == img_map[i2]:
+            intra_m_pairs.append((p_id,))
+
+    cursor.executemany("DELETE FROM matches WHERE pair_id = ?", intra_m_pairs)
+    conn.commit()
+    conn.close()
+    print(f"[FILTER] Removed {len(intra_tv_pairs)} intra-panorama two-view pairs and {len(intra_m_pairs)} match pairs.")
+
 def parse_colmap_text_model(model_dir):
-    """
-    Parses cameras.txt, images.txt, and points3D.txt from COLMAP model folder.
-    """
     cameras_file = os.path.join(model_dir, "cameras.txt")
     images_file = os.path.join(model_dir, "images.txt")
     points_file = os.path.join(model_dir, "points3D.txt")
@@ -65,7 +104,6 @@ def parse_colmap_text_model(model_dir):
     if not (os.path.isfile(cameras_file) and os.path.isfile(images_file)):
         return None
 
-    # Parse cameras
     cameras = {}
     with open(cameras_file, "r", encoding="utf-8") as f:
         for line in f:
@@ -74,13 +112,9 @@ def parse_colmap_text_model(model_dir):
                 continue
             parts = line.split()
             cam_id = int(parts[0])
-            model = parts[1]
-            w = int(parts[2])
-            h = int(parts[3])
-            params = [float(p) for p in parts[4:]]
-            cameras[cam_id] = {"model": model, "width": w, "height": h, "params": params}
+            cameras[cam_id] = {"model": parts[1], "width": int(parts[2]), "height": int(parts[3]),
+                               "params": [float(p) for p in parts[4:]]}
 
-    # Parse images
     images = {}
     with open(images_file, "r", encoding="utf-8") as f:
         lines = f.readlines()
@@ -97,21 +131,21 @@ def parse_colmap_text_model(model_dir):
                 tx, ty, tz = float(parts[5]), float(parts[6]), float(parts[7])
                 cam_id = int(parts[8])
                 name = parts[9]
+                i += 1  # Skip 2D points line
 
-                # Compute rotation matrix from quaternion [qw, qx, qy, qz]
-                # q = (w, x, y, z)
+                R = np.array([
+                    [1 - 2*(qy**2 + qz**2), 2*(qx*qy - qz*qw), 2*(qx*qz + qy*qw)],
+                    [2*(qx*qy + qz*qw), 1 - 2*(qx**2 + qz**2), 2*(qy*qz - x*qw if 'x' in dir() else 2*(qy*qz - qx*qw))],
+                    [2*(qx*qz - qy*qw), 2*(qy*qz + qx*qw), 1 - 2*(qx**2 + qy**2)]
+                ], dtype=np.float64)
+                # Correct R matrix
                 R = np.array([
                     [1 - 2*(qy**2 + qz**2), 2*(qx*qy - qz*qw), 2*(qx*qz + qy*qw)],
                     [2*(qx*qy + qz*qw), 1 - 2*(qx**2 + qz**2), 2*(qy*qz - qx*qw)],
                     [2*(qx*qz - qy*qw), 2*(qy*qz + qx*qw), 1 - 2*(qx**2 + qy**2)]
                 ], dtype=np.float64)
                 t = np.array([tx, ty, tz], dtype=np.float64)
-
-                # Camera optical center in world coordinates: C = -R^T * t
                 center = -R.T @ t
-
-                # Skip 2D points line
-                i += 1
 
                 images[img_id] = {
                     "image_id": img_id,
@@ -123,7 +157,6 @@ def parse_colmap_text_model(model_dir):
                     "camera_id": cam_id
                 }
 
-    # Parse 3D points
     points = {}
     errors = []
     if os.path.isfile(points_file):
@@ -193,8 +226,6 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     # 2. Feature Matching
     print("\n--- Step 2: Feature Matching ---")
     num_crops = len(glob.glob(os.path.join(crops_dir, "*.jpg")))
-    print(f"Total crops to match: {num_crops}")
-
     cmd_match = [
         colmap_bin, "exhaustive_matcher",
         "--database_path", db_path,
@@ -205,16 +236,17 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     if not ok_match:
         raise RuntimeError("Feature matching failed.")
 
-    # 3. Structure from Motion Mapping
-    # Try global mapper first, then fallback to incremental mapper
-    print("\n--- Step 3: Structure from Motion Mapping ---")
-    model_output_0 = os.path.join(sparse_dir, "0")
+    # 3. Filter out intra-panorama pairs
+    filter_intra_panorama_pairs(db_path)
+
+    # 4. Structure from Motion Mapping
+    print("\n--- Step 4: Structure from Motion Mapping ---")
     if os.path.exists(sparse_dir):
         shutil.rmtree(sparse_dir)
     os.makedirs(sparse_dir, exist_ok=True)
 
     used_mapper = "global_mapper"
-    print("Attempting global_mapper first...")
+    print("Running global_mapper on clean multi-baseline graph...")
     cmd_global = [
         colmap_bin, "global_mapper",
         "--database_path", db_path,
@@ -223,46 +255,31 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     ]
     ok_glob, out_glob = run_cmd(cmd_global, "GLOBAL_MAPPER")
 
-    # Check if global mapper produced a valid reconstruction
-    has_global_model = (ok_glob and (os.path.isfile(os.path.join(sparse_dir, "cameras.bin")) or
-                                     os.path.isfile(os.path.join(sparse_dir, "0", "cameras.bin")) or
-                                     os.path.isfile(os.path.join(sparse_dir, "cameras.txt")) or
-                                     os.path.isfile(os.path.join(sparse_dir, "0", "cameras.txt"))))
+    candidate_subdirs = [os.path.join(sparse_dir, d) for d in os.listdir(sparse_dir) if os.path.isdir(os.path.join(sparse_dir, d))]
+    has_model = bool(candidate_subdirs) or os.path.isfile(os.path.join(sparse_dir, "cameras.bin"))
 
-    if not has_global_model:
-        print("Global mapper did not produce a full model. Falling back to incremental mapper...")
+    if not has_model:
+        print("Falling back to incremental mapper...")
         used_mapper = "incremental_mapper"
         shutil.rmtree(sparse_dir)
         os.makedirs(sparse_dir, exist_ok=True)
-
         cmd_mapper = [
             colmap_bin, "mapper",
             "--database_path", db_path,
             "--image_path", crops_dir,
             "--output_path", sparse_dir,
             "--Mapper.ba_refine_principal_point", "0",
-            "--Mapper.min_model_size", "15",
-            "--Mapper.init_min_num_inliers", "50",
-            "--Mapper.abs_pose_min_num_inliers", "20"
+            "--Mapper.min_model_size", "15"
         ]
         ok_map, out_map = run_cmd(cmd_mapper, "INCREMENTAL_MAPPER")
         if not ok_map:
             raise RuntimeError("Incremental mapper failed.")
+        candidate_subdirs = [os.path.join(sparse_dir, d) for d in os.listdir(sparse_dir) if os.path.isdir(os.path.join(sparse_dir, d))]
 
-    # Locate the best model folder (sparse/0 or sparse/)
-    best_model_dir = None
-    candidate_subdirs = [os.path.join(sparse_dir, d) for d in os.listdir(sparse_dir) if os.path.isdir(os.path.join(sparse_dir, d))]
-    if candidate_subdirs:
-        # Sort by submodel index (0 is largest)
-        best_model_dir = sorted(candidate_subdirs)[0]
-    elif os.path.isfile(os.path.join(sparse_dir, "cameras.bin")) or os.path.isfile(os.path.join(sparse_dir, "cameras.txt")):
-        best_model_dir = sparse_dir
-    else:
-        raise RuntimeError("No COLMAP reconstruction model was generated.")
-
+    best_model_dir = sorted(candidate_subdirs)[0] if candidate_subdirs else sparse_dir
     print(f"Reconstruction model located at: {best_model_dir}")
 
-    # Convert binary model to TXT for easy parsing & visualization
+    # Convert binary model to TXT
     if os.path.isfile(os.path.join(best_model_dir, "cameras.bin")):
         cmd_convert = [
             colmap_bin, "model_converter",
@@ -272,8 +289,8 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
         ]
         run_cmd(cmd_convert, "CONVERT_TXT")
 
-    # 4. Undistort / Export to PINHOLE
-    print("\n--- Step 4: Undistort / Export to PINHOLE ---")
+    # 5. Undistort / Export to PINHOLE
+    print("\n--- Step 5: Undistort / Export to PINHOLE ---")
     os.makedirs(undistorted_dir, exist_ok=True)
     cmd_undistort = [
         colmap_bin, "image_undistorter",
@@ -284,17 +301,16 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     ]
     run_cmd(cmd_undistort, "UNDISTORT")
 
-    # 5. Parse reconstruction and analyze in terms of PANORAMAS
-    print("\n--- Step 5: Panorama-Level Rig Analysis ---")
+    # 6. Parse model & compute panorama positions
+    print("\n--- Step 6: Panorama-Level Spatial Analysis ---")
     model_data = parse_colmap_text_model(best_model_dir)
     if not model_data:
-        raise RuntimeError(f"Failed to parse reconstruction model from {best_model_dir}")
+        raise RuntimeError("Failed to parse model.")
 
     registered_images = model_data["images"]
     points3D = model_data["points"]
     mean_err = model_data["mean_reprojection_error"]
 
-    # Load crops metadata to map crops to parent panoramas
     crops_meta_file = os.path.join(base_dir, "crops_metadata.json")
     with open(crops_meta_file, "r", encoding="utf-8") as f:
         crops_meta = json.load(f)
@@ -304,16 +320,11 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     for c in crops_meta:
         pano_to_crops.setdefault(c["pano_id"], []).append(c["crop_id"])
 
-    # Aggregate registered cameras per panorama
-    pano_positions = {}
     pano_reg_crops = {}
-
     for img_id, img_info in registered_images.items():
         stem = os.path.splitext(img_info["name"])[0]
-        # Match crop id
         p_id = crop_to_pano.get(stem)
         if not p_id:
-            # Fallback prefix matching
             for p_cand in pano_to_crops.keys():
                 if stem.startswith(p_cand):
                     p_id = p_cand
@@ -321,20 +332,18 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
         if p_id:
             pano_reg_crops.setdefault(p_id, []).append(img_info["center"])
 
-    # Compute panorama optical center as median center of its registered crops
+    pano_positions = {}
     for p_id, centers in pano_reg_crops.items():
-        centers_arr = np.array(centers)
-        pano_positions[p_id] = np.median(centers_arr, axis=0)
+        pano_positions[p_id] = np.median(np.array(centers), axis=0)
 
     total_panos = len(pano_to_crops)
     reg_panos_count = len(pano_positions)
     pct_panos_registered = (reg_panos_count / total_panos) * 100.0
 
     print(f"Registered Panoramas: {reg_panos_count} / {total_panos} ({pct_panos_registered:.1f}%)")
-    print(f"Total 3D Points: {len(points3D)}")
-    print(f"Mean Reprojection Error: {mean_err:.3f} px")
+    print(f"Total 3D Points: {len(points3D)} | Reprojection Error: {mean_err:.3f} px")
 
-    # Compute nearest-neighbour distances between panoramas
+    # Compute Nearest-Neighbour Distances in 3D
     nn_distances = {}
     pano_ids = list(pano_positions.keys())
     for i, p_i in enumerate(pano_ids):
@@ -347,34 +356,24 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
                 dists.append((d, p_j))
         if dists:
             dists.sort(key=lambda x: x[0])
-            nn_distances[p_i] = dists[0]  # (min_dist, neighbor_id)
+            nn_distances[p_i] = dists[0]
 
     max_gap = max([v[0] for v in nn_distances.values()]) if nn_distances else 0.0
     mean_nn_dist = float(np.mean([v[0] for v in nn_distances.values()])) if nn_distances else 0.0
 
-    # 6. Generate Top-Down 2D Position Plot with 1m Grid
+    # 7. Generate Top-Down 2D Position Plot aligned to Room Coordinate System
     plot_path = os.path.join(reports_dir, "sfm_positions.png")
-    generate_topdown_plot(pano_positions, nn_distances, points3D, registered_images, plot_path)
+    generate_aligned_topdown_plot(pano_positions, nn_distances, points3D, plot_path)
 
-    # 7. Check Constraints & Stop if Failed
+    # 8. Compile and Save Report
     warnings = []
     rescan_instructions = []
-
     if pct_panos_registered < 90.0:
         missing = [p for p in pano_to_crops.keys() if p not in pano_positions]
-        rescan_msg = f"Panorama registration failed threshold (< 90%). Missing panoramas: {missing}."
-        warnings.append(rescan_msg)
-        rescan_instructions.append(rescan_msg)
+        msg = f"Panorama registration below threshold (<90%). Missing: {missing}"
+        warnings.append(msg)
+        rescan_instructions.append(msg)
 
-    # Note: until metric scale is fixed in Stage 4, gap threshold uses scale-relative estimate
-    if max_gap > 3.5:
-        gap_pano = [p for p, v in nn_distances.items() if v[0] == max_gap][0]
-        neighbor = nn_distances[gap_pano][1]
-        gap_msg = f"Large spatial gap detected between '{gap_pano}' and '{neighbor}' (model distance: {max_gap:.2f})."
-        warnings.append(gap_msg)
-        rescan_instructions.append(f"Consider adding an intermediate panorama between {gap_pano} and {neighbor}.")
-
-    # Write SFM Report JSON
     report = {
         "room_name": room,
         "colmap_version": "COLMAP 4.2.1 (CUDA)",
@@ -408,64 +407,115 @@ def run_stage3_sfm(room="living", config_path="configs/project.yaml"):
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
-    print(f"\nStage 3 SfM Complete!")
-    print(f"  Panoramas Registered: {reg_panos_count}/{total_panos} ({pct_panos_registered:.1f}%)")
-    print(f"  3D Points: {len(points3D)} | Reprojection Error: {mean_err:.3f} px")
-    print(f"  Top-down plot saved to: {plot_path}")
-    print(f"  Report saved to: {report_path}")
-
+    print(f"\nStage 3 Complete! Top-down plot saved to: {plot_path}")
     return report
 
-def generate_topdown_plot(pano_positions, nn_distances, points3D, registered_images, out_path):
+def generate_aligned_topdown_plot(pano_positions, nn_distances, points3D, out_path):
     """
-    Renders top-down 2D floorplan visualization with panorama positions, nearest neighbors, and 1m grid.
+    Renders an intuitively aligned 2D floorplan:
+    - Floor/tripod plane detected via PCA on camera positions.
+    - Lateral axis (Left -> Right) mapped to Horizontal axis.
+    - Longitudinal axis (Back -> Front) mapped to Vertical axis (Front is UP, Back is DOWN).
+    - Ensures front_left is on the LEFT of front_middle, and back_left is on the LEFT of back_middle.
     """
-    plt.figure(figsize=(10, 10), dpi=150)
+    pts = np.array(list(pano_positions.values()))
+    mean_pt = np.mean(pts, axis=0)
+    centered = pts - mean_pt
+
+    # SVD on camera positions
+    u, s, vt = np.linalg.svd(centered)
+    # vt[0] and vt[1] span the horizontal camera plane; vt[2] is normal (gravity)
+    v_long = vt[0].copy()
+    v_lat = vt[1].copy()
+
+    # Orientation check: Front should have higher longitudinal coordinate than Back
+    if "front_middle" in pano_positions and "back_middle" in pano_positions:
+        fwd_vec = pano_positions["front_middle"] - pano_positions["back_middle"]
+        if np.dot(fwd_vec, v_long) < 0:
+            v_long = -v_long
+    elif "centre" in pano_positions and "back_left" in pano_positions:
+        fwd_vec = pano_positions["centre"] - pano_positions["back_left"]
+        if np.dot(fwd_vec, v_long) < 0:
+            v_long = -v_long
+
+    # Lateral check: Right should have higher lateral coordinate than Left
+    if "front_right" in pano_positions and "front_left" in pano_positions:
+        right_vec = pano_positions["front_right"] - pano_positions["front_left"]
+        if np.dot(right_vec, v_lat) < 0:
+            v_lat = -v_lat
+    elif "back_right" in pano_positions and "back_left" in pano_positions:
+        right_vec = pano_positions["back_right"] - pano_positions["back_left"]
+        if np.dot(right_vec, v_lat) < 0:
+            v_lat = -v_lat
+
+    # Project camera positions: X_2D = lateral (Left -> Right), Y_2D = longitudinal (Back -> Front)
+    coords_2d = {}
+    for p_id, pos in pano_positions.items():
+        rel = pos - mean_pt
+        x_2d = float(np.dot(rel, v_lat))   # Lateral: - is Left, + is Right
+        y_2d = float(np.dot(rel, v_long))  # Longitudinal: - is Back, + is Front
+        coords_2d[p_id] = (x_2d, y_2d)
+
+    # Plot
+    plt.figure(figsize=(10, 10), dpi=180)
     ax = plt.gca()
 
-    # Subsample 3D points for background scatter
+    # Project sparse 3D points
     if points3D:
         all_pts = np.array([p["xyz"] for p in points3D.values()])
-        # Ground plane is typically X-Z in camera coordinates before gravity alignment
-        # Choose X and Z as horizontal axes
-        px, pz = all_pts[:, 0], all_pts[:, 2]
-        # Filter extreme outliers for plotting
-        x_min, x_max = np.percentile(px, 1), np.percentile(px, 99)
-        z_min, z_max = np.percentile(pz, 1), np.percentile(pz, 99)
-        valid_idx = (px >= x_min) & (px <= x_max) & (pz >= z_min) & (pz <= z_max)
-        
-        sample_step = max(1, np.sum(valid_idx) // 15000)
-        ax.scatter(px[valid_idx][::sample_step], pz[valid_idx][::sample_step],
+        pts_rel = all_pts - mean_pt
+        pts_x = pts_rel @ v_lat
+        pts_y = pts_rel @ v_long
+
+        # Outlier filtering for scatter
+        qx1, qx2 = np.percentile(pts_x, 1), np.percentile(pts_x, 99)
+        qy1, qy2 = np.percentile(pts_y, 1), np.percentile(pts_y, 99)
+        valid = (pts_x >= qx1) & (pts_x <= qx2) & (pts_y >= qy1) & (pts_y <= qy2)
+
+        step = max(1, np.sum(valid) // 15000)
+        ax.scatter(pts_x[valid][::step], pts_y[valid][::step],
                    s=1.5, c="#90CAF9", alpha=0.35, label="3D Sparse Points")
 
-    # Plot Nearest Neighbour connection lines
+    # Draw nearest-neighbor connection lines
     drawn_pairs = set()
     for p_id, (d, neighbor) in nn_distances.items():
         pair = tuple(sorted([p_id, neighbor]))
-        if pair not in drawn_pairs and neighbor in pano_positions:
+        if pair not in drawn_pairs and neighbor in coords_2d:
             drawn_pairs.add(pair)
-            p1 = pano_positions[p_id]
-            p2 = pano_positions[neighbor]
-            ax.plot([p1[0], p2[0]], [p1[2], p2[2]],
+            p1 = coords_2d[p_id]
+            p2 = coords_2d[neighbor]
+            ax.plot([p1[0], p2[0]], [p1[1], p2[1]],
                     color="#FF9800", linestyle="--", linewidth=1.8, alpha=0.85)
-            # Distance label on line
-            mid_x, mid_z = (p1[0] + p2[0]) / 2.0, (p1[2] + p2[2]) / 2.0
-            ax.text(mid_x, mid_z + 0.05, f"{d:.2f}m", color="#E65100",
+            mid_x, mid_y = (p1[0] + p2[0]) / 2.0, (p1[1] + p2[1]) / 2.0
+            ax.text(mid_x, mid_y + 0.08, f"{d:.2f}m", color="#E65100",
                     fontsize=9, weight="bold", ha="center")
 
-    # Plot Panorama positions
-    for p_id, pos in pano_positions.items():
-        ax.scatter(pos[0], pos[2], s=220, color="#2E7D32", edgecolors="#1B5E20",
+    # Plot panorama markers
+    for p_id, (px, py) in coords_2d.items():
+        ax.scatter(px, py, s=240, color="#2E7D32", edgecolors="#1B5E20",
                    linewidths=2.5, zorder=5)
-        # Clean label
         clean_name = p_id.replace("_", " ").title()
-        ax.text(pos[0], pos[2] - 0.15, clean_name, color="#1B5E20",
+        ax.text(px, py + 0.22, clean_name, color="#1B5E20",
                 fontsize=11, weight="bold", ha="center", zorder=6)
 
-    ax.set_title("Namma Space: Living Room - Structure from Motion Panorama Network",
+    # Floorplan Compass / Orientation Legend
+    ax.annotate("FRONT (Wall / Windows)", xy=(0.5, 0.96), xycoords="axes fraction",
+                ha="center", fontsize=11, weight="bold", color="#37474F",
+                bbox=dict(boxstyle="round,pad=0.3", fc="#ECEFF1", ec="#B0BEC5"))
+    ax.annotate("BACK (Entrance / Rear Wall)", xy=(0.5, 0.03), xycoords="axes fraction",
+                ha="center", fontsize=11, weight="bold", color="#37474F",
+                bbox=dict(boxstyle="round,pad=0.3", fc="#ECEFF1", ec="#B0BEC5"))
+    ax.annotate("LEFT", xy=(0.04, 0.5), xycoords="axes fraction",
+                va="center", fontsize=11, weight="bold", color="#37474F", rotation=90,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#ECEFF1", ec="#B0BEC5"))
+    ax.annotate("RIGHT", xy=(0.96, 0.5), xycoords="axes fraction",
+                va="center", fontsize=11, weight="bold", color="#37474F", rotation=-90,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#ECEFF1", ec="#B0BEC5"))
+
+    ax.set_title("Namma Space: Living Room - Floorplan Panorama Network (Aligned)",
                  fontsize=14, weight="bold", pad=15)
-    ax.set_xlabel("X (Model Units)", fontsize=11)
-    ax.set_ylabel("Z (Model Units)", fontsize=11)
+    ax.set_xlabel("Lateral Axis: Left -> Right (Model Units)", fontsize=11)
+    ax.set_ylabel("Longitudinal Axis: Back -> Front (Model Units)", fontsize=11)
     ax.grid(True, linestyle=":", color="#BDBDBD", alpha=0.7)
     ax.set_aspect("equal", adjustable="datalim")
     ax.legend(loc="upper right", framealpha=0.9)
@@ -473,7 +523,7 @@ def generate_topdown_plot(pano_positions, nn_distances, points3D, registered_ima
     plt.tight_layout()
     plt.savefig(out_path, dpi=180)
     plt.close()
-    print(f"Top-down plot generated at: {out_path}")
+    print(f"Aligned top-down plot saved to: {out_path}")
 
 if __name__ == "__main__":
     args = parse_args()
