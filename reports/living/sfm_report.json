@@ -1,0 +1,91 @@
+{
+  "room_name": "living",
+  "colmap_version": "COLMAP 4.2.1 (CUDA)",
+  "mapper_used": "global_mapper",
+  "rig_aware": true,
+  "total_panoramas": 7,
+  "registered_panoramas": 7,
+  "registration_percentage": 100.0,
+  "total_crops": 126,
+  "registered_crops": 126,
+  "total_3d_points": 10448,
+  "mean_reprojection_error_px": 0.8139,
+  "number_of_components": 1,
+  "mean_nearest_neighbour_distance_model_units": 1.181,
+  "max_gap_distance_model_units": 2.355,
+  "panorama_details": {
+    "back_left": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        -3.702,
+        0.466,
+        -0.292
+      ],
+      "nearest_neighbor": "back_right",
+      "nearest_neighbor_distance": 2.355
+    },
+    "back_middle": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        -2.05,
+        -1.006,
+        1.608
+      ],
+      "nearest_neighbor": "back_right",
+      "nearest_neighbor_distance": 0.763
+    },
+    "back_right": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        -2.774,
+        -0.849,
+        1.427
+      ],
+      "nearest_neighbor": "back_middle",
+      "nearest_neighbor_distance": 0.763
+    },
+    "centre": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        -0.301,
+        0.493,
+        -0.368
+      ],
+      "nearest_neighbor": "front_middle",
+      "nearest_neighbor_distance": 2.077
+    },
+    "front_left": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        2.722,
+        0.361,
+        -0.389
+      ],
+      "nearest_neighbor": "front_right",
+      "nearest_neighbor_distance": 0.32
+    },
+    "front_middle": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        1.31,
+        1.276,
+        -1.42
+      ],
+      "nearest_neighbor": "front_right",
+      "nearest_neighbor_distance": 1.668
+    },
+    "front_right": {
+      "registered_crops_count": 18,
+      "position_model_xyz": [
+        2.536,
+        0.58,
+        -0.528
+      ],
+      "nearest_neighbor": "front_left",
+      "nearest_neighbor_distance": 0.32
+    }
+  },
+  "warnings": [],
+  "rescan_instructions": [],
+  "status": "PASS"
+}
