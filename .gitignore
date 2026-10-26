@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+venv/
+env/
+*.egg-info/
+
+# Outputs and large cache
+outputs/
+reports/*.png
+reports/*.jpg
+reports/*.jpeg
+!reports/.gitkeep
+data/processed/
+data/crops/
+scene/visual/
+scene/visual_to_world.json
+
+# IDE
+.vscode/
+.idea/

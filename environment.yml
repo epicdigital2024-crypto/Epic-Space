@@ -1,0 +1,26 @@
+name: namma-space
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11.9
+  - pip=24.0
+  - cudatoolkit=12.4
+  - pytorch=2.4.0
+  - torchvision=0.19.0
+  - pytorch-cuda=12.4
+  - numpy=1.26.4
+  - scipy=1.14.1
+  - pillow=10.4.0
+  - matplotlib=3.9.2
+  - pyyaml=6.0.2
+  - colmap=3.9.1
+  - pip:
+      - opencv-python==4.10.0.84
+      - trimesh==4.4.7
+      - tqdm==4.66.5
+      - plyfile==1.0.3
+      - gsplat==1.4.0
+      - nerfstudio==1.1.4
