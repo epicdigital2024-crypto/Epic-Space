@@ -418,6 +418,7 @@ def generate_aligned_topdown_plot(pano_positions, nn_distances, points3D, out_pa
     - Longitudinal axis (Back -> Front) mapped to Vertical axis (Front is UP, Back is DOWN).
     - Ensures front_left is on the LEFT of front_middle, and back_left is on the LEFT of back_middle.
     """
+    pano_positions = {k: np.array(v, dtype=np.float64) for k, v in pano_positions.items()}
     pts = np.array(list(pano_positions.values()))
     mean_pt = np.mean(pts, axis=0)
     centered = pts - mean_pt
@@ -517,7 +518,20 @@ def generate_aligned_topdown_plot(pano_positions, nn_distances, points3D, out_pa
     ax.set_xlabel("Lateral Axis: Left -> Right (Model Units)", fontsize=11)
     ax.set_ylabel("Longitudinal Axis: Back -> Front (Model Units)", fontsize=11)
     ax.grid(True, linestyle=":", color="#BDBDBD", alpha=0.7)
-    ax.set_aspect("equal", adjustable="datalim")
+
+    # Set generous margins so camera nodes and labels have ample breathing room (no over-zoom)
+    all_x = [pt[0] for pt in coords_2d.values()]
+    all_y = [pt[1] for pt in coords_2d.values()]
+    if points3D and np.any(valid):
+        all_x.extend(pts_x[valid][::step].tolist())
+        all_y.extend(pts_y[valid][::step].tolist())
+    x_min, x_max = min(all_x), max(all_x)
+    y_min, y_max = min(all_y), max(all_y)
+    pad_x = max(1.8, 0.22 * (x_max - x_min))
+    pad_y = max(1.8, 0.22 * (y_max - y_min))
+    ax.set_xlim(x_min - pad_x, x_max + pad_x)
+    ax.set_ylim(y_min - pad_y, y_max + pad_y)
+    ax.set_aspect("equal", adjustable="box")
     ax.legend(loc="upper right", framealpha=0.9)
 
     plt.tight_layout()

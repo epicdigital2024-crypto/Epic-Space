@@ -85,6 +85,8 @@ def check_colmap():
     colmap_bin = shutil.which("colmap")
     # Common local search paths
     search_dirs = [
+        os.path.abspath("colmap"),
+        os.path.abspath("colmap/bin"),
         r"C:\Program Files\COLMAP",
         r"C:\Program Files (x86)\COLMAP",
         r"C:\colmap",

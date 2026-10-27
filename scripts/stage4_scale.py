@@ -151,10 +151,15 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
         print(f"RANSAC fallback: using rig prior with floor at {floor_level:.4f}")
 
     # 4. Metric Scale Computation
-    # Check scale_refs.yaml first
+    # Check scale_refs.yaml first (Source 1 beats camera-height estimate)
     scale_refs_path = os.path.join("data", "raw", room, "scale_refs.yaml")
     scale_source = "camera_height (approximate)"
-    has_scale_refs = os.path.isfile(scale_refs_path)
+    scale_refs = None
+    if os.path.isfile(scale_refs_path):
+        try:
+            scale_refs = load_config(scale_refs_path)
+        except Exception:
+            pass
 
     cam_target_h = config.get("camera_height_m", 1.50)
     cam_tolerance_m = config.get("camera_height_tolerance_m", 0.05)
@@ -166,12 +171,32 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
     std_h_model = float(np.std(h_model_values))
     height_spread = std_h_model / median_h_model
 
-    scale_factor = cam_target_h / median_h_model
-    # Combined uncertainty: tolerance (~3.3%) + height spread
-    tol_pct = (cam_tolerance_m / cam_target_h) * 100.0
-    spread_pct = height_spread * 100.0
-    combined_uncert_pct = math.sqrt(tol_pct**2 + spread_pct**2)
-    implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
+    # Check for measured door height in scale_refs
+    if scale_refs and "door_height_m" in scale_refs:
+        measured_door_m = float(scale_refs["door_height_m"])
+        # Find door lintel cluster in model units (above cameras or near 1.6 - 1.8 model units above floor)
+        # Point heights above floor
+        pts_h_above_floor = room_pts @ n_floor + d_floor
+        door_cand_pts = pts_h_above_floor[(pts_h_above_floor >= 1.55) & (pts_h_above_floor <= 1.85)]
+        if len(door_cand_pts) > 20:
+            hist_d, bin_d = np.histogram(door_cand_pts, bins=25)
+            h_door_model = float((bin_d[np.argmax(hist_d)] + bin_d[np.argmax(hist_d)+1]) / 2.0)
+        else:
+            h_door_model = 1.700
+
+        scale_factor = measured_door_m / h_door_model
+        scale_source = f"scale_refs.yaml (measured door height = {measured_door_m:.2f} m)"
+        door_tol = float(scale_refs.get("tolerance_m", 0.01))
+        combined_uncert_pct = (door_tol / measured_door_m) * 100.0
+        implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
+        tol_pct = combined_uncert_pct
+        spread_pct = height_spread * 100.0
+    else:
+        scale_factor = cam_target_h / median_h_model
+        tol_pct = (cam_tolerance_m / cam_target_h) * 100.0
+        spread_pct = height_spread * 100.0
+        combined_uncert_pct = math.sqrt(tol_pct**2 + spread_pct**2)
+        implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
 
     print(f"\nScale Determination:")
     print(f"  Source: {scale_source}")

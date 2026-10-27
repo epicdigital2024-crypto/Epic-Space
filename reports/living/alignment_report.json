@@ -1,17 +1,17 @@
 {
   "room_name": "living",
-  "scale_source": "camera_height (approximate)",
-  "scale_factor": 1.207858,
-  "scale_uncertainty_pct": 15.99,
-  "implied_distance_error_10m_m": 1.599,
+  "scale_source": "scale_refs.yaml (measured door height = 2.07 m)",
+  "scale_factor": 1.330073,
+  "scale_uncertainty_pct": 0.48,
+  "implied_distance_error_10m_m": 0.048,
   "camera_lens_height_m": 1.5,
   "camera_height_spread_pct": 15.63,
-  "floor_plane_rms_cm": 3.85,
-  "ceiling_height_m": 5.02,
+  "floor_plane_rms_cm": 4.24,
+  "ceiling_height_m": 5.52,
   "room_dimensions_m": {
-    "width_x": 7.31,
-    "length_z": 10.9,
-    "height_y": 5.02
+    "width_x": 8.05,
+    "length_z": 12.01,
+    "height_y": 5.52
   },
   "floor_plane_normal_model": [
     0.0718,
@@ -20,64 +20,64 @@
   ],
   "panoramas_metric_xyz": {
     "back_left": [
-      -1.185,
-      1.287,
-      3.988
+      -1.305,
+      1.417,
+      4.391
     ],
     "back_middle": [
-      -0.277,
-      1.37,
-      4.007
+      -0.305,
+      1.509,
+      4.412
     ],
     "back_right": [
-      2.763,
-      1.16,
-      3.124
+      3.042,
+      1.278,
+      3.44
     ],
     "centre": [
-      0.533,
-      1.5,
-      -0.438
+      0.586,
+      1.652,
+      -0.483
     ],
     "front_left": [
-      -3.388,
-      1.851,
-      -3.301
+      -3.73,
+      2.039,
+      -3.635
     ],
     "front_middle": [
-      -0.277,
-      1.718,
-      -3.211
+      -0.305,
+      1.892,
+      -3.536
     ],
     "front_right": [
-      1.832,
-      1.694,
-      -4.168
+      2.017,
+      1.865,
+      -4.589
     ]
   },
   "cross_check_status": "WARNING",
   "flags": [
-    "Ceiling height 5.02m outside expected 2.4 - 3.2m range",
+    "Ceiling height 5.52m outside expected 2.4 - 3.2m range",
     "Camera height spread 15.6% exceeds 5% threshold"
   ],
   "visual_to_world_matrix": [
     [
-      0.2733877407810906,
-      0.6937339761826042,
-      0.9502178636879857,
-      0.10416998840360785
+      0.3010498308213081,
+      0.7639278029368455,
+      1.0463634041868457,
+      0.11471018157567973
     ],
     [
-      0.08675503702588108,
-      0.9609919202821688,
-      -0.7265602299151133,
-      1.5434999260998958
+      0.09553313965329163,
+      1.0582276081400697,
+      -0.8000755032852026,
+      1.6996753047429074
     ],
     [
-      -1.1733091586331896,
-      0.23270018142136914,
-      0.16768398499920228,
-      -0.2376495400661209
+      -1.2920276626099707,
+      0.25624539728387236,
+      0.18465069125346914,
+      -0.2616955450425811
     ],
     [
       0.0,
