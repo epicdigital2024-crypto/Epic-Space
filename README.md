@@ -1,0 +1,131 @@
+# Namma Space
+
+End-to-end pipeline to reconstruct a room from 360° panoramas into a metric, gravity-aligned 3D Gaussian Splat (3DGS) scene. The workflow goes from panorama QC through Structure-from-Motion (SfM) with COLMAP, metric scaling and alignment, 3DGS training, cleanup, export, and interactive orientation checking.
+
+## Overview
+
+Namma Space takes equirectangular panoramas captured at different positions in a room and produces a navigable, metrically-scaled 3DGS reconstruction. The pipeline is stage-driven, room-scoped (default `living`), and produces structured outputs under `scene/<room>/` plus QC/diagnostic artifacts in `reports/<room>/`.
+
+Key capabilities:
+- Panorama ingest + automated QC (resolution/aspect/EXIF/sharpness/exposure/horizon)
+- Equirectangular to perspective crop generation for SfM
+- COLMAP-based SfM with pose estimation/registration
+- Metric scale estimation and gravity/horizon alignment
+- 3D Gaussian Splatting training
+- Scene cleanup (floater/volume pruning)
+- Export packaging for viewer
+- Web-based orientation/check viewer
+
+## Directory structure
+
+`
+.
++-- colmap/           # COLMAP binaries / third-party assets
++-- configs/          # project.yaml and configs
++-- data/             # Input data
++-- images/           # Input images/crops
++-- reports/          # QC reports, PDFs, diagnostics
+¦   +-- stage 1 Qc Report.pdf
+¦   +-- Stage 2 Crops Report.pdf
+¦   +-- Stage 3 Sfm Report.pdf
+¦   +-- Stage 4 Alighnment Report.pdf
+¦   +-- living/
++-- scene/            # Per-room outputs
++-- scripts/          # Pipeline stages and utilities
++-- viewer/           # Web viewer
++-- Dockerfile
++-- Makefile
++-- environment.yml
++-- requirements.txt
++-- THIRD_PARTY.md
+`
+
+## Setup
+
+### Prerequisites
+- Python 3.10+
+- COLMAP (bundled under `colmap/` or on PATH)
+- CUDA-capable GPU recommended
+
+### Install
+
+Conda:
+`ash
+conda env create -f environment.yml
+conda activate namma-space
+`
+
+Pip:
+`ash
+pip install -r requirements.txt
+`
+
+### Environment check
+`ash
+make env
+# or
+python scripts/check_env.py
+`
+
+## Configuration
+
+Edit `configs/project.yaml`. Stages load it via `config_utils.load_config()`.
+
+## Pipeline stages
+
+| Stage | Make target | Script | Purpose | Key outputs |
+|---|---|---|---|---|
+| 0 | `make env` | `scripts/check_env.py` | Environment check | Console |
+| 1 (Ingest/QC) | `make ingest ROOM=living` | `scripts/stage1_qc.py` | Validate panoramas, generate QC | `reports/living/capture_stats.json`, `reports/living/contact_sheet.jpg`, `reports/living/seam_mask_overlay.jpg`, `reports/living/horizon_check.jpg` |
+| 2 (Crops) | `make crops ROOM=living` | `scripts/stage2_crops.py` | Equirectangular to perspective crops | `scene/living/crops/`, `reports/living/sample_crops_grid.jpg` |
+| 3 (SfM) | `make sfm ROOM=living` | `scripts/stage3_sfm.py` | COLMAP SfM | `scene/living/sfm/` |
+| 4 (Scale/Align) | `make scale ROOM=living` | `scripts/stage4_scale.py` | Metric scale + gravity alignment | `scene/living/scale/` |
+| 5 (Train 3DGS) | `make train ROOM=living` | `scripts/stage5_train.py` | 3D Gaussian Splatting training | `scene/living/train/`, `reports/living/val_comparison_*.jpg`, `reports/living/metrics.json` |
+| 6 (Cleanup) | `make cleanup ROOM=living` | `scripts/stage6_cleanup.py` | Floater/volume cleanup | `scene/living/cleanup/` |
+| 7 (Export) | `make export ROOM=living` | `scripts/stage7_export.py` | Package for viewer | `scene/living/export/` |
+| 8 (Check) | `make check ROOM=living` | `scripts/stage8_check.py` | Orientation check web viewer | Served via `viewer/` |
+
+Run directly: `python scripts/pipeline.py <stage> --room living --config configs/project.yaml`
+
+## Stage reports (PDFs)
+
+- [Stage 1 QC Report](reports/stage%201%20Qc%20Report.pdf)
+- [Stage 2 Crops Report](reports/Stage%202%20Crops%20Report.pdf)
+- [Stage 3 SfM Report](reports/Stage%203%20Sfm%20Report.pdf)
+- [Stage 4 Alignment Report](reports/Stage%204%20Alighnment%20Report.pdf)
+
+## Visual diagnostics (living)
+
+### Stage 1 QC
+![Contact sheet](reports/living/contact_sheet.jpg)
+![Seam mask overlay](reports/living/seam_mask_overlay.jpg)
+![Horizon check](reports/living/horizon_check.jpg)
+![Crop grid sample](reports/living/sample_crops_grid.jpg)
+![Thumb centre](reports/living/thumb_fwd_centre.jpg)
+![Thumb back middle](reports/living/thumb_fwd_back_middle.jpg)
+
+### Coverage
+![Between panoramas path](reports/living/between_panos_path.jpg)
+
+### Stage 5 validation
+![val1](reports/living/val_comparison_01.jpg)
+![val2](reports/living/val_comparison_02.jpg)
+![val3](reports/living/val_comparison_03.jpg)
+![val4](reports/living/val_comparison_04.jpg)
+![val5](reports/living/val_comparison_05.jpg)
+![val6](reports/living/val_comparison_06.jpg)
+![val7](reports/living/val_comparison_07.jpg)
+![val8](reports/living/val_comparison_08.jpg)
+
+Metrics: [reports/living/metrics.json](reports/living/metrics.json)
+
+## Docker
+
+`ash
+docker build -t namma-space .
+docker run --gpus all -it -p 8080:8080 -v C:\Namma Space:/workspace namma-space
+`
+
+## License
+
+See [THIRD_PARTY.md](THIRD_PARTY.md).
