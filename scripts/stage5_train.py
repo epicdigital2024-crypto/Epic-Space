@@ -20,11 +20,29 @@ import sys
 import time
 import math
 import json
-import yaml
 import glob
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Tuple, Any
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config_utils import load_config
+
+# Ensure MSVC compiler is in PATH for PyTorch extension loading
+if os.name == "nt" and not shutil.which("cl"):
+    vcvars_candidates = [
+        r"C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat",
+        r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+    ]
+    for vc in vcvars_candidates:
+        if os.path.exists(vc):
+            out = subprocess.check_output(f'call "{vc}" >nul 2>&1 && set', shell=True, text=True)
+            for line in out.splitlines():
+                if "=" in line:
+                    k, v = line.split("=", 1)
+                    os.environ[k] = v
+            break
 
 # Ensure MSVC and CUDA environment settings
 os.environ["TORCH_CUDA_ARCH_LIST"] = "8.9"
@@ -341,8 +359,8 @@ class AppearanceCompensation(nn.Module):
 
     def forward(self, rgb: torch.Tensor, pano_idx: int) -> torch.Tensor:
         idx = torch.tensor([pano_idx], device=rgb.device)
-        g = torch.exp(self.gain(idx)).view(1, 1, 1, 3)
-        b = self.bias(idx).view(1, 1, 1, 3)
+        g = torch.exp(self.gain(idx)).view(1, 1, 3)
+        b = self.bias(idx).view(1, 1, 3)
         return torch.clamp(rgb * g + b, 0.0, 1.0)
 
 
@@ -452,12 +470,11 @@ end_header
 # Training Pipeline
 # ==============================================================================
 
-def train_stage5(room_name: str = "living", config_path: str = "configs/project.yaml"):
-    with open(config_path, "r") as f:
-        cfg = yaml.safe_load(f)
+def train_stage5(room_name: str = "living", config_path: str = "configs/project.yaml", override_steps: int = None):
+    cfg = load_config(config_path)
         
-    gaussian_cap = cfg.get("gaussian_cap", 1200000)
-    train_steps = cfg.get("train_steps", 30000)
+    gaussian_cap = int(cfg.get("gaussian_cap", 1200000))
+    train_steps = int(override_steps) if override_steps is not None else int(cfg.get("train_steps", 30000))
     
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device != "cuda":
@@ -571,7 +588,7 @@ def train_stage5(room_name: str = "living", config_path: str = "configs/project.
         
         # Apply per-panorama appearance compensation
         rendered_rgb = render_colors[0] # [H, W, 3]
-        compensated_rgb = appearance(rendered_rgb, sample["pano_idx"])[0] # [H, W, 3]
+        compensated_rgb = appearance(rendered_rgb, sample["pano_idx"]) # [H, W, 3]
         
         # Compute loss with binary mask
         gt_image = sample["image"] # [H, W, 3]
@@ -873,7 +890,7 @@ if __name__ == "__main__":
     parser.add_argument("--steps", type=int, default=None, help="Override train steps")
     args = parser.parse_args()
     
-    train_stage5(room_name=args.room, config_path=args.config)
+    train_stage5(room_name=args.room, config_path=args.config, override_steps=args.steps)
 
 run_stage5_train = train_stage5
 
