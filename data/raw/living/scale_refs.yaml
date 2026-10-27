@@ -1,0 +1,5 @@
+# Ground truth metric scale references for room 'living'
+door_height_m: 2.07                    # Door height measured = 207 cm
+feature_type: "interior_door_height"
+source: "User verified measurement"
+tolerance_m: 0.01                      # Measurement precision +/- 1 cm (~0.5%)
