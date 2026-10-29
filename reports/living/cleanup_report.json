@@ -1,0 +1,38 @@
+{
+  "room": "living",
+  "initial_gaussians": 1200000,
+  "cleaned_gaussians": 445658,
+  "removed_gaussians": 754342,
+  "retention_rate_pct": 37.13816666666666,
+  "filters_applied": {
+    "vertical_bounds_y_m": [
+      -0.05,
+      3.35
+    ],
+    "lateral_bounds_x_m": [
+      -5.5,
+      5.0
+    ],
+    "lateral_bounds_z_m": [
+      -7.0,
+      6.5
+    ],
+    "min_opacity_threshold": 0.05,
+    "max_scale_threshold_m": 0.35,
+    "tripod_nadir_radius_m": 0.35
+  },
+  "removal_breakdown": {
+    "vertical_outliers": 646311,
+    "lateral_outliers": 139455,
+    "low_opacity": 180727,
+    "oversized_scale": 112942,
+    "tripod_nadir_ghosts": 7894
+  },
+  "file_size_before_mb": 77.82022190093994,
+  "file_size_after_mb": 28.90125274658203,
+  "preview_images": [
+    "reports\\living\\cleanup_preview_01.jpg",
+    "reports\\living\\cleanup_preview_02.jpg",
+    "reports\\living\\cleanup_preview_03.jpg"
+  ]
+}

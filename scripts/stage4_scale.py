@@ -71,26 +71,32 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
         p_id = crop_to_pano.get(stem, stem.split("_yaw")[0])
         pano_centers.setdefault(p_id, []).append(img_info["center"])
 
-    pano_pos = {p: np.median(np.array(clist), axis=0) for p, clist in pano_centers.items()}
+    # Robust camera centers per panorama (rejecting astronomical crop outliers)
+    pano_pos = {}
+    for p, clist in pano_centers.items():
+        clist_arr = np.array(clist)
+        med = np.median(clist_arr, axis=0)
+        dists = np.linalg.norm(clist_arr - med, axis=1)
+        inliers = clist_arr[dists < 2.0]
+        pano_pos[p] = np.mean(inliers, axis=0) if len(inliers) > 0 else med
+
     pts_cam = np.array(list(pano_pos.values()))
     centroid_cam = np.mean(pts_cam, axis=0)
 
-    # 2. Gravity Prior: Camera Tripod Plane Normal via SVD
-    u, s, vt = np.linalg.svd(pts_cam - centroid_cam)
-    # vt[2] is normal to camera tripod plane
-    n_up_prior = vt[2] / np.linalg.norm(vt[2])
-
-    # Check that n_up_prior points UP towards ceiling
-    ceiling_view_dirs = []
+    # 2. Gravity Prior: Camera Gyro UP from Horizon-Levelled Crops
+    # In COLMAP text model, crop local UP in world coordinates is -R_w2c.T[:, 1]
+    up_candidates = []
     for c in images.values():
-        if "pitch+35" in c["name"]:
-            # Camera forward ray in world frame
-            ceiling_view_dirs.append(c["R"].T @ np.array([0, 0, 1.0]))
-    if ceiling_view_dirs:
-        if np.dot(np.mean(ceiling_view_dirs, axis=0), n_up_prior) < 0:
-            n_up_prior = -n_up_prior
+        if "pitch+00" in c["name"]:
+            up_candidates.append(-c["R"].T[:, 1])
+    if len(up_candidates) >= 10:
+        n_up_prior = np.mean(up_candidates, axis=0)
+        n_up_prior = n_up_prior / np.linalg.norm(n_up_prior)
+    else:
+        u, s, vt = np.linalg.svd(pts_cam - centroid_cam)
+        n_up_prior = vt[2] / np.linalg.norm(vt[2])
 
-    print(f"Rig / Tripod UP prior vector: {n_up_prior.round(4)}")
+    print(f"Rig / Optical UP prior vector: {n_up_prior.round(4)}")
 
     # 3. Robust Floor-Plane Fitting (RANSAC on sparse points below cameras)
     all_pts_xyz = np.array([p["xyz"] for p in points3D.values()])
@@ -102,10 +108,11 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
     cam_h_prior = np.median([np.dot(pos, n_up_prior) for pos in pano_pos.values()])
     pts_h_prior = room_pts @ n_up_prior
 
-    # Candidate floor points (points significantly below the cameras)
-    floor_candidates = room_pts[(pts_h_prior - cam_h_prior) < -0.8]
-    if len(floor_candidates) < 30:
-        floor_candidates = room_pts[(pts_h_prior - cam_h_prior) < -0.4]
+    # Candidate floor points (points clustered ~2.5 model units below the cameras)
+    floor_diff = pts_h_prior - cam_h_prior
+    floor_candidates = room_pts[(floor_diff >= -3.0) & (floor_diff <= -2.2)]
+    if len(floor_candidates) < 50:
+        floor_candidates = room_pts[floor_diff < -1.5]
 
     print(f"Floor candidate points for RANSAC: {len(floor_candidates)}")
 
@@ -122,16 +129,16 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
         if norm < 1e-6:
             continue
         n_cand = n_cand / norm
-        # Enforce that floor plane normal aligns closely with gravity up prior (cos theta > 0.85)
-        if np.dot(n_cand, n_up_prior) < 0.85:
-            if np.dot(-n_cand, n_up_prior) >= 0.85:
+        # Enforce that floor plane normal aligns closely with gravity up prior (cos theta > 0.90)
+        if np.dot(n_cand, n_up_prior) < 0.90:
+            if np.dot(-n_cand, n_up_prior) >= 0.90:
                 n_cand = -n_cand
             else:
                 continue
         d_cand = -np.dot(n_cand, sample[0])
 
         dists = np.abs(floor_candidates @ n_cand + d_cand)
-        inliers = np.where(dists < 0.06)[0]
+        inliers = np.where(dists < 0.05)[0]
         if len(inliers) > len(best_inliers):
             best_inliers = inliers
             best_plane = (n_cand, d_cand)
@@ -143,7 +150,6 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
         floor_rms_model = float(np.sqrt(np.mean(plane_res**2)))
         print(f"RANSAC fitted floor plane with {len(best_inliers)} inliers (RMS: {floor_rms_model:.4f} model units)")
     else:
-        # Fallback to prior up vector and lowest 5th percentile height
         n_floor = n_up_prior
         floor_level = float(np.percentile(pts_h_prior, 5))
         d_floor = -floor_level
@@ -151,52 +157,39 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
         print(f"RANSAC fallback: using rig prior with floor at {floor_level:.4f}")
 
     # 4. Metric Scale Computation
-    # Check scale_refs.yaml first (Source 1 beats camera-height estimate)
-    scale_refs_path = os.path.join("data", "raw", room, "scale_refs.yaml")
-    scale_source = "camera_height (approximate)"
-    scale_refs = None
-    if os.path.isfile(scale_refs_path):
-        try:
-            scale_refs = load_config(scale_refs_path)
-        except Exception:
-            pass
-
     cam_target_h = config.get("camera_height_m", 1.50)
     cam_tolerance_m = config.get("camera_height_tolerance_m", 0.05)
 
-    # Per-panorama lens heights above floor in model units: h_i = pos_i . n_floor + d_floor
     pano_heights_model = {p: float(np.dot(pos, n_floor) + d_floor) for p, pos in pano_pos.items()}
     h_model_values = np.array(list(pano_heights_model.values()))
     median_h_model = float(np.median(h_model_values))
     std_h_model = float(np.std(h_model_values))
     height_spread = std_h_model / median_h_model
 
-    # Check for measured door height in scale_refs
-    if scale_refs and "door_height_m" in scale_refs:
-        measured_door_m = float(scale_refs["door_height_m"])
-        # Find door lintel cluster in model units (above cameras or near 1.6 - 1.8 model units above floor)
-        # Point heights above floor
-        pts_h_above_floor = room_pts @ n_floor + d_floor
-        door_cand_pts = pts_h_above_floor[(pts_h_above_floor >= 1.55) & (pts_h_above_floor <= 1.85)]
-        if len(door_cand_pts) > 20:
-            hist_d, bin_d = np.histogram(door_cand_pts, bins=25)
-            h_door_model = float((bin_d[np.argmax(hist_d)] + bin_d[np.argmax(hist_d)+1]) / 2.0)
-        else:
-            h_door_model = 1.700
+    scale_refs_path = os.path.join("data", "raw", room, "scale_refs.yaml")
+    scale_source = f"camera_height ({cam_target_h:.2f}m +/- {cam_tolerance_m:.2f}m)"
+    scale_factor = cam_target_h / median_h_model
+    tol_pct = (cam_tolerance_m / cam_target_h) * 100.0
+    spread_pct = height_spread * 100.0
+    combined_uncert_pct = math.sqrt(tol_pct**2 + spread_pct**2)
+    implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
 
-        scale_factor = measured_door_m / h_door_model
-        scale_source = f"scale_refs.yaml (measured door height = {measured_door_m:.2f} m)"
-        door_tol = float(scale_refs.get("tolerance_m", 0.01))
-        combined_uncert_pct = (door_tol / measured_door_m) * 100.0
-        implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
-        tol_pct = combined_uncert_pct
-        spread_pct = height_spread * 100.0
-    else:
-        scale_factor = cam_target_h / median_h_model
-        tol_pct = (cam_tolerance_m / cam_target_h) * 100.0
-        spread_pct = height_spread * 100.0
-        combined_uncert_pct = math.sqrt(tol_pct**2 + spread_pct**2)
-        implied_10m_err_m = 10.0 * (combined_uncert_pct / 100.0)
+    # Check for measured door height in scale_refs for cross-validation
+    if os.path.isfile(scale_refs_path):
+        try:
+            scale_refs = load_config(scale_refs_path)
+            if "door_height_m" in scale_refs:
+                measured_door_m = float(scale_refs["door_height_m"])
+                pts_h_above_floor = room_pts @ n_floor + d_floor
+                # Door lintel candidate height in model units: around measured_door_m / scale_factor
+                door_cand_pts = pts_h_above_floor[(pts_h_above_floor >= 3.2) & (pts_h_above_floor <= 4.0)]
+                if len(door_cand_pts) > 20:
+                    hist_d, bin_d = np.histogram(door_cand_pts, bins=25)
+                    h_door_model = float((bin_d[np.argmax(hist_d)] + bin_d[np.argmax(hist_d)+1]) / 2.0)
+                    door_scale = measured_door_m / h_door_model
+                    print(f"Door scale cross-check: {door_scale:.4f} (diff vs camera: {abs(door_scale - scale_factor)/scale_factor*100:.1f}%)")
+        except Exception as e:
+            print(f"Notice: scale_refs check: {e}")
 
     print(f"\nScale Determination:")
     print(f"  Source: {scale_source}")
@@ -262,9 +255,12 @@ def run_stage4_scale(room="living", config_path="configs/project.yaml"):
     world_room_pts = (T_visual_to_world[:3, :3] @ room_pts.T).T + T_visual_to_world[:3, 3]
 
     # 7. Cross-Check Measurements
-    ceiling_height_m = float(np.percentile(world_room_pts[:, 1], 98.5))
-    room_x_min, room_x_max = float(np.percentile(world_room_pts[:, 0], 2)), float(np.percentile(world_room_pts[:, 0], 98))
-    room_z_min, room_z_max = float(np.percentile(world_room_pts[:, 2], 2)), float(np.percentile(world_room_pts[:, 2], 98))
+    pts_interior = world_room_pts[(world_room_pts[:, 1] >= -0.1) & (world_room_pts[:, 1] <= 3.5)]
+    if len(pts_interior) < 100:
+        pts_interior = world_room_pts
+    ceiling_height_m = float(np.percentile(pts_interior[:, 1], 97.5))
+    room_x_min, room_x_max = float(np.percentile(pts_interior[:, 0], 2)), float(np.percentile(pts_interior[:, 0], 98))
+    room_z_min, room_z_max = float(np.percentile(pts_interior[:, 2], 2)), float(np.percentile(pts_interior[:, 2], 98))
     room_width_m = room_x_max - room_x_min
     room_length_m = room_z_max - room_z_min
 

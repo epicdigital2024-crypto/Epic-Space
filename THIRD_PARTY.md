@@ -14,5 +14,6 @@ Namma Space adheres strictly to permissively licensed tools suitable for commerc
 | **Trimesh** | 5.1.0 | MIT | Point cloud I/O, bounding box filtering, spatial queries | [mikedh/trimesh](https://github.com/mikedh/trimesh) |
 | **PyTorch** | 2.1+ (CUDA) | BSD-style (Modified) | Deep learning framework, tensor compute, autograd | [pytorch/pytorch](https://github.com/pytorch/pytorch) |
 | **LPIPS** | 0.1.4 | BSD 2-Clause | Learned Perceptual Image Patch Similarity evaluation metric | [richzhang/PerceptualSimilarity](https://github.com/richzhang/PerceptualSimilarity) |
-| **Three.js** | r160+ | MIT | Web 3D rendering for Stage 8 orientation sanity check | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
-| **Spark / PlayCanvas / Antigravity WebGS** | Current | MIT / Apache 2.0 | WebGL / WebGPU Gaussian Splat rendering | Permissive web viewers |
+| **Three.js** | r128+ | MIT | Web 3D rendering for Stage 8 orientation sanity check & mesh viewing | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
+| **@mkkellogg/gaussian-splats-3d** | 0.4.5 | MIT | Photorealistic WebGL 3D Gaussian Splatting continuous rasterizer | [mkkellogg/GaussianSplats3D](https://github.com/mkkellogg/GaussianSplats3D) |
+| **Trimesh** | 5.1.0 | MIT | Point cloud I/O, Alpha Shape 3D mesh surface reconstruction, GLTF/GLB export | [mikedh/trimesh](https://github.com/mikedh/trimesh) |

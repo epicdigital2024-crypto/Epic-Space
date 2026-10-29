@@ -1,6 +1,6 @@
 # Namma Space
 
-End-to-end pipeline to reconstruct a room from 360° panoramas into a metric, gravity-aligned 3D Gaussian Splat (3DGS) scene. The workflow goes from panorama QC through Structure-from-Motion (SfM) with COLMAP, metric scaling and alignment, 3DGS training, cleanup, export, and interactive orientation checking.
+End-to-end pipeline to reconstruct a room from 360Â° panoramas into a metric, gravity-aligned 3D Gaussian Splat (3DGS) scene. The workflow goes from panorama QC through Structure-from-Motion (SfM) with COLMAP, metric scaling and alignment, 3DGS training, cleanup, export, and interactive orientation checking.
 
 ## Overview
 
@@ -25,11 +25,11 @@ Key capabilities:
 +-- data/             # Input data
 +-- images/           # Input images/crops
 +-- reports/          # QC reports, PDFs, diagnostics
-¦   +-- stage 1 Qc Report.pdf
-¦   +-- Stage 2 Crops Report.pdf
-¦   +-- Stage 3 Sfm Report.pdf
-¦   +-- Stage 4 Alighnment Report.pdf
-¦   +-- living/
+Â¦   +-- stage 1 Qc Report.pdf
+Â¦   +-- Stage 2 Crops Report.pdf
+Â¦   +-- Stage 3 Sfm Report.pdf
+Â¦   +-- Stage 4 Alighnment Report.pdf
+Â¦   +-- living/
 +-- scene/            # Per-room outputs
 +-- scripts/          # Pipeline stages and utilities
 +-- viewer/           # Web viewer
@@ -89,10 +89,19 @@ Run directly: `python scripts/pipeline.py <stage> --room living --config configs
 
 ## Stage reports (PDFs)
 
+- [Executive Final Report (PDF)](reports/Namma_Space_Digital_Twin_Final_Report.pdf)
 - [Stage 1 QC Report](reports/stage%201%20Qc%20Report.pdf)
 - [Stage 2 Crops Report](reports/Stage%202%20Crops%20Report.pdf)
 - [Stage 3 SfM Report](reports/Stage%203%20Sfm%20Report.pdf)
 - [Stage 4 Alignment Report](reports/Stage%204%20Alighnment%20Report.pdf)
+- [Capture Standard Operating Procedure (SOP)](SOP_DATA_COLLECTION.md)
+
+## Final Deliverables & Packaging
+
+- **Submission Archive:** dist/namma_space_competition_package.zip (49.65 MiB, 147 files)
+- **Validation Script:** python scripts/validate_scene.py (verifies 10/10 assertions, scale datums, and budgets)
+- **Package Builder:** python scripts/package_submission.py
+- **Interactive WebGL Viewer:** http://localhost:8080/viewer/model.html (first-person WASD roam, 7-station teleport, 2D floorplan radar, collision detection)
 
 ## Visual diagnostics (living)
 
@@ -129,3 +138,4 @@ docker run --gpus all -it -p 8080:8080 -v C:\Namma Space:/workspace namma-space
 ## License
 
 See [THIRD_PARTY.md](THIRD_PARTY.md).
+

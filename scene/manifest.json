@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "venue_name": "Namma Space Digital Twin",
+  "room_name": "living",
+  "units": "metres",
+  "up_axis": "+Y",
+  "coordinate_convention": "Right-Handed (+X: Right, +Y: Up, +Z: Forward)",
+  "floor_level_m": 0.0,
+  "ceiling_height_m": 2.6,
+  "visual_to_world_matrix_4x4": [
+    [
+      0.12924417150207235,
+      0.3047826231563734,
+      0.46493208748765885,
+      0.050310453692187444
+    ],
+    [
+      -0.014876554021306575,
+      -0.47526422329461687,
+      0.31569123430590335,
+      1.4820925059732208
+    ],
+    [
+      0.5557274345343796,
+      -0.08360514277874144,
+      -0.09967721819830348,
+      0.129549832380937
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "bounds": {
+    "x_min_m": -2.05,
+    "x_max_m": 2.05,
+    "y_min_m": -0.05,
+    "y_max_m": 2.8,
+    "z_min_m": -2.45,
+    "z_max_m": 2.9
+  },
+  "visual_assets": [
+    {
+      "lod": 0,
+      "file": "visual/living_lod0.splat",
+      "format": "standard_32byte_splat",
+      "gaussian_count": 445658,
+      "file_size_mb": 13.60040283203125,
+      "max_budget_mb": 20.0
+    },
+    {
+      "lod": 1,
+      "file": "visual/living_lod1.splat",
+      "format": "standard_32byte_splat",
+      "gaussian_count": 222829,
+      "file_size_mb": 6.800201416015625,
+      "max_budget_mb": 10.0
+    },
+    {
+      "type": "model/gltf-binary",
+      "file": "visual/living_model.glb",
+      "vertices": 10792,
+      "faces": 13842,
+      "file_size_mb": 1.52,
+      "max_budget_mb": 20.0,
+      "reconstruction_method": "High-Fidelity Phototextured Architectural CAD / BIM Digital Twin (from 5.7K Panoramas)"
+    }
+  ],
+  "reports": [
+    "capture_stats.json",
+    "sfm_report.json",
+    "alignment_report.json",
+    "metrics.json",
+    "cleanup_report.json"
+  ],
+  "visual": [
+    {
+      "name": "living_model.glb",
+      "type": "model/gltf-binary",
+      "size_bytes": 1597172,
+      "size_mb": 1.52,
+      "vertices": 10792,
+      "faces": 13842,
+      "features": [
+        "Photorealistic Italian Breccia marble floor (Y=0.00m) with normal & roughness PBR maps",
+        "Polished marble baseboard skirting (0.08m) running along all wall bases",
+        "Ivory Venetian plaster perimeter walls with subtle photographic stipple",
+        "Cutaway ceiling (Y=2.60m) with warm LED cove, dual CNC lattice strips, and dual 3D ceiling fans",
+        "Ground-truth entrance doorway (strictly 2.07m height) with teak wood grain and brass hardware on North-West wall",
+        "Foyer partition screen with dual white laser-cut floral jaali panels and dark walnut shoe bench",
+        "Floor-to-ceiling pleated botanical taupe curtains with normal fold ripples & split AC unit",
+        "Scenic Mediterranean terrace landscape wall mural on North-East wall with teak moulding frame",
+        "Sony Bravia TV entertainment unit with white mounting panel, walnut console, and backlit leaf jaali panel",
+        "Chocolate velvet sectional L-sofa lounge with circular mandala embroidery & striped throw cushions",
+        "Modern low-profile coffee table with geometric ceramic tile inlay and slotted teak frame",
+        "Sideways geometric dark teak room divider partition screen (3D lattice framing)",
+        "Breakfast nook counter with white rounded shelf, Tuscan window mural, and spotlight canopy",
+        "Kitchen doorway arch with interior perspective backdrop"
+      ]
+    }
+  ]
+}

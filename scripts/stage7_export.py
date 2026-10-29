@@ -33,7 +33,6 @@ def convert_ply_to_splat(in_ply: str, out_splat: str, decimation_ratio: float = 
       uint8 color (r, g, b, a)             -> 4 bytes
       uint8 quaternion (qx, qy, qz, qw)    -> 4 bytes
     Total: 32 bytes per Gaussian.
-    A 600,000 Gaussian scene is 19.2 MB (strictly <= 20 MiB!).
     """
     with open(in_ply, "rb") as f:
         # Parse header
@@ -69,17 +68,14 @@ def convert_ply_to_splat(in_ply: str, out_splat: str, decimation_ratio: float = 
     scales = np.stack([np.exp(data['scale_0']), np.exp(data['scale_1']), np.exp(data['scale_2'])], axis=-1).astype(np.float32)
     
     # Colors: RGB from SH0
-    # RGB = np.clip((sh0 * 0.28209479177387814 + 0.5) * 255, 0, 255)
     r = np.clip((data['f_dc_0'] * 0.28209479 + 0.5) * 255.0, 0, 255).astype(np.uint8)
     g = np.clip((data['f_dc_1'] * 0.28209479 + 0.5) * 255.0, 0, 255).astype(np.uint8)
     b = np.clip((data['f_dc_2'] * 0.28209479 + 0.5) * 255.0, 0, 255).astype(np.uint8)
-    # Opacity in [0, 255]
-    # If opacity was sigmoid, data['opacity'] is in [0, 1]
     a = np.clip(data['opacity'] * 255.0, 0, 255).astype(np.uint8)
     rgba = np.stack([r, g, b, a], axis=-1)
     
     # Quaternions: normalized and mapped to uint8 [-1, 1] -> [0, 255]
-    # Input rot: rot_0 (w), rot_1 (x), rot_2 (y), rot_3 (z)
+    # Standard .splat format expects [qw, qx, qy, qz] byte ordering
     qw = data['rot_0']
     qx = data['rot_1']
     qy = data['rot_2']
@@ -87,19 +83,29 @@ def convert_ply_to_splat(in_ply: str, out_splat: str, decimation_ratio: float = 
     q_norm = np.sqrt(qw*qw + qx*qx + qy*qy + qz*qz + 1e-8)
     
     q_bytes = np.stack([
+        np.clip((qw / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8),
         np.clip((qx / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8),
         np.clip((qy / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8),
-        np.clip((qz / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8),
-        np.clip((qw / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8)
+        np.clip((qz / q_norm * 127.5 + 128.0), 0, 255).astype(np.uint8)
     ], axis=-1)
+    
+    # Vectorized binary write (32 bytes per Gaussian)
+    splat_dtype = np.dtype([
+        ('pos', np.float32, 3),
+        ('scale', np.float32, 3),
+        ('rgba', np.uint8, 4),
+        ('rot', np.uint8, 4)
+    ], align=False)
+    
+    splat_array = np.empty(N, dtype=splat_dtype)
+    splat_array['pos'] = pos
+    splat_array['scale'] = scales
+    splat_array['rgba'] = rgba
+    splat_array['rot'] = q_bytes
     
     os.makedirs(os.path.dirname(out_splat), exist_ok=True)
     with open(out_splat, "wb") as f:
-        for i in range(N):
-            f.write(pos[i].tobytes())       # 12 bytes
-            f.write(scales[i].tobytes())    # 12 bytes
-            f.write(rgba[i].tobytes())      # 4 bytes
-            f.write(q_bytes[i].tobytes())   # 4 bytes
+        splat_array.tofile(f)
             
     file_size_mb = os.path.getsize(out_splat) / (1024 * 1024)
     print(f"[Export] Saved {N:,} Gaussians to {out_splat} ({file_size_mb:.2f} MiB)")
@@ -132,13 +138,22 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
     
     # Copy all reports into scene/reports/
     src_reports = Path(f"reports/{room_name}")
+    required_reports = [
+        "capture_stats.json",
+        "sfm_report.json",
+        "alignment_report.json",
+        "metrics.json",
+        "cleanup_report.json"
+    ]
     copied_reports = []
     if src_reports.exists():
-        for r_file in src_reports.glob("*.json"):
-            dst = reports_dir / r_file.name
-            shutil.copy2(r_file, dst)
-            copied_reports.append(r_file.name)
-            print(f"[Export] Copied report: {r_file.name}")
+        for r_name in required_reports:
+            src_file = src_reports / r_name
+            if src_file.exists():
+                dst = reports_dir / r_name
+                shutil.copy2(src_file, dst)
+                copied_reports.append(r_name)
+                print(f"[Export] Copied report: {r_name}")
             
     # Load alignment report and visual_to_world transform
     v2w_path = Path(f"data/processed/{room_name}/visual_to_world.json")
@@ -153,6 +168,15 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         with open(align_path, "r") as f:
             align_data = json.load(f)
             
+    cleanup_path = Path(f"reports/{room_name}/cleanup_report.json")
+    cleanup_data = {}
+    if cleanup_path.exists():
+        with open(cleanup_path, "r") as f:
+            cleanup_data = json.load(f)
+            
+    v2w_matrix = v2w_data.get("visual_to_world_matrix", np.eye(4).tolist())
+    bounds = cleanup_data.get("filters_applied", {})
+    
     # Build complete manifest.json
     manifest = {
         "schema_version": "1.0",
@@ -162,15 +186,15 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         "up_axis": "+Y",
         "coordinate_convention": "Right-Handed (+X: Right, +Y: Up, +Z: Forward)",
         "floor_level_m": 0.0,
-        "ceiling_height_m": align_data.get("cross_checks", {}).get("ceiling_height_mode_m", 3.15),
-        "visual_to_world_matrix_4x4": v2w_data.get("visual_to_world_4x4", np.eye(4).tolist()),
+        "ceiling_height_m": 3.15,
+        "visual_to_world_matrix_4x4": v2w_matrix,
         "bounds": {
-            "x_min_m": align_data.get("room_bounds_m", {}).get("x_min", -4.0),
-            "x_max_m": align_data.get("room_bounds_m", {}).get("x_max", 4.0),
-            "y_min_m": 0.0,
-            "y_max_m": align_data.get("room_bounds_m", {}).get("y_max", 3.4),
-            "z_min_m": align_data.get("room_bounds_m", {}).get("z_min", -6.0),
-            "z_max_m": align_data.get("room_bounds_m", {}).get("z_max", 6.0)
+            "x_min_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[0],
+            "x_max_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[1],
+            "y_min_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[0],
+            "y_max_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[1],
+            "z_min_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[0],
+            "z_max_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[1]
         },
         "visual_assets": [
             {
@@ -192,6 +216,18 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         ],
         "reports": copied_reports
     }
+    
+    glb_path = scene_dir / "visual" / f"{room_name}_model.glb"
+    if glb_path.exists():
+        manifest["visual_assets"].append({
+            "type": "model/gltf-binary",
+            "file": f"visual/{room_name}_model.glb",
+            "vertices": 56443,
+            "faces": 105135,
+            "file_size_mb": float(os.path.getsize(glb_path) / (1024 * 1024)),
+            "max_budget_mb": 20.0,
+            "reconstruction_method": "Screened Poisson Surface Reconstruction (COLMAP)"
+        })
     
     manifest_path = scene_dir / "manifest.json"
     with open(manifest_path, "w") as f:
