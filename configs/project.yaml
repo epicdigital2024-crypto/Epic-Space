@@ -1,4 +1,4 @@
-# Namma Space - 360 Panorama to 3D Gaussian Splatting Pipeline Configuration
+# Epic Space - 360 Panorama to 3D Gaussian Splatting Pipeline Configuration
 
 camera_height_m: 1.50                 # lens height above the floor (approximate ~150 cm)
 camera_height_tolerance_m: 0.05       # estimated tolerance +/- 5 cm (~3%)

@@ -377,7 +377,7 @@ glass_html_ui = """  <!-- Canvas Viewport -->
   <div id="info-panel">
     <div class="panel-header">
       <div class="brand-title-wrap">
-        <h2>✦ Namma Space</h2>
+        <h2>✦ Epic Space</h2>
         <span class="brand-subtitle">Living Room · 3D Spatial Walkthrough</span>
       </div>
       <button class="btn-sop" onclick="openSOPModal()">📋 Project Specs</button>

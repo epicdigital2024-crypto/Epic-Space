@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Stage 5-8 Digital Twin Final Report PDF Generator
+Epic Space - Stage 5-8 Digital Twin Final Report PDF Generator
 Renders an executive competition report with side-by-side photo verification,
 architectural metrics, capture process SOP, and the 3-5 minute presentation script,
 and compiles it directly to PDF via headless Chrome print_page.
@@ -41,7 +41,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Namma Space - Digital Twin Final Verification Report</title>
+  <title>Epic Space - Digital Twin Final Verification Report</title>
   <style>
     @page {{
       size: A4 portrait;
@@ -178,7 +178,7 @@ def main():
   <!-- PAGE 1: Executive Summary & Photo Verification -->
   <div class="header">
     <div>
-      <h1>Namma Space Digital Twin</h1>
+      <h1>Epic Space Digital Twin</h1>
       <div class="subtitle">Stage 5–8 Architectural Reconstruction & Competitive Verification Report</div>
     </div>
     <div>
@@ -187,7 +187,7 @@ def main():
   </div>
 
   <h2>1. Executive Summary & Project Benchmarks</h2>
-  <p>The <b>Namma Space Living Room Digital Twin</b> represents a high-precision, web-native 3D digital preservation model. Built from 5.7K multi-station equirectangular panoramas, the system marries 3D Gaussian Splatting with a millimeter-calibrated CAD PBR polygonal mesh that operates in real-time WebGL with zero installation requirements.</p>
+  <p>The <b>Epic Space Living Room Digital Twin</b> represents a high-precision, web-native 3D digital preservation model. Built from 5.7K multi-station equirectangular panoramas, the system marries 3D Gaussian Splatting with a millimeter-calibrated CAD PBR polygonal mesh that operates in real-time WebGL with zero installation requirements.</p>
 
   <table>
     <tr><th>Metric / Benchmark</th><th>Specification</th><th>Achieved Digital Twin Value</th><th>Status</th></tr>
@@ -243,7 +243,7 @@ def main():
   <!-- PAGE 2: Capture SOP & Walkthrough Script -->
   <div class="header">
     <div>
-      <h1>Namma Space Digital Twin</h1>
+      <h1>Epic Space Digital Twin</h1>
       <div class="subtitle">Standard Operating Procedure & 3–5 Minute Competitive Walkthrough Script</div>
     </div>
     <div>
@@ -269,7 +269,7 @@ def main():
 
   <div class="script-block">
     <div class="script-time">[0:00 - 0:45] Introduction & Architectural Vision</div>
-    "Welcome to the Namma Space Digital Twin. What you are experiencing is an ultra-lightweight, millimeter-calibrated 3D digital twin of our residential living space, operating entirely inside your browser via WebGL with zero installation. With a total PBR asset payload of under 1.5 megabytes, we achieve instant load times and 60 FPS fluidity while strictly maintaining architectural datums: our Italian Breccia marble floor sits at zero point zero meters, our gypsum false ceiling at two point six zero meters, and all doorways to clearance standard."
+    "Welcome to the Epic Space Digital Twin. What you are experiencing is an ultra-lightweight, millimeter-calibrated 3D digital twin of our residential living space, operating entirely inside your browser via WebGL with zero installation. With a total PBR asset payload of under 1.5 megabytes, we achieve instant load times and 60 FPS fluidity while strictly maintaining architectural datums: our Italian Breccia marble floor sits at zero point zero meters, our gypsum false ceiling at two point six zero meters, and all doorways to clearance standard."
   </div>
 
   <div class="script-block">
@@ -289,7 +289,7 @@ def main():
 
   <div class="script-block">
     <div class="script-time">[3:45 - 4:30] Conclusion & Technical Benchmarks</div>
-    "In summary, Namma Space bridges the gap between neural radiance fidelity and CAD-grade architectural rigor. With one hundred percent automated validation, dual-LOD Gaussian splatting, and zero-install browser accessibility, we present a new standard for web-first digital twin preservation. Thank you."
+    "In summary, Epic Space bridges the gap between neural radiance fidelity and CAD-grade architectural rigor. With one hundred percent automated validation, dual-LOD Gaussian splatting, and zero-install browser accessibility, we present a new standard for web-first digital twin preservation. Thank you."
   </div>
 
 </body>

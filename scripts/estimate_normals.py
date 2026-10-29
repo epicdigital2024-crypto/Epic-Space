@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Normal Estimation & Camera-Conjugate Orientation
+Epic Space - Normal Estimation & Camera-Conjugate Orientation
 
 Estimates local PCA surface normals for the point cloud using k-NN,
 orients them towards the nearest panorama camera center, and exports
@@ -24,7 +24,7 @@ def estimate_and_orient_normals(
     max_points: int = 120000
 ):
     print("=" * 60)
-    print(" NAMMA SPACE - POINT NORMAL ESTIMATION & ORIENTATION")
+    print(" EPIC SPACE - POINT NORMAL ESTIMATION & ORIENTATION")
     print(f" Input: {in_ply_path}")
     print(f" Output: {out_ply_path}")
     print("=" * 60)

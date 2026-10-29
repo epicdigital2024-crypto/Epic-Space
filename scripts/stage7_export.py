@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Stage 7: Scene Package Export
+Epic Space - Stage 7: Scene Package Export
 
 Exports the final production scene package adhering to the strict format:
 scene/
@@ -114,7 +114,7 @@ def convert_ply_to_splat(in_ply: str, out_splat: str, decimation_ratio: float = 
 
 def run_stage7_export(room_name: str = "living", config_path: str = "configs/project.yaml"):
     print(f"\n=======================================================")
-    print(f" NAMMA SPACE - STAGE 7: SCENE PACKAGE EXPORT")
+    print(f" EPIC SPACE - STAGE 7: SCENE PACKAGE EXPORT")
     print(f" Room: {room_name}")
     print(f"=======================================================\n")
     
@@ -180,7 +180,7 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
     # Build complete manifest.json
     manifest = {
         "schema_version": "1.0",
-        "venue_name": "Namma Space Digital Twin",
+        "venue_name": "Epic Space Digital Twin",
         "room_name": room_name,
         "units": "metres",
         "up_axis": "+Y",

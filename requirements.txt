@@ -1,4 +1,4 @@
-# Namma Space - Pinned Python Dependencies
+# Epic Space - Pinned Python Dependencies
 # Target Python: 3.11
 # CUDA: 12.1 / 12.4 compatible
 

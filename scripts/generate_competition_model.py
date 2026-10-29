@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Photorealistic 3D Architectural Digital Twin Model Generator
+Epic Space - Photorealistic 3D Architectural Digital Twin Model Generator
 
 Constructs a solid, phototextured, physically based 3D architectural digital twin (.glb)
 using the 5.7K equirectangular imagery in `c:/Namma Space/images`:
@@ -109,8 +109,8 @@ def build_textured_quad(
 
     return mesh
 
-def build_circular_disk(radius, center, rot_y_deg=0.0, reverse_normal=False, sections=32, material=None):
-    """Creates a planar circular disc mesh with polar UV mapping for round clock faces and gauges."""
+def build_circular_disk(radius, center, rot_y_deg=0.0, reverse_normal=False, sections=36, material=None):
+    """Creates a planar circular disc mesh with polar UV mapping for round clock faces."""
     angles = np.linspace(0, 2 * np.pi, sections, endpoint=False)
     verts = [[0.0, 0.0, 0.0]]
     uvs = [[0.5, 0.5]]
@@ -133,63 +133,45 @@ def build_circular_disk(radius, center, rot_y_deg=0.0, reverse_normal=False, sec
     mesh.visual = trimesh.visual.TextureVisuals(uv=uvs, material=material)
     return mesh
 
-def build_pleated_curtain_mesh(z_range, y_range, base_x, pleat_amp=0.025, num_pleats=7, steps_z=48, steps_y=8, material=None):
-    """Generates an authentic 3D undulating pleated curtain fabric mesh with sinusoidal fold depth."""
-    z0, z1 = min(z_range), max(z_range)
-    y0, y1 = min(y_range), max(y_range)
-    zs = np.linspace(z0, z1, steps_z)
-    ys = np.linspace(y0, y1, steps_y)
-    Z, Y = np.meshgrid(zs, ys)
-    X = base_x + pleat_amp * np.sin(2.0 * np.pi * num_pleats * (Z - z0) / (z1 - z0))
-    verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=-1)
-    U = (Z - z0) / (z1 - z0)
-    V = (Y - y0) / (y1 - y0)
-    uvs = np.stack([U.ravel(), V.ravel()], axis=-1)
+def build_pleated_curtain(z_range, y_range, x_base, amplitude=0.032, waves=6, num_z=48, num_y=16, material=None, double_sided=True):
+    """Generates an authentic 3D undulating pleated fabric curtain mesh with sinusoidal fold depth."""
+    z0, z1 = z_range
+    y0, y1 = y_range
+    z_vals = np.linspace(z0, z1, num_z)
+    y_vals = np.linspace(y0, y1, num_y)
+    verts = []
+    uvs = []
+    for iy, y in enumerate(y_vals):
+        v = (y - y0) / (y1 - y0)
+        for iz, z in enumerate(z_vals):
+            u = (z - z0) / (z1 - z0)
+            phase = 2.0 * np.pi * waves * u
+            x = x_base + amplitude * np.sin(phase)
+            verts.append([x, y, z])
+            uvs.append([u, v])
     faces = []
-    for j in range(steps_y - 1):
-        for i in range(steps_z - 1):
-            i0 = j * steps_z + i
+    for iy in range(num_y - 1):
+        for iz in range(num_z - 1):
+            i0 = iy * num_z + iz
             i1 = i0 + 1
-            i2 = (j + 1) * steps_z + i
+            i2 = (iy + 1) * num_z + iz
             i3 = i2 + 1
-            faces.append([i0, i2, i1])
-            faces.append([i1, i2, i3])
-    faces = np.array(faces, dtype=np.int64)
-    faces_back = faces[:, [0, 2, 1]]
-    faces_double = np.vstack([faces, faces_back + len(verts)])
-    verts_double = np.vstack([verts, verts])
-    uvs_double = np.vstack([uvs, uvs])
-    vis = trimesh.visual.TextureVisuals(uv=uvs_double, material=material) if material else None
-    return trimesh.Trimesh(vertices=verts_double, faces=faces_double, visual=vis, process=False)
-
-def build_pleated_curtain_mesh_x(x_range, y_range, base_z, pleat_amp=0.025, num_pleats=7, steps_x=48, steps_y=8, material=None):
-    """Generates an authentic 3D undulating pleated curtain fabric mesh spanning along the X axis."""
-    x0, x1 = min(x_range), max(x_range)
-    y0, y1 = min(y_range), max(y_range)
-    xs = np.linspace(x0, x1, steps_x)
-    ys = np.linspace(y0, y1, steps_y)
-    X, Y = np.meshgrid(xs, ys)
-    Z = base_z + pleat_amp * np.sin(2.0 * np.pi * num_pleats * (X - x0) / (x1 - x0))
-    verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=-1)
-    U = (X - x0) / (x1 - x0)
-    V = (Y - y0) / (y1 - y0)
-    uvs = np.stack([U.ravel(), V.ravel()], axis=-1)
-    faces = []
-    for j in range(steps_y - 1):
-        for i in range(steps_x - 1):
-            i0 = j * steps_x + i
-            i1 = i0 + 1
-            i2 = (j + 1) * steps_x + i
-            i3 = i2 + 1
-            faces.append([i0, i2, i1])
-            faces.append([i1, i2, i3])
-    faces = np.array(faces, dtype=np.int64)
-    faces_back = faces[:, [0, 2, 1]]
-    faces_double = np.vstack([faces, faces_back + len(verts)])
-    verts_double = np.vstack([verts, verts])
-    uvs_double = np.vstack([uvs, uvs])
-    vis = trimesh.visual.TextureVisuals(uv=uvs_double, material=material) if material else None
-    return trimesh.Trimesh(vertices=verts_double, faces=faces_double, visual=vis, process=False)
+            faces.append([i0, i1, i3])
+            faces.append([i0, i3, i2])
+    verts = np.array(verts, dtype=np.float32)
+    faces = np.array(faces, dtype=np.int32)
+    uvs = np.array(uvs, dtype=np.float32)
+    if double_sided:
+        faces_rev = faces[:, [0, 2, 1]]
+        faces_double = np.vstack([faces, faces_rev + len(verts)])
+        verts_double = np.vstack([verts, verts])
+        uvs_double = np.vstack([uvs, uvs])
+        mesh = trimesh.Trimesh(vertices=verts_double, faces=faces_double, process=False)
+        mesh.visual = trimesh.visual.TextureVisuals(uv=uvs_double, material=material)
+    else:
+        mesh = trimesh.Trimesh(vertices=verts, faces=faces, process=False)
+        mesh.visual = trimesh.visual.TextureVisuals(uv=uvs, material=material)
+    return mesh
 
 def build_horizontal_quad(
     x_range, z_range, y,
@@ -305,7 +287,7 @@ def generate_photorealistic_model(
     manifest_path: str = "scene/manifest.json"
 ):
     print("=" * 68)
-    print(" NAMMA SPACE - HIGH-PRECISION PHOTOREALISTIC 3D MODEL BUILDER")
+    print(" EPIC SPACE - HIGH-PRECISION PHOTOREALISTIC 3D MODEL BUILDER")
     print(f" Target Output: {out_glb_path}")
     print("=" * 68)
     t0 = time.time()
@@ -377,7 +359,12 @@ def generate_photorealistic_model(
     )
     mat_fretwork = load_pbr_material(str(tex_dir / "fretwork_screen.jpg"), roughness=0.48, metalness=0.05)
     mat_station_clock = load_pbr_material(str(tex_dir / "station_clock_face.jpg"), roughness=0.25, metalness=0.08) if (tex_dir / "station_clock_face.jpg").exists() else mat_white_lacq
-    mat_plush = trimesh.visual.material.PBRMaterial(baseColorFactor=[0.92, 0.90, 0.86, 1.0], roughnessFactor=0.92, metallicFactor=0.00)
+    mat_passage_curtain = load_pbr_material(str(tex_dir / "passage_curtain.jpg"), roughness=0.85, metalness=0.02) if (tex_dir / "passage_curtain.jpg").exists() else mat_curtain
+    mat_plush = trimesh.visual.material.PBRMaterial(
+        baseColorFactor=[0.93, 0.90, 0.84, 1.0],
+        roughnessFactor=0.92,
+        metallicFactor=0.01
+    )
     mat_foyer_jaali = load_pbr_material(str(tex_dir / "foyer_jaali.jpg"), roughness=0.35, metalness=0.02, emissive_factor=[0.15, 0.15, 0.15]) if (tex_dir / "foyer_jaali.jpg").exists() else None
     mat_nook = load_pbr_material(str(tex_dir / "breakfast_nook.jpg"), roughness=0.50, metalness=0.05)
     mat_ceiling = load_pbr_material(str(tex_dir / "ceiling_cove.jpg"), roughness=0.60, metalness=0.00)
@@ -449,14 +436,15 @@ def generate_photorealistic_model(
     # South skirting (window perimeter)
     scene.add_geometry(build_textured_box([x_max - x_min, skirt_h, skirt_t], [(x_min + x_max)/2, skirt_h/2, z_min + skirt_t/2], material=mat_walnut), node_name="skirt_south")
     # North skirting:
-    # 1. West of kitchen opening (X in [x_min, -1.45])
+    # 1. West of kitchen opening (X in [x_min, -1.45m])
     scene.add_geometry(build_textured_box([-1.45 - x_min, skirt_h, skirt_t], [(x_min + -1.45)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_west")
-    # 2. Mid wall between kitchen and hallway corridor (X in [-0.45, 0.00])
-    scene.add_geometry(build_textured_box([0.00 - (-0.45), skirt_h, skirt_t], [(-0.45 + 0.00)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
-    # 3. Square alcove back wall under coastal mural (X in [0.85, x_max])
-    scene.add_geometry(build_textured_box([x_max - 0.85, skirt_h, skirt_t], [(0.85 + x_max)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_alcove")
-    # East skirting (continuous along entire East wall from z_min to z_max)
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, z_max - z_min], [x_max - skirt_t/2, skirt_h/2, (z_min + z_max)/2], material=mat_walnut), node_name="skirt_east")
+    # 2. Mid wall between kitchen opening and breakfast nook (X in [-0.45, -0.15m])
+    scene.add_geometry(build_textured_box([-0.15 - (-0.45), skirt_h, skirt_t], [(-0.45 + -0.15)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
+    # 3. Breakfast nook & coastal mural wall (X in [-0.15, x_max])
+    scene.add_geometry(build_textured_box([x_max - (-0.15), skirt_h, skirt_t], [(-0.15 + x_max)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_east")
+    # East skirting split around hallway passage (Z in [0.95, 1.85m])
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, 0.95 - z_min], [x_max - skirt_t/2, skirt_h/2, (z_min + 0.95)/2], material=mat_walnut), node_name="skirt_east_south")
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, z_max - 1.85], [x_max - skirt_t/2, skirt_h/2, (1.85 + z_max)/2], material=mat_walnut), node_name="skirt_east_north")
     # West skirting split around entrance door architrave (Z in [1.04, 2.11m])
     scene.add_geometry(build_textured_box([skirt_t, skirt_h, 1.04 - z_min], [x_min + skirt_t/2, skirt_h/2, (z_min + 1.04)/2], material=mat_walnut), node_name="skirt_west_south")
     scene.add_geometry(build_textured_box([skirt_t, skirt_h, z_max - 2.11], [x_min + skirt_t/2, skirt_h/2, (2.11 + z_max)/2], material=mat_walnut), node_name="skirt_west_north")
@@ -601,20 +589,192 @@ def generate_photorealistic_model(
     scene.add_geometry(build_colored_cylinder(0.035, 0.09, [pend_x, ceiling_y - 0.65, pend_z], material=mat_white_lacq), node_name="pendant_bulb")
 
     # -------------------------------------------------------------
-    # 4. East Wall (X = 1.85m): Plaster Wall, Sony TV Console & Breakfast Nook (Beside TV)
+    # 4. East Wall (X = 1.85m): Plaster Walls & Hallway Passage Corridor
     # -------------------------------------------------------------
-    print("[4/12] Assembling East wall: Sony TV console & breakfast nook (beside TV)...")
-    # Solid, continuous East plaster wall from z_min (-2.25m) to z_max (2.55m)
-    # reverse_normal=False gives normal [-1, 0, 0] facing directly West into the room
-    east_wall = build_textured_quad(
-        p0=[x_max, z_min], p1=[x_max, z_max],
+    print("[4/12] Assembling East wall, hallway passage corridor & Sony TV console...")
+    pass_z0, pass_z1 = 0.95, 1.85
+    pass_h = 2.07
+
+    # East Wall Segment 1: South of hallway passage (Z: z_min to 0.95m)
+    # reverse_normal=False gives normal [-1, 0, 0] facing directly into the room
+    east_wall_s = build_textured_quad(
+        p0=[x_max, z_min], p1=[x_max, pass_z0],
         y0=0.00, y1=ceiling_y,
-        uv_scale=((z_max - z_min) / 1.50, 1.0),
+        uv_scale=(2.5, 1.0),
         material=mat_plaster,
         reverse_normal=False,
         double_sided=True
     )
-    scene.add_geometry(east_wall, node_name="east_wall_plaster")
+    scene.add_geometry(east_wall_s, node_name="east_wall_south")
+
+    # East Wall Segment 2: Lintel above hallway passage (Z: 0.95m to 1.85m, Y: 2.07m to 2.60m)
+    east_wall_lintel = build_textured_quad(
+        p0=[x_max, pass_z0], p1=[x_max, pass_z1],
+        y0=pass_h, y1=ceiling_y,
+        uv_scale=(1.0, 1.0),
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(east_wall_lintel, node_name="east_passage_lintel")
+
+    # East Wall Segment 3: North of hallway passage (Z: 1.85m to z_max)
+    east_wall_n = build_textured_quad(
+        p0=[x_max, pass_z1], p1=[x_max, z_max],
+        y0=0.00, y1=ceiling_y,
+        uv_scale=(1.0, 1.0),
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(east_wall_n, node_name="east_wall_north")
+
+    # 3D Hallway Passage Corridor Assembly (Extending East: X from 1.85m to 3.20m)
+    corr_x_end = 3.20
+    # Hallway Corridor Floor (polished marble matching living room)
+    corr_floor = build_horizontal_quad(
+        x_range=[x_max, corr_x_end],
+        z_range=[pass_z0, pass_z1],
+        y=0.00,
+        uv_scale=((corr_x_end - x_max) / 1.20, (pass_z1 - pass_z0) / 1.20),
+        material=mat_floor,
+        double_sided=True
+    )
+    scene.add_geometry(corr_floor, node_name="corridor_floor")
+
+    # Hallway Corridor Ceiling (plaster matching living room ceiling)
+    corr_ceil = build_horizontal_quad(
+        x_range=[x_max, corr_x_end],
+        z_range=[pass_z0, pass_z1],
+        y=ceiling_y,
+        material=mat_plaster,
+        facing_down=True,
+        double_sided=True
+    )
+    scene.add_geometry(corr_ceil, node_name="corridor_ceiling")
+
+    # Hallway Corridor South Wall (at Z = pass_z0, normal points North [0, 0, 1] into corridor)
+    corr_wall_s = build_textured_quad(
+        p0=[x_max, pass_z0], p1=[corr_x_end, pass_z0],
+        y0=0.00, y1=ceiling_y,
+        uv_scale=((corr_x_end - x_max) / 1.20, 1.0),
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_wall_s, node_name="corridor_wall_south")
+
+    # Hallway Corridor North Wall (at Z = pass_z1, normal points South [0, 0, -1] into corridor)
+    corr_wall_n = build_textured_quad(
+        p0=[corr_x_end, pass_z1], p1=[x_max, pass_z1],
+        y0=0.00, y1=ceiling_y,
+        uv_scale=((corr_x_end - x_max) / 1.20, 1.0),
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_wall_n, node_name="corridor_wall_north")
+
+    # -------------------------------------------------------------
+    # Hallway Corridor End Wall & Orthorectified Architectural 3D Door Assembly
+    # -------------------------------------------------------------
+    # Corridor spans Z in [pass_z0, pass_z1] = [0.95, 1.85m] (width 0.90m)
+    # Centered Doorway opening: Z in [1.02, 1.78m] (width 0.76m, height 2.07m)
+    c_door_z0, c_door_z1 = 1.02, 1.78
+    c_door_w = c_door_z1 - c_door_z0  # 0.76m
+    c_door_h = 2.07
+    c_door_cz = (c_door_z0 + c_door_z1) / 2.0  # 1.40m
+
+    # 1. Corridor End Wall - Left Plaster Section (Z in [0.95, 1.02m], Y in [0, 2.60m])
+    corr_end_wall_l = build_textured_quad(
+        p0=[corr_x_end, pass_z0], p1=[corr_x_end, c_door_z0],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_end_wall_l, node_name="corridor_end_wall_left")
+
+    # 2. Corridor End Wall - Right Plaster Section (Z in [1.78, 1.85m], Y in [0, 2.60m])
+    corr_end_wall_r = build_textured_quad(
+        p0=[corr_x_end, c_door_z1], p1=[corr_x_end, pass_z1],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_end_wall_r, node_name="corridor_end_wall_right")
+
+    # 3. Corridor End Wall - Lintel Section (Z in [1.02, 1.78m], Y in [2.07, 2.60m])
+    corr_end_lintel = build_textured_quad(
+        p0=[corr_x_end, c_door_z0], p1=[corr_x_end, c_door_z1],
+        y0=c_door_h, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_end_lintel, node_name="corridor_end_lintel")
+
+    # 4. 3D Architectural Walnut Door Jamb Casing (Left, Right, Top)
+    c_jamb_t = 0.045
+    scene.add_geometry(build_textured_box([0.06, c_door_h, c_jamb_t], [corr_x_end - 0.015, c_door_h / 2.0, c_door_z0 + c_jamb_t / 2.0], material=mat_walnut), node_name="corridor_door_jamb_l")
+    scene.add_geometry(build_textured_box([0.06, c_door_h, c_jamb_t], [corr_x_end - 0.015, c_door_h / 2.0, c_door_z1 - c_jamb_t / 2.0], material=mat_walnut), node_name="corridor_door_jamb_r")
+    scene.add_geometry(build_textured_box([0.06, c_jamb_t, c_door_w], [corr_x_end - 0.015, c_door_h + c_jamb_t / 2.0, c_door_cz], material=mat_walnut), node_name="corridor_door_jamb_top")
+
+    # 5. Room-Facing Architectural Architrave Casing Mouldings (projecting 1.5cm into corridor)
+    c_casing_x = corr_x_end - 0.012
+    scene.add_geometry(build_textured_box([0.025, c_door_h + 0.04, 0.05], [c_casing_x, (c_door_h + 0.04) / 2.0, c_door_z0 - 0.025], material=mat_walnut), node_name="corridor_door_arch_l")
+    scene.add_geometry(build_textured_box([0.025, c_door_h + 0.04, 0.05], [c_casing_x, (c_door_h + 0.04) / 2.0, c_door_z1 + 0.025], material=mat_walnut), node_name="corridor_door_arch_r")
+    scene.add_geometry(build_textured_box([0.025, 0.05, c_door_w + 0.10], [c_casing_x, c_door_h + 0.025, c_door_cz], material=mat_walnut), node_name="corridor_door_arch_top")
+
+    # 6. Recessed 3D Solid Door Leaf (Recessed 2.5cm back into jamb, perfectly vertical & centered)
+    c_door_recess_x = corr_x_end + 0.025
+    c_leaf_w = c_door_w - 0.04  # 0.72m
+    c_leaf_h = c_door_h - 0.02  # 2.05m
+    c_leaf_t = 0.035
+    scene.add_geometry(
+        build_textured_box([c_leaf_t, c_leaf_h, c_leaf_w], [c_door_recess_x, c_leaf_h / 2.0 + 0.01, c_door_cz], material=mat_walnut),
+        node_name="corridor_door_core"
+    )
+
+    # 7. Perfectly Orthorectified Door Face Quad (zero tilt, zero slant, perfectly vertical)
+    c_face_x = c_door_recess_x - c_leaf_t / 2.0 - 0.001
+    corr_door_face = build_textured_quad(
+        p0=[c_face_x, c_door_cz - c_leaf_w / 2.0],
+        p1=[c_face_x, c_door_cz + c_leaf_w / 2.0],
+        y0=0.01, y1=c_leaf_h + 0.01,
+        uv_scale=(1.0, 1.0),
+        material=mat_corr_door,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(corr_door_face, node_name="corridor_door_face")
+
+    # 8. Polished Brass Lever Handle and Lock Plate on corridor door
+    scene.add_geometry(build_textured_box([0.035, 0.12, 0.035], [c_face_x - 0.018, 0.98, c_door_cz + c_leaf_w / 2.0 - 0.08], material=mat_brass), node_name="corridor_door_escutcheon")
+    scene.add_geometry(build_colored_cylinder(0.009, 0.10, [c_face_x - 0.035, 0.98, c_door_cz + c_leaf_w / 2.0 - 0.08], material=mat_brass), node_name="corridor_door_lever")
+
+    # 9. Door threshold sill on floor
+    scene.add_geometry(build_textured_box([0.06, 0.012, c_door_w], [corr_x_end - 0.01, 0.006, c_door_cz], material=mat_walnut), node_name="corridor_door_threshold")
+
+    # 10. End Wall baseboard skirting
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, c_door_z0 - pass_z0], [corr_x_end - skirt_t/2.0, skirt_h/2.0, (pass_z0 + c_door_z0)/2.0], material=mat_walnut), node_name="corridor_end_skirt_l")
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, pass_z1 - c_door_z1], [corr_x_end - skirt_t/2.0, skirt_h/2.0, (c_door_z1 + pass_z1)/2.0], material=mat_walnut), node_name="corridor_end_skirt_r")
+
+    # Hallway Architectural Walnut Architrave Casing around opening at X = x_max
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.05], [x_max - 0.015, pass_h / 2.0, pass_z0 + 0.025], material=mat_walnut), node_name="corridor_casing_l")
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.05], [x_max - 0.015, pass_h / 2.0, pass_z1 - 0.025], material=mat_walnut), node_name="corridor_casing_r")
+    scene.add_geometry(build_textured_box([0.05, 0.05, pass_z1 - pass_z0], [x_max - 0.015, pass_h + 0.025, (pass_z0 + pass_z1) / 2.0], material=mat_walnut), node_name="corridor_casing_top")
+
+    # Recessed warm spotlight inside corridor
+    scene.add_geometry(
+        build_colored_cylinder(0.045, 0.012, [(x_max + corr_x_end) / 2.0, ceiling_y - 0.01, (pass_z0 + pass_z1) / 2.0], material=mat_white_lacq),
+        node_name="corridor_ceiling_spotlight"
+    )
+
+    # Corridor baseboard skirting along South and North corridor walls
+    scene.add_geometry(build_textured_box([corr_x_end - x_max, skirt_h, skirt_t], [(x_max + corr_x_end)/2.0, skirt_h/2.0, pass_z0 + skirt_t/2.0], material=mat_walnut), node_name="corridor_skirt_s")
+    scene.add_geometry(build_textured_box([corr_x_end - x_max, skirt_h, skirt_t], [(x_max + corr_x_end)/2.0, skirt_h/2.0, pass_z1 - skirt_t/2.0], material=mat_walnut), node_name="corridor_skirt_n")
 
     # TV Entertainment Center: from z = -1.45 to 0.45 (centered at z = -0.50)
     tv_z0, tv_z1 = -1.45, 0.45
@@ -639,6 +799,8 @@ def generate_photorealistic_model(
     scene.add_geometry(tv_bezel, node_name="tv_screen_bezel")
 
     # Sony Bravia 50-inch Flat Screen TV (glossy OLED panel with standby mark)
+    # p0 is North (viewer's left when looking at East wall), p1 is South (viewer's right)
+    # This guarantees SONY logo reads naturally left-to-right!
     tv_display = build_textured_quad(
         p0=[tv_cx - 0.056, -0.15], p1=[tv_cx - 0.056, -1.15],
         y0=0.95, y1=1.60,
@@ -691,59 +853,125 @@ def generate_photorealistic_model(
         handle = build_textured_box([0.012, 0.015, 0.18], [tv_cx - 0.384, 0.32, d_cz], material=mat_speaker)
         scene.add_geometry(handle, node_name=f"tv_drawer_handle_{d_idx+1}")
 
-    # =============================================================
-    # BREAKFAST NOOK ON EAST WALL (DIRECTLY BESIDE TV, Z: 1.55 to 2.55m)
-    # =============================================================
-    # 1. Dark Walnut Overhead Canopy mounted on East wall (Y = 2.23m)
-    canopy_z0, canopy_z1 = 1.55, z_max
-    canopy_dz = canopy_z1 - canopy_z0  # 1.00m
-    canopy_cz = (canopy_z0 + canopy_z1) / 2.0  # 2.05m
-    canopy_proj = 0.32  # Projects 32cm West into alcove from East wall
-    canopy_cx = x_max - canopy_proj / 2.0  # 1.69m
-    scene.add_geometry(
-        build_textured_box([canopy_proj, 0.06, canopy_dz], [canopy_cx, 2.23, canopy_cz], material=mat_walnut),
-        node_name="breakfast_overhead_canopy"
-    )
-    # 3 Recessed Spotlights underneath canopy shining down
-    for spot_z in [1.75, 2.05, 2.35]:
-        scene.add_geometry(
-            build_colored_cylinder(0.035, 0.012, [canopy_cx, 2.19, spot_z], material=mat_white_lacq),
-            node_name=f"breakfast_canopy_spot_{spot_z:.2f}"
-        )
+    # -------------------------------------------------------------
+    # Hallway Passage Pleated Curtain & Dark Rod Assembly (from User Photo)
+    # -------------------------------------------------------------
+    rod_y = 2.22
+    rod_x = x_max - 0.02  # 1.83m
+    rod_z0, rod_z1 = pass_z0 - 0.05, pass_z1 + 0.05  # 0.90m to 1.90m
+    curtain_rod = trimesh.creation.cylinder(radius=0.014, height=rod_z1 - rod_z0, sections=16)
+    curtain_rod.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+    curtain_rod.apply_translation([rod_x, rod_y, (rod_z0 + rod_z1) / 2.0])
+    curtain_rod.visual.material = mat_speaker
+    scene.add_geometry(curtain_rod, node_name="passage_curtain_rod")
 
-    # 2. Tuscan Fresco Window Mural on East Wall (facing West into alcove)
-    fresco_z0, fresco_z1 = 1.62, 2.48
-    nook_fresco = build_textured_quad(
-        p0=[x_max - 0.005, fresco_z0], p1=[x_max - 0.005, fresco_z1],
-        y0=0.96, y1=2.18,
-        uv_scale=(1.0, 1.0),
-        material=mat_nook,
-        reverse_normal=False,
+    # Dark Metal Ball Finials at Rod Ends
+    finial_l = trimesh.creation.icosphere(subdivisions=2, radius=0.024)
+    finial_l.apply_translation([rod_x, rod_y, rod_z0 - 0.01])
+    finial_l.visual.material = mat_speaker
+    scene.add_geometry(finial_l, node_name="passage_curtain_finial_l")
+    finial_r = trimesh.creation.icosphere(subdivisions=2, radius=0.024)
+    finial_r.apply_translation([rod_x, rod_y, rod_z1 + 0.01])
+    finial_r.visual.material = mat_speaker
+    scene.add_geometry(finial_r, node_name="passage_curtain_finial_r")
+
+    # Dark Eyelet Grommet Rings along Rod
+    num_rings = 12
+    ring_zs = np.linspace(pass_z0 + 0.04, pass_z1 - 0.04, num_rings)
+    ring_geoms = []
+    for rz in ring_zs:
+        rg = trimesh.creation.cylinder(radius=0.022, height=0.008, sections=12)
+        rg.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
+        rg.apply_translation([rod_x, rod_y, rz])
+        ring_geoms.append(rg)
+    rings_combined = trimesh.util.concatenate(ring_geoms)
+    rings_combined.visual.material = mat_speaker
+    scene.add_geometry(rings_combined, node_name="passage_curtain_grommets")
+
+    # 3D Undulating Pleated Taupe Fabric Curtain
+    passage_curtain_mesh = build_pleated_curtain(
+        z_range=[pass_z0, pass_z1],
+        y_range=[0.02, rod_y - 0.02],
+        x_base=rod_x,
+        amplitude=0.032,
+        waves=6,
+        num_z=48,
+        num_y=16,
+        material=mat_passage_curtain,
         double_sided=True
     )
-    scene.add_geometry(nook_fresco, node_name="breakfast_nook_fresco")
-    # Thin walnut frame around fresco
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 2.18, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_top")
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 0.96, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_bot")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z0], material=mat_walnut), node_name="fresco_frame_s")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z1], material=mat_walnut), node_name="fresco_frame_n")
+    scene.add_geometry(passage_curtain_mesh, node_name="passage_pleated_curtain")
 
-    # 3. Breakfast Nook Counter / Table Shelf (mounted on East wall at Y = 0.90m)
-    # Solid Venetian plaster East wall extends continuously all the way to floor Y = 0.00m (ZERO VOID!)
-    table_z0, table_z1 = 1.60, 2.50
-    table_dz = table_z1 - table_z0  # 0.90m
-    table_cz = (table_z0 + table_z1) / 2.0  # 2.05m
-    table_proj = 0.45  # 45cm cantilever depth projecting West into the alcove
-    table_cx = x_max - table_proj / 2.0  # 1.625m
+    # -------------------------------------------------------------
+    # Vintage Victorian Railway Station Wall Clock on Scroll Bracket
+    # -------------------------------------------------------------
+    # Mounted to the left of the hallway passage casing on East wall at Z = 0.82m, Y = 1.95m
+    clock_cx = x_max - 0.17  # 1.68m
+    clock_cy = 1.92
+    clock_cz = pass_z0 - 0.13  # 0.82m
+    clock_yaw_deg = 15.0  # Angled 15 deg towards room center
+
+    # 1. Wall Mounting Base Plate (flush to East wall)
     scene.add_geometry(
-        build_textured_box([table_proj, 0.035, table_dz], [table_cx, 0.90, table_cz], material=mat_white_lacq),
-        node_name="breakfast_counter_top"
+        build_textured_box([0.02, 0.28, 0.05], [x_max - 0.01, clock_cy + 0.04, clock_cz], material=mat_speaker),
+        node_name="station_clock_baseplate"
     )
-    # 2 Triangular Corbel Brackets supporting table from East wall
-    for bz in [1.80, 2.30]:
-        bracket = build_textured_box([0.35, 0.26, 0.045], [x_max - 0.175, 0.75, bz], material=mat_walnut)
-        scene.add_geometry(bracket, node_name=f"breakfast_corbel_{bz:.2f}")
+    # 2. Horizontal Iron Arm extending out from wall to clock
+    scene.add_geometry(
+        build_textured_box([abs(x_max - clock_cx), 0.018, 0.018], [(x_max + clock_cx) / 2.0, clock_cy + 0.14, clock_cz], material=mat_speaker),
+        node_name="station_clock_arm"
+    )
+    # 3. Diagonal Scroll Strut connecting wall to horizontal arm
+    scroll_strut = trimesh.creation.cylinder(radius=0.008, height=0.22, sections=8)
+    scroll_strut.apply_transform(trimesh.transformations.rotation_matrix(np.radians(45.0), [0, 0, 1]))
+    scroll_strut.apply_translation([(x_max + clock_cx) / 2.0 + 0.03, clock_cy + 0.05, clock_cz])
+    scroll_strut.visual.material = mat_speaker
+    scene.add_geometry(scroll_strut, node_name="station_clock_scroll_strut")
 
+    # 4. Double-Sided Cylindrical Station Clock Body
+    clock_body = trimesh.creation.cylinder(radius=0.108, height=0.038, sections=36)
+    clock_body.apply_transform(trimesh.transformations.rotation_matrix(np.radians(clock_yaw_deg), [0, 1, 0]))
+    clock_body.apply_translation([clock_cx, clock_cy, clock_cz])
+    clock_body.visual.material = mat_speaker
+    scene.add_geometry(clock_body, node_name="station_clock_body")
+
+    # 5. Top Crest / Hanging Loop
+    crest = trimesh.creation.cylinder(radius=0.018, height=0.015, sections=12)
+    crest.apply_translation([clock_cx, clock_cy + 0.115, clock_cz])
+    crest.visual.material = mat_speaker
+    scene.add_geometry(crest, node_name="station_clock_crest")
+
+    # 6. Front Clock Face (South, facing living room with photorealistic dial)
+    clock_face_s = build_circular_disk(
+        radius=0.102,
+        center=[
+            clock_cx - 0.020 * np.sin(np.radians(clock_yaw_deg)),
+            clock_cy,
+            clock_cz - 0.020 * np.cos(np.radians(clock_yaw_deg))
+        ],
+        rot_y_deg=clock_yaw_deg,
+        reverse_normal=False,
+        sections=36,
+        material=mat_station_clock
+    )
+    scene.add_geometry(clock_face_s, node_name="station_clock_face_south")
+
+    # 7. Rear Clock Face (North, facing hallway passage with photorealistic dial)
+    clock_face_n = build_circular_disk(
+        radius=0.102,
+        center=[
+            clock_cx + 0.020 * np.sin(np.radians(clock_yaw_deg)),
+            clock_cy,
+            clock_cz + 0.020 * np.cos(np.radians(clock_yaw_deg))
+        ],
+        rot_y_deg=clock_yaw_deg + 180.0,
+        reverse_normal=False,
+        sections=36,
+        material=mat_station_clock
+    )
+    scene.add_geometry(clock_face_n, node_name="station_clock_face_north")
+
+    # -------------------------------------------------------------
     # 5. West Wall (X = -1.85m): Sectional L-Sofa, Foyer Partition & Entrance Door
     # -------------------------------------------------------------
     print("[5/12] Building West wall, sectional L-sofa, entrance door & foyer partition...")
@@ -1055,104 +1283,104 @@ def generate_photorealistic_model(
     )
 
     # -------------------------------------------------------------
-    # 6. Room Divider Partition: Geometric Teak Fretwork 3D Lattice in YZ Plane
+    # 6. Room Divider Partition: Geometric Teak Fretwork 3D Lattice in XY Plane
     # -------------------------------------------------------------
-    print("[6/12] Constructing geometric teak fretwork room divider screen in YZ plane (3D lattice)...")
-    screen_x = 0.85
-    screen_z0, screen_z1 = 1.55, z_max  # Spans Z from 1.55m to 2.55m (depth 1.00m)
+    print("[6/12] Constructing geometric teak fretwork room divider screen (3D lattice)...")
+    screen_z = z_max - 0.10  # 2.45m
+    screen_x0, screen_x1 = 0.85, x_max  # 0.85m to 1.85m (width 1.00m)
     fretwork_geoms = []
 
-    def add_fretwork_bar_yz(z_range, y_range, x_c=screen_x, thickness_x=0.045, color=dark_walnut, material=mat_walnut):
-        dz = max(0.008, abs(z_range[1] - z_range[0]))
+    def add_fretwork_bar_xy(x_range, y_range, z_c=screen_z, thickness_z=0.045, color=dark_walnut, material=mat_walnut):
+        dx = max(0.008, abs(x_range[1] - x_range[0]))
         dy = max(0.008, abs(y_range[1] - y_range[0]))
-        cz = (z_range[0] + z_range[1]) / 2.0
+        cx = (x_range[0] + x_range[1]) / 2.0
         cy = (y_range[0] + y_range[1]) / 2.0
-        fretwork_geoms.append(build_textured_box([thickness_x, dy, dz], [x_c, cy, cz], color=color, material=material))
+        fretwork_geoms.append(build_textured_box([dx, dy, thickness_z], [cx, cy, z_c], color=color, material=material))
 
-    def add_fretwork_rect_yz(z0, z1, y0, y1, bar_t=0.032, x_c=screen_x, color=dark_walnut, material=mat_walnut):
-        # Outer horizontal bars (along Z)
-        add_fretwork_bar_yz([z0, z1], [y0, y0 + bar_t], x_c, color=color, material=material)
-        add_fretwork_bar_yz([z0, z1], [y1 - bar_t, y1], x_c, color=color, material=material)
-        # Inner vertical bars (fitted strictly between horizontals)
-        add_fretwork_bar_yz([z0, z0 + bar_t], [y0 + bar_t, y1 - bar_t], x_c, color=color, material=material)
-        add_fretwork_bar_yz([z1 - bar_t, z1], [y0 + bar_t, y1 - bar_t], x_c, color=color, material=material)
+    def add_fretwork_rect_xy(x0, x1, y0, y1, bar_t=0.032, z_c=screen_z, color=dark_walnut, material=mat_walnut):
+        add_fretwork_bar_xy([x0, x1], [y0, y0 + bar_t], z_c, color=color, material=material)
+        add_fretwork_bar_xy([x0, x1], [y1 - bar_t, y1], z_c, color=color, material=material)
+        add_fretwork_bar_xy([x0, x0 + bar_t], [y0 + bar_t, y1 - bar_t], z_c, color=color, material=material)
+        add_fretwork_bar_xy([x1 - bar_t, x1], [y0 + bar_t, y1 - bar_t], z_c, color=color, material=material)
 
     # 1. Outer Vertical Stiles (floor to ceiling)
-    # Front stile (facing living room)
-    add_fretwork_bar_yz([screen_z0, screen_z0 + 0.045], [0.00, ceiling_y], screen_x)
-    # Back stile (anchored flush against North wall at left edge of coastal mural)
-    add_fretwork_bar_yz([screen_z1 - 0.045, screen_z1], [0.00, ceiling_y], screen_x)
+    # Outer right stile (anchoring plush monkey)
+    add_fretwork_bar_xy([screen_x0, screen_x0 + 0.045], [0.00, ceiling_y], screen_z)
+    # Inner left stile (flush against East wall corner)
+    add_fretwork_bar_xy([screen_x1 - 0.045, screen_x1], [0.00, ceiling_y], screen_z)
 
     # 2. Outer Top Header and Floor Sill
-    add_fretwork_bar_yz([screen_z0, screen_z1], [0.00, 0.06], screen_x)
-    add_fretwork_bar_yz([screen_z0, screen_z1], [ceiling_y - 0.05, ceiling_y], screen_x)
+    add_fretwork_bar_xy([screen_x0, screen_x1], [0.00, 0.06], screen_z)
+    add_fretwork_bar_xy([screen_x0, screen_x1], [ceiling_y - 0.05, ceiling_y], screen_z)
 
-    # 3. Authentic Interlocking Mondrian Geometric Rectangles (from User Photo 2 & 5)
+    # 3. Interlocking Geometric Mondrian Rectangles (matching User Photo exactly)
     # Lower Section: outer frame & nested inner square
-    add_fretwork_rect_yz(screen_z0 + 0.06, screen_z0 + 0.68, 0.12, 0.88, bar_t=0.032)
-    add_fretwork_rect_yz(screen_z0 + 0.18, screen_z0 + 0.56, 0.24, 0.76, bar_t=0.028)
-    add_fretwork_bar_yz([screen_z0 + 0.74, screen_z0 + 0.775], [0.06, 0.88], screen_x)
+    add_fretwork_rect_xy(screen_x0 + 0.08, screen_x0 + 0.68, 0.12, 0.88, bar_t=0.032)
+    add_fretwork_rect_xy(screen_x0 + 0.20, screen_x0 + 0.56, 0.24, 0.76, bar_t=0.028)
+    add_fretwork_bar_xy([screen_x0 + 0.74, screen_x0 + 0.775], [0.06, 0.88], screen_z)
 
     # Mid Section: interlocking vertical rectangle & inner frame
-    add_fretwork_rect_yz(screen_z0 + 0.32, screen_z0 + 0.86, 0.72, 1.58, bar_t=0.032)
-    add_fretwork_rect_yz(screen_z0 + 0.44, screen_z0 + 0.74, 0.86, 1.44, bar_t=0.028)
+    add_fretwork_rect_xy(screen_x0 + 0.32, screen_x0 + 0.86, 0.72, 1.58, bar_t=0.032)
+    add_fretwork_rect_xy(screen_x0 + 0.44, screen_x0 + 0.74, 0.86, 1.44, bar_t=0.028)
 
     # Upper Section: interlocking horizontal frame & inner frame
-    add_fretwork_rect_yz(screen_z0 + 0.06, screen_z0 + 0.62, 1.42, 2.22, bar_t=0.032)
-    add_fretwork_rect_yz(screen_z0 + 0.18, screen_z0 + 0.50, 1.55, 2.09, bar_t=0.028)
+    add_fretwork_rect_xy(screen_x0 + 0.08, screen_x0 + 0.62, 1.42, 2.22, bar_t=0.032)
+    add_fretwork_rect_xy(screen_x0 + 0.20, screen_x0 + 0.50, 1.55, 2.09, bar_t=0.028)
 
     # Top Accent Section: high frame & nested inner square
-    add_fretwork_rect_yz(screen_z0 + 0.46, screen_z0 + 0.86, 1.82, 2.48, bar_t=0.032)
-    add_fretwork_rect_yz(screen_z0 + 0.56, screen_z0 + 0.76, 1.94, 2.36, bar_t=0.028)
+    add_fretwork_rect_xy(screen_x0 + 0.46, screen_x0 + 0.86, 1.82, 2.48, bar_t=0.032)
+    add_fretwork_rect_xy(screen_x0 + 0.56, screen_x0 + 0.76, 1.94, 2.36, bar_t=0.028)
 
-    # 4. Structural Horizontal & Vertical Tie Struts connecting to stiles
-    add_fretwork_bar_yz([screen_z0 + 0.045, screen_z0 + 0.06], [1.42, 1.455], screen_x)
-    add_fretwork_bar_yz([screen_z0 + 0.86, screen_z1 - 0.045], [1.55, 1.585], screen_x)
-    add_fretwork_bar_yz([screen_z0 + 0.045, screen_z0 + 0.06], [0.50, 0.535], screen_x)
-    add_fretwork_bar_yz([screen_z0 + 0.68, screen_z0 + 0.86], [0.85, 0.885], screen_x)
-    add_fretwork_bar_yz([screen_z0 + 0.32, screen_z0 + 0.355], [0.06, 0.12], screen_x)
+    # 4. Structural Connecting Struts
+    add_fretwork_bar_xy([screen_x0 + 0.045, screen_x0 + 0.08], [1.42, 1.455], screen_z)
+    add_fretwork_bar_xy([screen_x0 + 0.86, screen_x1 - 0.045], [1.55, 1.585], screen_z)
+    add_fretwork_bar_xy([screen_x0 + 0.045, screen_x0 + 0.08], [0.50, 0.535], screen_z)
+    add_fretwork_bar_xy([screen_x0 + 0.68, screen_x0 + 0.86], [0.85, 0.885], screen_z)
+    add_fretwork_bar_xy([screen_x0 + 0.32, screen_x0 + 0.355], [0.06, 0.12], screen_z)
 
     fretwork_combined = trimesh.util.concatenate(fretwork_geoms)
     scene.add_geometry(fretwork_combined, node_name="room_divider_fretwork")
 
-    # Cute White Plush Monkey Toy clinging to outer front stile of screen (from User Photo 2 & 5)
+    # -------------------------------------------------------------
+    # Cute White Plush Monkey Toy clinging to outer front stile of screen
+    # -------------------------------------------------------------
     monkey_parts = []
-    m_cx = screen_x
-    m_cz = screen_z0
+    m_cx = screen_x0 + 0.0225  # 0.8725m
+    m_cy = 2.05
+    m_cz = screen_z - 0.045  # Projecting in front of screen towards living room
     # Head at upper height (Y ~ 2.18m)
     m_head = trimesh.creation.icosphere(subdivisions=2, radius=0.055)
-    m_head.apply_translation([m_cx, 2.18, m_cz - 0.035])
+    m_head.apply_translation([m_cx, 2.18, m_cz])
     monkey_parts.append(m_head)
     # Snout
     m_snout = trimesh.creation.icosphere(subdivisions=2, radius=0.028)
-    m_snout.apply_translation([m_cx, 2.16, m_cz - 0.075])
+    m_snout.apply_translation([m_cx, 2.16, m_cz - 0.04])
     monkey_parts.append(m_snout)
     # Left and Right Ears
     for de in [-0.045, 0.045]:
         m_ear = trimesh.creation.icosphere(subdivisions=1, radius=0.022)
-        m_ear.apply_translation([m_cx + de, 2.21, m_cz - 0.035])
+        m_ear.apply_translation([m_cx + de, 2.21, m_cz])
         monkey_parts.append(m_ear)
     # Torso
     m_body = trimesh.creation.cylinder(radius=0.045, height=0.16, sections=12)
-    m_body.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-    m_body.apply_translation([m_cx, 2.05, m_cz - 0.03])
+    m_body.apply_translation([m_cx, 2.05, m_cz])
     monkey_parts.append(m_body)
-    # Arms wrapped around vertical stile
-    for side_x in [-0.035, 0.035]:
-        m_arm = trimesh.creation.cylinder(radius=0.016, height=0.13, sections=8)
-        m_arm.apply_transform(trimesh.transformations.rotation_matrix(np.radians(45 if side_x > 0 else -45), [0, 1, 0]))
-        m_arm.apply_translation([m_cx + side_x, 2.12, m_cz])
+    # Left and Right Arms wrapped around vertical stile
+    for da in [-0.042, 0.042]:
+        m_arm = trimesh.creation.cylinder(radius=0.016, height=0.12, sections=8)
+        m_arm.apply_transform(trimesh.transformations.rotation_matrix(np.radians(65.0), [0, 1, 0]))
+        m_arm.apply_translation([m_cx + da, 2.11, m_cz + 0.035])
         monkey_parts.append(m_arm)
-    # Hanging Legs
-    for side_x in [-0.025, 0.025]:
-        m_leg = trimesh.creation.cylinder(radius=0.018, height=0.15, sections=8)
-        m_leg.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
-        m_leg.apply_translation([m_cx + side_x, 1.94, m_cz - 0.025])
+    # Left and Right Legs wrapped around vertical stile
+    for dl in [-0.038, 0.038]:
+        m_leg = trimesh.creation.cylinder(radius=0.018, height=0.14, sections=8)
+        m_leg.apply_transform(trimesh.transformations.rotation_matrix(np.radians(50.0), [0, 1, 0]))
+        m_leg.apply_translation([m_cx + dl, 1.97, m_cz + 0.035])
         monkey_parts.append(m_leg)
-    # Tail curling behind
-    m_tail = trimesh.creation.cylinder(radius=0.012, height=0.18, sections=8)
-    m_tail.apply_transform(trimesh.transformations.rotation_matrix(np.radians(30), [1, 0, 0]))
-    m_tail.apply_translation([m_cx, 1.95, m_cz + 0.035])
+    # Tail curled downwards
+    m_tail = trimesh.creation.cylinder(radius=0.010, height=0.18, sections=8)
+    m_tail.apply_transform(trimesh.transformations.rotation_matrix(np.radians(-25.0), [1, 0, 0]))
+    m_tail.apply_translation([m_cx, 1.91, m_cz - 0.02])
     monkey_parts.append(m_tail)
 
     plush_monkey = trimesh.util.concatenate(monkey_parts)
@@ -1160,12 +1388,11 @@ def generate_photorealistic_model(
     scene.add_geometry(plush_monkey, node_name="screen_plush_monkey")
 
     # -------------------------------------------------------------
-    # 7. North Wall (Z = 2.55m): Coastal Mural on Back Wall of Square Breakfast Alcove
+    # 7. North Wall (Z = 2.55m): Coastal Mural, Breakfast Nook & Kitchen Doorway
     # -------------------------------------------------------------
-    print("[7/12] Installing Mediterranean coastal mural on square alcove back wall...")
-    # Mediterranean Coastal Mural across X in [0.85, 1.85m] (width 1.00m, depth 1.00m to screen)
-    mural_x0, mural_x1 = 0.85, x_max
-    mural_w = mural_x1 - mural_x0
+    print("[7/12] Installing North wall: coastal mural, breakfast nook & kitchen arch...")
+    # 1. Mediterranean Coastal Terrace Landscape Mural (directly behind fretwork screen)
+    mural_x0, mural_x1 = screen_x0, x_max  # [0.85, 1.85m]
     mural_mesh = build_textured_quad(
         p0=[mural_x0, z_max], p1=[mural_x1, z_max],
         y0=0.00, y1=ceiling_y,
@@ -1176,15 +1403,53 @@ def generate_photorealistic_model(
     )
     scene.add_geometry(mural_mesh, node_name="coastal_mural_wall")
 
-    # Dark walnut moulding frame around coastal mural
-    scene.add_geometry(build_textured_box([mural_w, 0.05, 0.025], [(mural_x0 + mural_x1)/2.0, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x0 + 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x1 - 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
+    # Dark moulding frame around coastal mural
+    scene.add_geometry(build_textured_box([mural_x1 - mural_x0, 0.05, 0.025], [(mural_x0 + mural_x1)/2, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x0 + 0.025, ceiling_y/2, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x1 - 0.025, ceiling_y/2, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
+
+    # 2. Breakfast Nook Counter & Tuscan Fresco Mural (directly to the right of the screen)
+    bar_x0, bar_x1 = -0.15, 0.75  # width 0.90m
+    bar_cx = (bar_x0 + bar_x1) / 2.0  # 0.30m
+    bar_z = z_max - 0.20  # 2.35m
+    bar_top = build_textured_box([bar_x1 - bar_x0, 0.035, 0.35], [bar_cx, 0.90, bar_z], material=mat_white_lacq)
+    scene.add_geometry(bar_top, node_name="breakfast_counter_top")
+
+    for bx in [bar_cx - 0.25, bar_cx + 0.25]:
+        bracket = build_textured_box([0.05, 0.28, 0.22], [bx, 0.74, bar_z + 0.05], material=mat_walnut)
+        scene.add_geometry(bracket, node_name=f"bar_bracket_{bx:.2f}")
+
+    nook_wall = build_textured_quad(
+        p0=[bar_x0 + 0.03, z_max - 0.01], p1=[bar_x1 - 0.03, z_max - 0.01],
+        y0=0.94, y1=2.18,
+        uv_scale=(1.0, 1.0),
+        material=mat_nook,
+        reverse_normal=True
+    )
+    scene.add_geometry(nook_wall, node_name="breakfast_nook_mural")
+
+    # Dark Walnut Overhead Canopy
+    canopy = build_textured_box([bar_x1 - bar_x0 + 0.08, 0.06, 0.38], [bar_cx, 2.22, bar_z], material=mat_walnut)
+    scene.add_geometry(canopy, node_name="bar_overhead_canopy")
+    for bsx in [bar_cx - 0.25, bar_cx, bar_cx + 0.25]:
+        scene.add_geometry(
+            build_colored_cylinder(0.035, 0.012, [bsx, 2.18, bar_z], material=mat_white_lacq),
+            node_name=f"canopy_spotlight_{bsx:.2f}"
+        )
+
+    # 3. Mid Wall Segment between Kitchen Opening and Breakfast Nook
+    k_mid = build_textured_quad(
+        p0=[-0.45, z_max], p1=[bar_x0, z_max],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=True,
+        double_sided=True
+    )
+    scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
 
     # -------------------------------------------------------------
-    # 8. Kitchen Doorway Opening & Hallway Corridor Passage Assembly
+    # 8. Kitchen Doorway Opening & 3D Walkthrough Corridor Assembly
     # -------------------------------------------------------------
-    print("[8/12] Building kitchen walkthrough & hallway corridor passage...")
     kitchen_x0, kitchen_x1 = -1.45, -0.45
     k_width = kitchen_x1 - kitchen_x0  # 1.00m generous passage width
     k_depth = 1.25                      # Deep 1.25m architectural passage into kitchen
@@ -1198,14 +1463,16 @@ def generate_photorealistic_model(
     # 2. Lintel wall above kitchen opening (from Y=door_h=2.07m to ceiling_y=2.60m)
     k_lintel = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x1, z_max], y0=door_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_lintel, node_name="kitchen_lintel")
-    # 3. Solid mid-wall between kitchen opening and hallway corridor (X: -0.45m to 0.00m)
-    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[0.00, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    # 3. Wall between kitchen opening and coastal mural (East)
+    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[mural_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
 
     # 4. 3D Architectural Door Casing Framing Kitchen Opening (at Z = z_max)
     k_casing_t = 0.045
+    # Rough-opening jamb linings (10cm depth)
     scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x0 + k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_l")
     scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x1 - k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_r")
+    # Top header jamb (seals the bottom of the lintel at Y = 2.07m, eliminating any horizontal gap)
     scene.add_geometry(build_textured_box([k_width, 0.045, 0.10], [k_cx, door_h + 0.0225, z_max], material=mat_walnut), node_name="kitchen_casing_top")
 
     # Room-Side Architrave Mouldings (projecting 1.5cm into living room at Z = z_max - 0.015m)
@@ -1218,177 +1485,139 @@ def generate_photorealistic_model(
     scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x0 - 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_l")
     scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x1 + 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_r")
 
-    # Solid Dark Walnut Floor Threshold Sill across kitchen entrance
+    # Solid Dark Walnut Floor Threshold Sill across kitchen entrance (clean floor transition, zero seams)
     scene.add_geometry(build_textured_box([k_width + 0.08, 0.014, 0.08], [k_cx, 0.007, z_max], material=mat_walnut), node_name="kitchen_threshold")
 
     # 5. Kitchen 3D Corridor Enclosure (Floor, Ceiling, Side Walls & Deep Interior)
-    k_floor = build_horizontal_quad(x_range=[kitchen_x0, kitchen_x1], z_range=[z_max, k_z_end], y=0.00, material=mat_floor, double_sided=True)
+    # Kitchen corridor floor (matching Breccia marble tile extending to Z = 3.80m)
+    k_floor = build_horizontal_quad(
+        x_range=[kitchen_x0, kitchen_x1],
+        z_range=[z_max, k_z_end],
+        y=0.00,
+        material=mat_floor,
+        double_sided=True
+    )
     scene.add_geometry(k_floor, node_name="kitchen_alcove_floor")
-    k_ceil = build_horizontal_quad(x_range=[kitchen_x0, kitchen_x1], z_range=[z_max, k_z_end], y=ceiling_y, material=mat_plaster, facing_down=True, double_sided=True)
+
+    # Kitchen corridor ceiling (at full ceiling height Y = 2.60m)
+    k_ceil = build_horizontal_quad(
+        x_range=[kitchen_x0, kitchen_x1],
+        z_range=[z_max, k_z_end],
+        y=ceiling_y,
+        material=mat_plaster,
+        facing_down=True,
+        double_sided=True
+    )
     scene.add_geometry(k_ceil, node_name="kitchen_alcove_ceiling")
+
+    # 2 Recessed LED Downlights in kitchen ceiling casting realistic illumination
     scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 2.95], material=mat_white_lacq), node_name="kitchen_spotlight_1")
     scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 3.45], material=mat_white_lacq), node_name="kitchen_spotlight_2")
-    k_side_w = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x0, k_z_end], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+
+    # Kitchen corridor West wall (spans full Y=0.00 to ceiling_y=2.60m)
+    k_side_w = build_textured_quad(
+        p0=[kitchen_x0, z_max], p1=[kitchen_x0, k_z_end],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=True,
+        double_sided=True
+    )
     scene.add_geometry(k_side_w, node_name="kitchen_alcove_wall_w")
+    # Baseboard skirting along West passage wall
     scene.add_geometry(build_textured_box([skirt_t, skirt_h, k_depth], [kitchen_x0 + skirt_t/2.0, skirt_h/2.0, (z_max + k_z_end)/2.0], material=mat_walnut), node_name="kitchen_skirt_w")
+    # Wall switch panel inside kitchen passage
     scene.add_geometry(build_textured_box([0.015, 0.16, 0.10], [kitchen_x0 + 0.01, 1.20, 2.80], material=mat_white_lacq), node_name="kitchen_switch_panel")
-    k_side_e = build_textured_quad(p0=[kitchen_x1, k_z_end], p1=[kitchen_x1, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+
+    # Kitchen corridor East wall
+    k_side_e = build_textured_quad(
+        p0=[kitchen_x1, k_z_end], p1=[kitchen_x1, z_max],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=True,
+        double_sided=True
+    )
     scene.add_geometry(k_side_e, node_name="kitchen_alcove_wall_e")
 
-    # Modular Kitchen Countertop & Cabinets along East Wall of kitchen
+    # 6. Built-in 3D Modular Kitchen Elements along East Wall (X = kitchen_x1)
     k_counter_w = 0.35
     k_counter_l = 1.15
     k_counter_cz = 3.225
     k_counter_cx = kitchen_x1 - k_counter_w / 2.0
-    scene.add_geometry(build_textured_box([k_counter_w, 0.04, k_counter_l], [k_counter_cx, 0.88, k_counter_cz], material=mat_speaker), node_name="kitchen_countertop")
-    scene.add_geometry(build_textured_box([k_counter_w - 0.02, 0.78, k_counter_l], [k_counter_cx + 0.01, 0.47, k_counter_cz], material=mat_walnut), node_name="kitchen_lower_cabinets")
-    scene.add_geometry(build_textured_box([k_counter_w - 0.05, 0.08, k_counter_l], [k_counter_cx + 0.025, 0.04, k_counter_cz], material=mat_speaker), node_name="kitchen_toe_kick")
+
+    # Polished Black Granite Kitchen Countertop (Y in [0.86, 0.90m])
+    scene.add_geometry(
+        build_textured_box([k_counter_w, 0.04, k_counter_l], [k_counter_cx, 0.88, k_counter_cz], material=mat_speaker),
+        node_name="kitchen_countertop"
+    )
+    # Dark Walnut Lower Modular Cabinetry (Y in [0.08, 0.86m])
+    scene.add_geometry(
+        build_textured_box([k_counter_w - 0.02, 0.78, k_counter_l], [k_counter_cx + 0.01, 0.47, k_counter_cz], material=mat_walnut),
+        node_name="kitchen_lower_cabinets"
+    )
+    # Recessed Toe-Kick Plinth (Y in [0.00, 0.08m])
+    scene.add_geometry(
+        build_textured_box([k_counter_w - 0.05, 0.08, k_counter_l], [k_counter_cx + 0.025, 0.04, k_counter_cz], material=mat_speaker),
+        node_name="kitchen_toe_kick"
+    )
+    # Brushed Chrome Cabinet Pull Handles along front face
     scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 2.90], material=mat_chrome), node_name="kitchen_handle_1")
     scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.25], material=mat_chrome), node_name="kitchen_handle_2")
     scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.60], material=mat_chrome), node_name="kitchen_handle_3")
-    scene.add_geometry(build_textured_box([0.24, 0.02, 0.34], [k_counter_cx, 0.895, 3.20], material=mat_chrome), node_name="kitchen_sink_basin")
+
+    # Stainless Steel Recessed Sink Basin & Chrome Gooseneck Faucet
+    scene.add_geometry(
+        build_textured_box([0.24, 0.02, 0.34], [k_counter_cx, 0.895, 3.20], material=mat_chrome),
+        node_name="kitchen_sink_basin"
+    )
+    # Chrome Mixer Faucet Body & Spout
     scene.add_geometry(build_colored_cylinder(0.010, 0.20, [kitchen_x1 - 0.08, 1.00, 3.20], material=mat_chrome), node_name="kitchen_faucet_body")
     scene.add_geometry(build_textured_box([0.08, 0.014, 0.014], [kitchen_x1 - 0.12, 1.09, 3.20], material=mat_chrome), node_name="kitchen_faucet_spout")
-    k_splash = build_textured_quad(p0=[kitchen_x1 - 0.002, 2.65], p1=[kitchen_x1 - 0.002, k_z_end], y0=0.90, y1=1.50, uv_scale=(2.0, 1.0), material=mat_white_lacq, reverse_normal=True, double_sided=True)
+
+    # Tiled Splashback Wall Panel (Y in [0.90, 1.50m])
+    k_splash = build_textured_quad(
+        p0=[kitchen_x1 - 0.002, 2.65], p1=[kitchen_x1 - 0.002, k_z_end],
+        y0=0.90, y1=1.50,
+        uv_scale=(2.0, 1.0),
+        material=mat_white_lacq,
+        reverse_normal=True,
+        double_sided=True
+    )
     scene.add_geometry(k_splash, node_name="kitchen_tiled_splashback")
-    scene.add_geometry(build_textured_box([0.28, 0.80, k_counter_l], [kitchen_x1 - 0.14, 1.90, k_counter_cz], material=mat_white_lacq), node_name="kitchen_upper_cabinets")
-    scene.add_geometry(build_textured_box([0.26, 0.015, k_counter_l - 0.04], [kitchen_x1 - 0.14, 1.492, k_counter_cz], material=mat_cove_glow), node_name="kitchen_under_cabinet_light")
-    k_back_wall = build_textured_quad(p0=[kitchen_x0 - 0.05, k_z_end], p1=[kitchen_x1 + 0.05, k_z_end], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+
+    # Upper White Lacquer Modular Wall Cabinets (Y in [1.50, 2.30m], depth 0.28m)
+    scene.add_geometry(
+        build_textured_box([0.28, 0.80, k_counter_l], [kitchen_x1 - 0.14, 1.90, k_counter_cz], material=mat_white_lacq),
+        node_name="kitchen_upper_cabinets"
+    )
+    # Under-Cabinet Warm LED Task Lighting Strip (Y = 1.49m)
+    scene.add_geometry(
+        build_textured_box([0.26, 0.015, k_counter_l - 0.04], [kitchen_x1 - 0.14, 1.492, k_counter_cz], material=mat_cove_glow),
+        node_name="kitchen_under_cabinet_light"
+    )
+
+    # 7. Solid Plaster Back Barrier Wall at Z = k_z_end (spans full Y=0.00 to ceiling_y=2.60m)
+    # Completely prevents any rays from escaping into black space!
+    k_back_wall = build_textured_quad(
+        p0=[kitchen_x0 - 0.05, k_z_end], p1=[kitchen_x1 + 0.05, k_z_end],
+        y0=0.00, y1=ceiling_y,
+        material=mat_plaster,
+        reverse_normal=True,
+        double_sided=True
+    )
     scene.add_geometry(k_back_wall, node_name="kitchen_alcove_back_wall")
-    kitchen_backdrop = build_textured_quad(p0=[kitchen_x0 - 0.02, k_z_end - 0.005], p1=[kitchen_x1 + 0.02, k_z_end - 0.005], y0=0.00, y1=ceiling_y, uv_scale=(1.0, 1.0), material=mat_kitchen, reverse_normal=True, double_sided=True)
+
+    # Full-Height Photographic Kitchen Backdrop (spans full Y=0.00 to ceiling_y=2.60m at Z = k_z_end - 0.005m)
+    # Perfectly centered full kitchen interior with zero yellow blocking wall
+    kitchen_backdrop = build_textured_quad(
+        p0=[kitchen_x0 - 0.02, k_z_end - 0.005], p1=[kitchen_x1 + 0.02, k_z_end - 0.005],
+        y0=0.00, y1=ceiling_y,
+        uv_scale=(1.0, 1.0),
+        material=mat_kitchen,
+        reverse_normal=True,
+        double_sided=True
+    )
     scene.add_geometry(kitchen_backdrop, node_name="kitchen_interior_backdrop")
-
     # -------------------------------------------------------------
-    # Hallway Corridor Passage (X in [0.00, 0.85m]) with Curtain & Railway Clock
-    # -------------------------------------------------------------
-    pass_x0, pass_x1 = 0.00, 0.85  # Spans from mid-wall (X = 0.00) to screen (X = 0.85m)
-    pass_w = pass_x1 - pass_x0  # 0.85m generous passage width
-    pass_cx = (pass_x0 + pass_x1) / 2.0
-    pass_h = 2.07
-    corr_z_end = 3.80
-
-    # Lintel wall above hallway opening (from Y=2.07 to 2.60m)
-    pass_lintel = build_textured_quad(p0=[pass_x0, z_max], p1=[pass_x1, z_max], y0=pass_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
-    scene.add_geometry(pass_lintel, node_name="hallway_lintel")
-
-    # 3D Architectural Casing around hallway opening
-    scene.add_geometry(build_textured_box([0.05, pass_h, 0.08], [pass_x0 + 0.025, pass_h / 2.0, z_max], material=mat_walnut), node_name="hallway_casing_l")
-    scene.add_geometry(build_textured_box([0.05, pass_h, 0.08], [pass_x1 - 0.025, pass_h / 2.0, z_max], material=mat_walnut), node_name="hallway_casing_r")
-    scene.add_geometry(build_textured_box([pass_w, 0.05, 0.08], [pass_cx, pass_h + 0.025, z_max], material=mat_walnut), node_name="hallway_casing_top")
-
-    # Silver / Chrome Curtain Rod along X axis (across opening)
-    rod_y = 2.12
-    rod_z = z_max - 0.04
-    c_rod = trimesh.creation.cylinder(radius=0.014, height=pass_w + 0.08, sections=16)
-    c_rod.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
-    c_rod.apply_translation([pass_cx, rod_y, rod_z])
-    c_rod.visual.material = mat_chrome
-    scene.add_geometry(c_rod, node_name="passage_curtain_rod")
-
-    # Finial end caps on curtain rod
-    for fx in [pass_x0 - 0.04, pass_x1 + 0.04]:
-        finial = trimesh.creation.cylinder(radius=0.022, height=0.025, sections=16)
-        finial.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
-        finial.apply_translation([fx, rod_y, rod_z])
-        finial.visual.material = mat_chrome
-        scene.add_geometry(finial, node_name=f"passage_curtain_finial_{fx:.2f}")
-
-    # Metallic grommet rings along the curtain rod
-    for gx in np.linspace(pass_x0 + 0.08, pass_x1 - 0.08, 8):
-        ring = trimesh.creation.cylinder(radius=0.021, height=0.010, sections=16)
-        ring.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
-        ring.apply_translation([gx, rod_y, rod_z])
-        ring.visual.material = mat_chrome
-        scene.add_geometry(ring, node_name=f"passage_curtain_ring_{gx:.2f}")
-
-    # 3D Pleated Taupe Curtain with authentic sinusoidal fold waves and botanical embroidery
-    passage_curtain_mesh = build_pleated_curtain_mesh_x(
-        x_range=[pass_x0, pass_x1],
-        y_range=[0.06, rod_y],
-        base_z=rod_z,
-        pleat_amp=0.025,
-        num_pleats=7,
-        material=mat_curtain
-    )
-    scene.add_geometry(passage_curtain_mesh, node_name="passage_curtain")
-
-    # Vintage Double-Sided Railway Station Clock on Wrought-Iron Scroll Bracket (Left Jamb)
-    clock_jamb_x = pass_x0
-    clock_cx = pass_x0 - 0.08
-    clock_cy = 1.95
-    clock_cz = z_max - 0.05
-    clock_yaw_deg = -30.0  # Angled into living room for clear visibility
-
-    # Wall mounting plate on casing
-    scene.add_geometry(
-        build_textured_box([0.02, 0.18, 0.045], [clock_jamb_x, clock_cy + 0.03, clock_cz], material=mat_speaker, color=[0.1, 0.1, 0.1, 1.0]),
-        node_name="station_clock_mount_plate"
-    )
-    # Wrought-iron horizontal bracket arm extending into room
-    scene.add_geometry(
-        build_textured_box([0.018, 0.018, 0.14], [clock_cx, clock_cy + 0.10, clock_cz - 0.05], material=mat_speaker, color=[0.1, 0.1, 0.1, 1.0]),
-        node_name="station_clock_bracket_arm"
-    )
-    # Wrought-iron scroll curve support
-    scene.add_geometry(
-        build_textured_box([0.014, 0.08, 0.09], [clock_cx, clock_cy + 0.05, clock_cz - 0.04], material=mat_speaker, color=[0.1, 0.1, 0.1, 1.0]),
-        node_name="station_clock_bracket_scroll"
-    )
-    # Double-sided circular clock body cylinder angled towards living room
-    clock_body = trimesh.creation.cylinder(radius=0.108, height=0.038, sections=36)
-    clock_body.apply_transform(trimesh.transformations.rotation_matrix(np.radians(clock_yaw_deg), [0, 1, 0]))
-    clock_body.apply_translation([clock_cx, clock_cy, clock_cz - 0.08])
-    clock_body.visual.material = mat_speaker
-    scene.add_geometry(clock_body, node_name="station_clock_body")
-
-    # Front Clock Face Disk (Facing living room / Centre camera with clean polar UV dial)
-    clock_face_s = build_circular_disk(
-        radius=0.102,
-        center=[
-            clock_cx - 0.020 * np.sin(np.radians(clock_yaw_deg)),
-            clock_cy,
-            (clock_cz - 0.08) - 0.020 * np.cos(np.radians(clock_yaw_deg))
-        ],
-        rot_y_deg=clock_yaw_deg,
-        reverse_normal=False,
-        sections=36,
-        material=mat_station_clock
-    )
-    scene.add_geometry(clock_face_s, node_name="station_clock_face_south")
-
-    # Rear Clock Face Disk (Facing towards hallway corridor)
-    clock_face_n = build_circular_disk(
-        radius=0.102,
-        center=[
-            clock_cx + 0.020 * np.sin(np.radians(clock_yaw_deg)),
-            clock_cy,
-            (clock_cz - 0.08) + 0.020 * np.cos(np.radians(clock_yaw_deg))
-        ],
-        rot_y_deg=clock_yaw_deg + 180.0,
-        reverse_normal=False,
-        sections=36,
-        material=mat_station_clock
-    )
-    scene.add_geometry(clock_face_n, node_name="station_clock_face_north")
-
-    # 3D Hallway Walkthrough Corridor (North into house: Z from z_max=2.55m to 3.80m)
-    c_floor = build_horizontal_quad(x_range=[pass_x0, pass_x1], z_range=[z_max, corr_z_end], y=0.00, uv_scale=(pass_w / 1.20, (corr_z_end - z_max) / 1.20), material=mat_floor, double_sided=True)
-    scene.add_geometry(c_floor, node_name="corridor_floor")
-    c_ceil = build_horizontal_quad(x_range=[pass_x0, pass_x1], z_range=[z_max, corr_z_end], y=ceiling_y, material=mat_plaster, facing_down=True, double_sided=True)
-    scene.add_geometry(c_ceil, node_name="corridor_ceiling")
-    c_wall_w = build_textured_quad(p0=[pass_x0, z_max], p1=[pass_x0, corr_z_end], y0=0.00, y1=ceiling_y, uv_scale=((corr_z_end - z_max) / 1.20, 1.0), material=mat_plaster, reverse_normal=False, double_sided=True)
-    scene.add_geometry(c_wall_w, node_name="corridor_wall_west")
-    c_wall_e = build_textured_quad(p0=[pass_x1, corr_z_end], p1=[pass_x1, z_max], y0=0.00, y1=ceiling_y, uv_scale=((corr_z_end - z_max) / 1.20, 1.0), material=mat_plaster, reverse_normal=False, double_sided=True)
-    scene.add_geometry(c_wall_e, node_name="corridor_wall_east")
-    # Corridor Door at End Wall
-    c_leaf_w = 0.72
-    c_leaf_h = 2.05
-    c_door_cx = (pass_x0 + pass_x1) / 2.0
-    c_end_wall = build_textured_quad(p0=[pass_x1, corr_z_end], p1=[pass_x0, corr_z_end], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=False, double_sided=True)
-    scene.add_geometry(c_end_wall, node_name="corridor_end_wall")
-    scene.add_geometry(build_textured_box([c_leaf_w, c_leaf_h, 0.035], [c_door_cx, c_leaf_h / 2.0 + 0.01, corr_z_end - 0.02], material=mat_corr_door), node_name="corridor_door_leaf")
-    scene.add_geometry(build_textured_box([0.035, 0.12, 0.035], [c_door_cx - c_leaf_w / 2.0 + 0.08, 0.98, corr_z_end - 0.045], material=mat_brass), node_name="corridor_door_handle")
-    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [pass_cx, ceiling_y - 0.01, (z_max + corr_z_end) / 2.0], material=mat_white_lacq), node_name="corridor_spotlight")
     # 11. Assembly & GLB Export
     # -------------------------------------------------------------
     print("[11/12] Exporting photorealistic GLB scene...")

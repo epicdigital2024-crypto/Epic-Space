@@ -1,5 +1,5 @@
 # Standard Operating Procedure (SOP): Spatial 3D Data Collection
-**Project:** Namma Space Digital Twin Platform  
+**Project:** Epic Space Digital Twin Platform  
 **Target Environment:** Indoor Residential & Commercial Spaces (e.g., Living Rooms, Galleries, Offices)  
 **Revision:** 1.0 (Competition Round 1 Submission)
 

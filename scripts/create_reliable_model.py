@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Reliable 3D Architectural & Interior Model Generator
+Epic Space - Reliable 3D Architectural & Interior Model Generator
 
 Generates a solid, production-grade 3D digital twin model (.glb) combining:
 1. Solid Architectural Room Shell (Floor at Y=0.00m, Walls up to Y=3.15m, Doorway at 2.07m).
@@ -39,7 +39,7 @@ def create_reliable_model(
     alpha: float = 0.12 # 12 cm circumradius threshold
 ):
     print("=" * 60)
-    print(" NAMMA SPACE - RELIABLE 3D DIGITAL TWIN MODEL GENERATOR")
+    print(" EPIC SPACE - RELIABLE 3D DIGITAL TWIN MODEL GENERATOR")
     print(f" Source Splats: {ply_path}")
     print(f" Target 3D Model: {out_glb_path}")
     print("=" * 60)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 scripts/check_env.py
-Stage 0 Environment Verification for Namma Space:
+Stage 0 Environment Verification for Epic Space:
 Checks nvidia-smi, CUDA toolkit, COLMAP (with CUDA), PyTorch (with CUDA),
 and Nerfstudio / gsplat with a tiny 6 GB VRAM allocation test.
 """
@@ -234,7 +234,7 @@ def check_gsplat_nerfstudio():
 
 def main():
     print("=" * 80)
-    print("NAMMA SPACE - STAGE 0: ENVIRONMENT VERIFICATION")
+    print("EPIC SPACE - STAGE 0: ENVIRONMENT VERIFICATION")
     print(f"Platform: {platform.system()} {platform.release()} ({platform.architecture()[0]})")
     print(f"Python: {sys.version.split()[0]} ({sys.executable})")
     print("=" * 80)

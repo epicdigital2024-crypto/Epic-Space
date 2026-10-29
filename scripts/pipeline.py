@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 scripts/pipeline.py
-Central CLI driver for Namma Space stages:
+Central CLI driver for Epic Space stages:
 - ingest   (Stage 1)
 - crops    (Stage 2)
 - sfm      (Stage 3)
@@ -18,7 +18,7 @@ import time
 import argparse
 
 def main():
-    parser = argparse.ArgumentParser(description="Namma Space Pipeline Runner")
+    parser = argparse.ArgumentParser(description="Epic Space Pipeline Runner")
     parser.add_argument("stage", choices=["ingest", "crops", "sfm", "scale", "train", "cleanup", "export", "check"],
                         help="Pipeline stage to execute")
     parser.add_argument("--room", type=str, default="living", help="Target room name (default: living)")
@@ -27,7 +27,7 @@ def main():
 
     t0 = time.time()
     print(f"\n=======================================================")
-    print(f" NAMMA SPACE PIPELINE: Stage '{args.stage}' on room '{args.room}'")
+    print(f" EPIC SPACE PIPELINE: Stage '{args.stage}' on room '{args.room}'")
     print(f"=======================================================\n")
 
     if args.stage == "ingest":

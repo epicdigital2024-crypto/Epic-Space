@@ -1,4 +1,4 @@
-# Makefile for Namma Space Pipeline
+# Makefile for Epic Space Pipeline
 # Usage:
 #   make env
 #   make ingest ROOM=living
@@ -16,7 +16,7 @@ ROOM ?= living
 .PHONY: help env ingest crops sfm scale train cleanup export check all
 
 help:
-	@echo "Namma Space 360 -> 3DGS Pipeline"
+	@echo "Epic Space 360 -> 3DGS Pipeline"
 	@echo "  make env                 - Run environment check (Stage 0)"
 	@echo "  make ingest ROOM=living  - Panorama ingest & QC (Stage 1)"
 	@echo "  make crops ROOM=living   - Equirectangular -> perspective crops (Stage 2)"

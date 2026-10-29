@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - 3D Polygonal Surface Mesh Model Generator
+Epic Space - 3D Polygonal Surface Mesh Model Generator
 
 Reconstructs a solid 3D polygonal surface mesh (.glb) from the cleaned
 Gaussian Splats point cloud, applying alpha shapes, Taubin smoothing,
@@ -25,7 +25,7 @@ def create_surface_mesh(
     smooth_iterations: int = 4
 ):
     print("=" * 60)
-    print(" NAMMA SPACE - 3D SURFACE MESH GENERATION")
+    print(" EPIC SPACE - 3D SURFACE MESH GENERATION")
     print(f" Source: {ply_path}")
     print(f" Output: {out_glb_path}")
     print("=" * 60)

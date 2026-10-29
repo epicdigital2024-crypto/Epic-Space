@@ -1,6 +1,6 @@
 # Third-Party Dependencies and Licenses
 
-Namma Space adheres strictly to permissively licensed tools suitable for commercial and production deployment. The original Inria 3D Gaussian Splatting codebase (which carries a non-commercial research license) is explicitly excluded.
+Epic Space adheres strictly to permissively licensed tools suitable for commercial and production deployment. The original Inria 3D Gaussian Splatting codebase (which carries a non-commercial research license) is explicitly excluded.
 
 | Component / Library | Version / Target | License | Purpose in Pipeline | Upstream Reference |
 | :--- | :--- | :--- | :--- | :--- |

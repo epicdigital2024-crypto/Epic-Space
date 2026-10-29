@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Digital Twin Model Assembler
+Epic Space - Digital Twin Model Assembler
 
 Integrates the Screened Poisson interior surface reconstruction with
 precision architectural framing (Level floor at Y=0.00m, Door opening at 2.07m),
@@ -21,7 +21,7 @@ def build_digital_twin_model(
     manifest_path: str = "scene/manifest.json"
 ):
     print("=" * 60)
-    print(" NAMMA SPACE - DIGITAL TWIN MODEL ASSEMBLER")
+    print(" EPIC SPACE - DIGITAL TWIN MODEL ASSEMBLER")
     print(f" Poisson Input: {poisson_mesh_path}")
     print(f" Output Model: {out_glb_path}")
     print("=" * 60)

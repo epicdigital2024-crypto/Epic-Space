@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Namma Space - 3D Architectural Digital Twin & Walkthrough</title>
+  <title>Epic Space - 3D Architectural Digital Twin & Walkthrough</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
   <style>
     :root {
@@ -393,7 +393,7 @@
   <div id="info-panel">
     <div class="panel-header">
       <div class="brand-title-wrap">
-        <h2>✦ Namma Space</h2>
+        <h2>✦ Epic Space</h2>
         <span class="brand-subtitle">Living Room · 3D Spatial Walkthrough</span>
       </div>
       <button class="btn-sop" onclick="openSOPModal()">📋 Project Specs</button>
@@ -807,10 +807,10 @@
       { xMin: -0.85, xMax: -0.25, zMin: -0.72, zMax: 0.28 },
       // Media Console (East wall)
       { xMin:  1.45, xMax:  1.85, zMin: -1.50, zMax: 0.50 },
-      // Room Divider Screen (in YZ plane at X = 0.85m, Z: 1.50 to 2.55)
-      { xMin:  0.80, xMax:  0.90, zMin: 1.50, zMax: 2.55 },
-      // Breakfast Nook Table Shelf (East wall beside TV, Z: 1.55 to 2.55, X: 1.40 to 1.85)
-      { xMin:  1.40, xMax:  1.85, zMin: 1.55, zMax: 2.55 }
+      // Room Divider Screen & Coastal Mural (North-East wall, X: 0.85 to 1.85, Z: 2.38 to 2.55)
+      { xMin:  0.85, xMax:  1.85, zMin: 2.38, zMax: 2.55 },
+      // Breakfast Nook Counter (North wall, X: -0.15 to 0.75, Z: 2.15 to 2.55)
+      { xMin: -0.15, xMax:  0.75, zMin: 2.15, zMax: 2.55 }
     ];
 
     function isInsideObstacles(x, z) {
@@ -1289,223 +1289,245 @@
         minimapCtx.stroke();
       }
 
-      // Hallway Corridor Floor & Perimeter (North wall opening, X: 0.00 to 0.85, Z: 2.55 to 3.80m)
-      const cor1 = toCanvas(0.00, 2.55);
-      const cor2 = toCanvas(0.85, 3.80);
-      minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.12)';
+      // Hallway Passage Corridor Floor & Perimeter (East wall opening, X: 1.85 to 3.20m, Z: 0.95 to 1.85m)
+      const cor1 = toCanvas(1.85, 0.95);
+      const cor2 = toCanvas(3.20, 1.85);
+      minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.10)';
       minimapCtx.fillRect(cor1.cx, cor1.cz, cor2.cx - cor1.cx, cor2.cz - cor1.cz);
       minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.0;
+      minimapCtx.lineWidth = 1.8;
       minimapCtx.beginPath();
-      const corW1 = toCanvas(0.00, 2.55);
-      const corW2 = toCanvas(0.00, 3.80);
-      const corE1 = toCanvas(0.85, 3.80);
-      const corE2 = toCanvas(0.85, 2.55);
-      minimapCtx.moveTo(corW1.cx, corW1.cz);
-      minimapCtx.lineTo(corW2.cx, corW2.cz);
+      const corS1 = toCanvas(1.85, 0.95);
+      const corS2 = toCanvas(3.20, 0.95);
+      const corE1 = toCanvas(3.20, 1.85);
+      const corN1 = toCanvas(1.85, 1.85);
+      minimapCtx.moveTo(corS1.cx, corS1.cz);
+      minimapCtx.lineTo(corS2.cx, corS2.cz);
       minimapCtx.lineTo(corE1.cx, corE1.cz);
-      minimapCtx.lineTo(corE2.cx, corE2.cz);
+      minimapCtx.lineTo(corN1.cx, corN1.cz);
       minimapCtx.stroke();
 
-      // Hallway Passage Opening line in emerald green (X: 0.00 to 0.85, Z: 2.55)
-      minimapCtx.strokeStyle = '#2ea043';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(corW1.cx, corW1.cz);
-      minimapCtx.lineTo(corE2.cx, corE2.cz);
-      minimapCtx.stroke();
-
-      // Pleated Taupe Curtain across hallway passage (Z = 2.50)
-      const pc1 = toCanvas(0.00, 2.50);
-      const pc2 = toCanvas(0.85, 2.50);
+      // Hallway Passage Pleated Curtain across opening (X = 1.83m, Z: 0.95 to 1.85m)
+      const curP1 = toCanvas(1.83, 0.95);
+      const curP2 = toCanvas(1.83, 1.85);
       minimapCtx.strokeStyle = '#c2a688';
-      minimapCtx.lineWidth = 2.5;
+      minimapCtx.lineWidth = 3.0;
       minimapCtx.beginPath();
-      minimapCtx.moveTo(pc1.cx, pc1.cz);
-      minimapCtx.lineTo(pc2.cx, pc2.cz);
+      minimapCtx.moveTo(curP1.cx, curP1.cz);
+      minimapCtx.lineTo(curP2.cx, curP2.cz);
       minimapCtx.stroke();
 
-      // Room Perimeter Walls
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
-      // South wall: from -1.85 to 1.85
-      const sw1 = toCanvas(-1.85, -2.25);
-      const sw2 = toCanvas( 1.85, -2.25);
+      // Station Clock on Vintage Bracket (East wall at Z = 0.82m)
+      const clkP = toCanvas(1.68, 0.82);
+      minimapCtx.fillStyle = '#f2cc60';
       minimapCtx.beginPath();
-      minimapCtx.moveTo(sw1.cx, sw1.cz);
-      minimapCtx.lineTo(sw2.cx, sw2.cz);
-      // East wall: continuous unbroken wall from -2.25 to 2.55
-      const ew_top = toCanvas(1.85, 2.55);
-      minimapCtx.lineTo(ew_top.cx, ew_top.cz);
-      // North wall: from East wall (1.85) to hallway opening (0.85) (Square Alcove Back Wall)
-      const nw_alcove = toCanvas(0.85, 2.55);
-      minimapCtx.lineTo(nw_alcove.cx, nw_alcove.cz);
+      minimapCtx.arc(clkP.cx, clkP.cz, 4, 0, Math.PI * 2);
+      minimapCtx.fill();
+      minimapCtx.strokeStyle = '#111';
+      minimapCtx.lineWidth = 1;
       minimapCtx.stroke();
 
-      // Coastal Mural on Square Alcove Back Wall (highlight in sky blue)
-      minimapCtx.strokeStyle = '#388bfd';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(nw_alcove.cx, nw_alcove.cz);
-      minimapCtx.lineTo(ew_top.cx, ew_top.cz);
-      minimapCtx.stroke();
-
-      // North wall segment between hallway corridor and kitchen opening: from 0.00 to -0.45
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
-      minimapCtx.beginPath();
-      const nw_mid1 = toCanvas(0.00, 2.55);
-      const nw_mid2 = toCanvas(-0.45, 2.55);
-      minimapCtx.moveTo(nw_mid1.cx, nw_mid1.cz);
-      minimapCtx.lineTo(nw_mid2.cx, nw_mid2.cz);
-      minimapCtx.stroke();
-
-      // Kitchen Opening (North wall, X: -1.45 to -0.45) in emerald green
-      const k1 = toCanvas(-1.45, 2.55);
-      const k2 = toCanvas(-0.45, 2.55);
-      minimapCtx.strokeStyle = '#2ea043';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(k1.cx, k1.cz);
-      minimapCtx.lineTo(k2.cx, k2.cz);
-      minimapCtx.stroke();
-
-      // Kitchen Corridor Walls (extending from 2.55 to 3.80m)
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.0;
+      // Kitchen Opening & Walkthrough Corridor (North wall, X: -1.45 to -0.45m, Z: 2.55 to 3.80m)
       const kw1 = toCanvas(-1.45, 2.55);
       const kw2 = toCanvas(-1.45, 3.80);
       const ke1 = toCanvas(-0.45, 3.80);
       const ke2 = toCanvas(-0.45, 2.55);
+      minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.10)';
+      minimapCtx.fillRect(kw1.cx, kw1.cz, ke1.cx - kw1.cx, kw2.cz - kw1.cz);
+      minimapCtx.strokeStyle = '#58a6ff';
+      minimapCtx.lineWidth = 1.8;
       minimapCtx.beginPath();
       minimapCtx.moveTo(kw1.cx, kw1.cz);
       minimapCtx.lineTo(kw2.cx, kw2.cz);
       minimapCtx.lineTo(ke1.cx, ke1.cz);
       minimapCtx.lineTo(ke2.cx, ke2.cz);
       minimapCtx.stroke();
-
-      // Kitchen Countertop along East side of corridor
-      const kc1 = toCanvas(-0.80, 2.65);
-      const kc2 = toCanvas(-0.45, 3.80);
-      minimapCtx.fillStyle = '#30363d';
-      minimapCtx.fillRect(kc1.cx, kc1.cz, kc2.cx - kc1.cx, kc2.cz - kc1.cz);
-
-      // North wall west of kitchen: from -1.45 to -1.85
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
+      // Kitchen opening threshold line (emerald green)
+      minimapCtx.strokeStyle = '#2ea043';
+      minimapCtx.lineWidth = 3.0;
       minimapCtx.beginPath();
-      const nw3 = toCanvas(-1.45, 2.55);
-      const nw4 = toCanvas(-1.85, 2.55);
-      const ww1 = toCanvas(-1.85, 2.05);
-      minimapCtx.moveTo(nw3.cx, nw3.cz);
-      minimapCtx.lineTo(nw4.cx, nw4.cz);
-      minimapCtx.lineTo(ww1.cx, ww1.cz);
+      minimapCtx.moveTo(kw1.cx, kw1.cz);
+      minimapCtx.lineTo(ke2.cx, ke2.cz);
       minimapCtx.stroke();
 
-      // Entrance Doorway (West wall, Z: 1.10 to 2.05) in orange
-      const d1 = toCanvas(-1.85, 1.10);
-      const d2 = toCanvas(-1.85, 2.05);
-      minimapCtx.strokeStyle = '#f0883e';
+      // Main Room Perimeter Walls
+      minimapCtx.strokeStyle = '#58a6ff';
+      minimapCtx.lineWidth = 2.5;
+
+      // South wall: from -1.85 to 1.85 (Curtain wall)
+      const sw1 = toCanvas(-1.85, -2.25);
+      const sw2 = toCanvas( 1.85, -2.25);
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(sw1.cx, sw1.cz);
+      minimapCtx.lineTo(sw2.cx, sw2.cz);
+      minimapCtx.stroke();
+
+      // East wall Segment 1: from -2.25 to 0.95
+      const ew1 = toCanvas(1.85, 0.95);
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(sw2.cx, sw2.cz);
+      minimapCtx.lineTo(ew1.cx, ew1.cz);
+      minimapCtx.stroke();
+
+      // East wall Segment 2: from 1.85 to 2.55 (North-East corner)
+      const ew2 = toCanvas(1.85, 1.85);
+      const ne_corner = toCanvas(1.85, 2.55);
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(ew2.cx, ew2.cz);
+      minimapCtx.lineTo(ne_corner.cx, ne_corner.cz);
+      minimapCtx.stroke();
+
+      // North wall:
+      // 1. Coastal Mural Wall: from 1.85 to 0.85
+      const mural_l = toCanvas(0.85, 2.55);
+      minimapCtx.strokeStyle = '#388bfd';
       minimapCtx.lineWidth = 3.5;
       minimapCtx.beginPath();
-      minimapCtx.moveTo(d1.cx, d1.cz);
-      minimapCtx.lineTo(d2.cx, d2.cz);
+      minimapCtx.moveTo(ne_corner.cx, ne_corner.cz);
+      minimapCtx.lineTo(mural_l.cx, mural_l.cz);
       minimapCtx.stroke();
 
-      // West wall south of door: from 1.10 to -2.25
+      // 2. Fretwork Screen (3D Lattice at Z = 2.45m, X: 0.85 to 1.85m)
+      const scr1 = toCanvas(0.85, 2.45);
+      const scr2 = toCanvas(1.85, 2.45);
+      minimapCtx.strokeStyle = '#8d5b36';
+      minimapCtx.lineWidth = 3.0;
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(scr1.cx, scr1.cz);
+      minimapCtx.lineTo(scr2.cx, scr2.cz);
+      minimapCtx.stroke();
+
+      // Plush White Monkey dot on outer stile (X = 0.85, Z = 2.45)
+      minimapCtx.fillStyle = '#ffffff';
+      minimapCtx.beginPath();
+      minimapCtx.arc(scr1.cx, scr1.cz, 3.5, 0, Math.PI * 2);
+      minimapCtx.fill();
+      minimapCtx.strokeStyle = '#8d5b36';
+      minimapCtx.lineWidth = 1;
+      minimapCtx.stroke();
+
+      // 3. Breakfast Nook Wall: from 0.85 to -0.15
+      const bn_end = toCanvas(-0.15, 2.55);
+      minimapCtx.strokeStyle = '#e2d5c3';
+      minimapCtx.lineWidth = 3.5;
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(mural_l.cx, mural_l.cz);
+      minimapCtx.lineTo(bn_end.cx, bn_end.cz);
+      minimapCtx.stroke();
+
+      // Breakfast Counter Shelf (X: -0.15 to 0.75, depth to Z = 2.35)
+      const bc1 = toCanvas(-0.15, 2.35);
+      const bc2 = toCanvas( 0.75, 2.55);
+      minimapCtx.fillStyle = 'rgba(240, 235, 225, 0.45)';
+      minimapCtx.fillRect(bc1.cx, bc1.cz, bc2.cx - bc1.cx, bc2.cz - bc1.cz);
+
+      // 4. North wall mid segment: from -0.15 to -0.45
+      const nw_mid = toCanvas(-0.45, 2.55);
       minimapCtx.strokeStyle = '#58a6ff';
       minimapCtx.lineWidth = 2.5;
       minimapCtx.beginPath();
-      minimapCtx.moveTo(d1.cx, d1.cz);
+      minimapCtx.moveTo(bn_end.cx, bn_end.cz);
+      minimapCtx.lineTo(nw_mid.cx, nw_mid.cz);
+      minimapCtx.stroke();
+
+      // 5. North wall west segment: from -1.45 to -1.85 (North-West corner)
+      const nw_corner = toCanvas(-1.85, 2.55);
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(kw1.cx, kw1.cz);
+      minimapCtx.lineTo(nw_corner.cx, nw_corner.cz);
+      minimapCtx.stroke();
+
+      // West Wall:
+      // From 2.55 to 2.11
+      const ent_top = toCanvas(-1.85, 2.11);
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(nw_corner.cx, nw_corner.cz);
+      minimapCtx.lineTo(ent_top.cx, ent_top.cz);
+      minimapCtx.stroke();
+
+      // Entrance Doorway (emerald green line from 2.11 to 1.04)
+      const ent_bot = toCanvas(-1.85, 1.04);
+      minimapCtx.strokeStyle = '#2ea043';
+      minimapCtx.lineWidth = 3.5;
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(ent_top.cx, ent_top.cz);
+      minimapCtx.lineTo(ent_bot.cx, ent_bot.cz);
+      minimapCtx.stroke();
+
+      // West Wall: from 1.04 to -2.25
+      minimapCtx.strokeStyle = '#58a6ff';
+      minimapCtx.lineWidth = 2.5;
+      minimapCtx.beginPath();
+      minimapCtx.moveTo(ent_bot.cx, ent_bot.cz);
       minimapCtx.lineTo(sw1.cx, sw1.cz);
       minimapCtx.stroke();
 
-      // Entrance Doormat (Welcome mat)
-      const dm1 = toCanvas(-1.80, 1.25);
-      const dm2 = toCanvas(-1.35, 1.90);
-      minimapCtx.fillStyle = '#3a2a1a';
-      minimapCtx.fillRect(dm1.cx, dm1.cz, dm2.cx - dm1.cx, dm2.cz - dm1.cz);
-
-      // Foyer Partition Screen (West wall to X: -1.05, Z: 0.70)
+      // Furniture Overlays:
+      // Foyer Partition Screen (Z = 0.70, X: -1.85 to -1.05)
       const fp1 = toCanvas(-1.85, 0.70);
       const fp2 = toCanvas(-1.05, 0.70);
       minimapCtx.strokeStyle = '#d29922';
-      minimapCtx.lineWidth = 2.5;
+      minimapCtx.lineWidth = 3.0;
       minimapCtx.beginPath();
       minimapCtx.moveTo(fp1.cx, fp1.cz);
       minimapCtx.lineTo(fp2.cx, fp2.cz);
       minimapCtx.stroke();
 
-      // Furniture Footprints
-      // Sectional Sofa Chaise return (South side near window)
-      const ch1 = toCanvas(-1.82, -1.65);
-      const ch2 = toCanvas(-0.30, -0.90);
-      minimapCtx.fillStyle = '#21262d';
+      // Sectional L-Sofa:
+      // 1. Main 3-Seater Base (X: -1.85 to -0.95, Z: -0.90 to 0.45)
+      const sf1 = toCanvas(-1.85, -0.90);
+      const sf2 = toCanvas(-0.95, 0.45);
+      minimapCtx.fillStyle = 'rgba(163, 113, 247, 0.35)';
+      minimapCtx.fillRect(sf1.cx, sf1.cz, sf2.cx - sf1.cx, sf2.cz - sf1.cz);
+      minimapCtx.strokeStyle = '#a371f7';
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.strokeRect(sf1.cx, sf1.cz, sf2.cx - sf1.cx, sf2.cz - sf1.cz);
+
+      // 2. Chaise Longue Return (X: -1.85 to -0.32, Z: -1.65 to -0.90)
+      const ch1 = toCanvas(-1.85, -1.65);
+      const ch2 = toCanvas(-0.32, -0.90);
       minimapCtx.fillRect(ch1.cx, ch1.cz, ch2.cx - ch1.cx, ch2.cz - ch1.cz);
-      // Sectional Sofa Main 3-Seater Section & Armrest (Middle & North)
-      const s1 = toCanvas(-1.82, -0.90);
-      const s2 = toCanvas(-0.92,  0.58);
-      minimapCtx.fillRect(s1.cx, s1.cz, s2.cx - s1.cx, s2.cz - s1.cz);
+      minimapCtx.strokeRect(ch1.cx, ch1.cz, ch2.cx - ch1.cx, ch2.cz - ch1.cz);
 
-      // Coffee Table (in front of main seating)
-      const t1 = toCanvas(-0.82, -0.70);
-      const t2 = toCanvas(-0.28,  0.25);
-      minimapCtx.fillStyle = '#30363d';
-      minimapCtx.fillRect(t1.cx, t1.cz, t2.cx - t1.cx, t2.cz - t1.cz);
-
-      // TV Media Console (East wall)
-      const m1 = toCanvas(1.50, -1.45);
-      const m2 = toCanvas(1.85,  0.45);
-      minimapCtx.fillStyle = '#30363d';
-      minimapCtx.fillRect(m1.cx, m1.cz, m2.cx - m1.cx, m2.cz - m1.cz);
-
-      // Square Breakfast Nook Table Shelf (mounted on East wall: X: 1.40 to 1.85, Z: 1.55 to 2.50)
-      const bn1 = toCanvas(1.40, 1.55);
-      const bn2 = toCanvas(1.85, 2.50);
-      minimapCtx.fillStyle = '#21262d';
-      minimapCtx.fillRect(bn1.cx, bn1.cz, bn2.cx - bn1.cx, bn2.cz - bn1.cz);
-      minimapCtx.strokeStyle = '#8b949e';
-      minimapCtx.lineWidth = 1.0;
-      minimapCtx.strokeRect(bn1.cx, bn1.cz, bn2.cx - bn1.cx, bn2.cz - bn1.cz);
-
-      // Room Divider Partition Screen in YZ Plane (X = 0.85, Z: 1.55 to 2.55)
-      const rd1 = toCanvas(0.85, 1.55);
-      const rd2 = toCanvas(0.85, 2.55);
+      // Coffee Table (X: -0.85 to -0.25, Z: -0.70 to 0.25)
+      const tb1 = toCanvas(-0.85, -0.70);
+      const tb2 = toCanvas(-0.25, 0.25);
+      minimapCtx.fillStyle = 'rgba(210, 153, 34, 0.35)';
+      minimapCtx.fillRect(tb1.cx, tb1.cz, tb2.cx - tb1.cx, tb2.cz - tb1.cz);
       minimapCtx.strokeStyle = '#d29922';
-      minimapCtx.lineWidth = 3.0;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(rd1.cx, rd1.cz);
-      minimapCtx.lineTo(rd2.cx, rd2.cz);
-      minimapCtx.stroke();
-      // White plush monkey marker dot on front post of screen (0.85, 1.55)
-      minimapCtx.fillStyle = '#f0f6fc';
-      minimapCtx.beginPath();
-      minimapCtx.arc(rd1.cx, rd1.cz, 3.5, 0, Math.PI * 2);
-      minimapCtx.fill();
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.strokeRect(tb1.cx, tb1.cz, tb2.cx - tb1.cx, tb2.cz - tb1.cz);
 
-      // 7 Capture Station Hotspot Dots
-      for (const [key, data] of Object.entries(spotsData)) {
-        const sp = toCanvas(data.x, data.z);
+      // Sony TV Unit (East wall, X: 1.45 to 1.85, Z: -1.45 to 0.45)
+      const tv1 = toCanvas(1.45, -1.45);
+      const tv2 = toCanvas(1.85, 0.45);
+      minimapCtx.fillStyle = 'rgba(56, 139, 253, 0.35)';
+      minimapCtx.fillRect(tv1.cx, tv1.cz, tv2.cx - tv1.cx, tv2.cz - tv1.cz);
+      minimapCtx.strokeStyle = '#388bfd';
+      minimapCtx.lineWidth = 1.5;
+      minimapCtx.strokeRect(tv1.cx, tv1.cz, tv2.cx - tv1.cx, tv2.cz - tv1.cz);
+
+      // Draw Teleport Stations
+      for (const [key, spot] of Object.entries(spotsData)) {
+        const sp = toCanvas(spot.x, spot.z);
         minimapCtx.fillStyle = '#58a6ff';
         minimapCtx.beginPath();
         minimapCtx.arc(sp.cx, sp.cz, 3.5, 0, Math.PI * 2);
         minimapCtx.fill();
       }
 
-      // Current Player Position & Vision Cone
+      // Draw Player Position and Direction Radar Cone
       const playerPos = toCanvas(camera.position.x, camera.position.z);
-      
-      // Compute camera yaw angle
       const forwardVec = new THREE.Vector3();
       camera.getWorldDirection(forwardVec);
       const yawAngle = Math.atan2(forwardVec.x, forwardVec.z);
 
-      // Draw FOV Vision Cone
-      minimapCtx.fillStyle = 'rgba(240, 136, 62, 0.25)';
+      // Radar Cone
+      const coneDist = 28;
+      const fovHalf = THREE.MathUtils.degToRad(camera.fov / 2);
+      minimapCtx.fillStyle = 'rgba(240, 136, 62, 0.28)';
       minimapCtx.beginPath();
       minimapCtx.moveTo(playerPos.cx, playerPos.cz);
-      const coneDist = 26;
-      const fovHalf = 0.55; // ~65 degrees FOV
       minimapCtx.lineTo(
         playerPos.cx + Math.sin(yawAngle - fovHalf) * coneDist,
         playerPos.cz + Math.cos(yawAngle - fovHalf) * coneDist
@@ -1517,7 +1539,7 @@
       minimapCtx.closePath();
       minimapCtx.fill();
 
-      // Draw Player Dot
+      // Player Dot
       minimapCtx.fillStyle = '#f0883e';
       minimapCtx.beginPath();
       minimapCtx.arc(playerPos.cx, playerPos.cz, 5, 0, Math.PI * 2);

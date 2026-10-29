@@ -2,7 +2,7 @@
 marp: true
 theme: default
 paginate: true
-header: "Namma Space - Architectural Digital Twin"
+header: "Epic Space - Architectural Digital Twin"
 footer: "Living Room 3D Reconstruction | Competition Finalist"
 style: |
   section {
@@ -21,7 +21,7 @@ style: |
   .badge { background: #238636; color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold; }
 ---
 
-# 🏛️ Namma Space: Living Room Digital Twin
+# 🏛️ Epic Space: Living Room Digital Twin
 ### Centimeter-Accurate Photorealistic 3D Spatial Reconstruction
 **Domain:** Architectural Computing, Photogrammetry & Real-Time WebGL  
 **Pipeline:** 360° Panoramas $\to$ COLMAP SfM $\to$ Metric Scale Anchors $\to$ 3DGS & PBR Mesh  
@@ -117,7 +117,7 @@ style: |
 
 ## 📦 Deliverables & Quick Start
 
-- **Complete Archive:** `dist/namma_space_competition_package.zip` (**54.02 MiB**, 157 files).
+- **Complete Archive:** `dist/epic_space_competition_package.zip` (**54.02 MiB**, 157 files).
 - **One-Click Launchers:**
   - Windows: Double-click `start_viewer.bat`
   - macOS/Linux: Execute `./start_viewer.sh`

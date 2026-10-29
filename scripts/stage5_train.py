@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Stage 5: Gaussian Splat Training (6 GB Safe)
+Epic Space - Stage 5: Gaussian Splat Training (6 GB Safe)
 
 Trains a 3D Gaussian Splat scene representation using gsplat with MCMC-style densification.
 Adheres strictly to the 6 GB VRAM budget on the NVIDIA RTX 4050 Laptop GPU.
@@ -481,7 +481,7 @@ def train_stage5(room_name: str = "living", config_path: str = "configs/project.
         raise RuntimeError("Stage 5 requires an NVIDIA CUDA GPU.")
         
     print(f"\n=======================================================")
-    print(f" NAMMA SPACE - STAGE 5: GAUSSIAN SPLAT TRAINING")
+    print(f" EPIC SPACE - STAGE 5: GAUSSIAN SPLAT TRAINING")
     print(f" Room: {room_name} | Max Gaussians: {gaussian_cap:,} | Steps: {train_steps:,}")
     print(f" Device: {torch.cuda.get_device_name(0)} (6 GB VRAM Safe)")
     print(f"=======================================================\n")

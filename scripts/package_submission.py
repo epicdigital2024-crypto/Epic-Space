@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Competition Submission Packager
+Epic Space - Competition Submission Packager
 Creates a clean, validated distribution zip for competition submission.
 """
 
@@ -13,10 +13,10 @@ def main():
     base_dir = Path(r"C:\Namma Space")
     dist_dir = base_dir / "dist"
     dist_dir.mkdir(exist_ok=True)
-    zip_path = dist_dir / "namma_space_competition_package.zip"
+    zip_path = dist_dir / "epic_space_competition_package.zip"
 
     print("=" * 60)
-    print(" NAMMA SPACE - PACKAGING COMPETITION SUBMISSION")
+    print(" EPIC SPACE - PACKAGING COMPETITION SUBMISSION")
     print(f" Target ZIP: {zip_path}")
     print("=" * 60)
 

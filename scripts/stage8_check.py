@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Stage 8: 3D Digital Twin Model & Walkthrough Web Server
+Epic Space - Stage 8: 3D Digital Twin Model & Walkthrough Web Server
 
 Serves the solid 3D digital twin model and 360 walkthrough at:
 http://localhost:8080/viewer/model.html
@@ -49,7 +49,7 @@ def run_stage8_check():
     })
     
     print(f"\n=======================================================")
-    print(f" NAMMA SPACE - 3D ARCHITECTURAL DIGITAL TWIN VIEWER")
+    print(f" EPIC SPACE - 3D ARCHITECTURAL DIGITAL TWIN VIEWER")
     print(f" Live URL: http://localhost:{PORT}/viewer/model.html")
     print(f" Direct Link: http://localhost:{PORT}/")
     print(f"=======================================================\n")

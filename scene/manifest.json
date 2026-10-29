@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "venue_name": "Namma Space Digital Twin",
+  "venue_name": "Epic Space Digital Twin",
   "room_name": "living",
   "units": "metres",
   "up_axis": "+Y",
@@ -61,9 +61,9 @@
     {
       "type": "model/gltf-binary",
       "file": "visual/living_model.glb",
-      "vertices": 10630,
-      "faces": 13784,
-      "file_size_mb": 1.52,
+      "vertices": 11992,
+      "faces": 16142,
+      "file_size_mb": 1.62,
       "max_budget_mb": 20.0,
       "reconstruction_method": "High-Fidelity Phototextured Architectural CAD / BIM Digital Twin (from 5.7K Panoramas)"
     }
@@ -79,10 +79,10 @@
     {
       "name": "living_model.glb",
       "type": "model/gltf-binary",
-      "size_bytes": 1591072,
-      "size_mb": 1.52,
-      "vertices": 10630,
-      "faces": 13784,
+      "size_bytes": 1698388,
+      "size_mb": 1.62,
+      "vertices": 11992,
+      "faces": 16142,
       "features": [
         "Photorealistic Italian Breccia marble floor (Y=0.00m) with normal & roughness PBR maps",
         "Polished marble baseboard skirting (0.08m) running along all wall bases",

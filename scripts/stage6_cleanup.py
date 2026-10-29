@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Stage 6: Scene Volume & Floater Cleanup
+Epic Space - Stage 6: Scene Volume & Floater Cleanup
 
 Cleans up the trained 3D Gaussian Splat scene:
 - Crops to the room volume bounds (floor Y=0.0m to ceiling Y=3.35m, lateral walls X/Z).
@@ -148,7 +148,7 @@ def render_gsplat_view(data: np.ndarray, w2c: np.ndarray, K: np.ndarray, width: 
 
 def run_stage6_cleanup(room_name: str = "living", config_path: str = "configs/project.yaml"):
     print(f"\n=======================================================")
-    print(f" NAMMA SPACE - STAGE 6: SCENE VOLUME & FLOATER CLEANUP")
+    print(f" EPIC SPACE - STAGE 6: SCENE VOLUME & FLOATER CLEANUP")
     print(f" Room: {room_name}")
     print(f"=======================================================\n")
     

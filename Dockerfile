@@ -1,4 +1,4 @@
-# Namma Space - Dockerfile for GPU accelerated processing
+# Epic Space - Dockerfile for GPU accelerated processing
 FROM nvidia/cuda:12.4.1-devel-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive

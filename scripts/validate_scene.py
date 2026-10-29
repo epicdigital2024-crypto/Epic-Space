@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - Scene Package Validator
+Epic Space - Scene Package Validator
 
 Validates the integrity of the generated scene package:
 - Checks schema of scene/manifest.json
@@ -20,7 +20,7 @@ def validate_scene():
     manifest_path = scene_dir / "manifest.json"
     
     print("\n=======================================================")
-    print(" NAMMA SPACE - SCENE PACKAGE INTEGRITY VALIDATION")
+    print(" EPIC SPACE - SCENE PACKAGE INTEGRITY VALIDATION")
     print(f" Target: {manifest_path.resolve()}")
     print("=======================================================\n")
     

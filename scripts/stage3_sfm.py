@@ -513,7 +513,7 @@ def generate_aligned_topdown_plot(pano_positions, nn_distances, points3D, out_pa
                 va="center", fontsize=11, weight="bold", color="#37474F", rotation=-90,
                 bbox=dict(boxstyle="round,pad=0.3", fc="#ECEFF1", ec="#B0BEC5"))
 
-    ax.set_title("Namma Space: Living Room - Floorplan Panorama Network (Aligned)",
+    ax.set_title("Epic Space: Living Room - Floorplan Panorama Network (Aligned)",
                  fontsize=14, weight="bold", pad=15)
     ax.set_xlabel("Lateral Axis: Left -> Right (Model Units)", fontsize=11)
     ax.set_ylabel("Longitudinal Axis: Back -> Front (Model Units)", fontsize=11)

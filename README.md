@@ -1,10 +1,10 @@
-# Namma Space
+# Epic Space
 
 End-to-end pipeline to reconstruct a room from 360° panoramas into a metric, gravity-aligned 3D Gaussian Splat (3DGS) scene. The workflow goes from panorama QC through Structure-from-Motion (SfM) with COLMAP, metric scaling and alignment, 3DGS training, cleanup, export, and interactive orientation checking.
 
 ## Overview
 
-Namma Space takes equirectangular panoramas captured at different positions in a room and produces a navigable, metrically-scaled 3DGS reconstruction. The pipeline is stage-driven, room-scoped (default `living`), and produces structured outputs under `scene/<room>/` plus QC/diagnostic artifacts in `reports/<room>/`.
+Epic Space takes equirectangular panoramas captured at different positions in a room and produces a navigable, metrically-scaled 3DGS reconstruction. The pipeline is stage-driven, room-scoped (default `living`), and produces structured outputs under `scene/<room>/` plus QC/diagnostic artifacts in `reports/<room>/`.
 
 Key capabilities:
 - Panorama ingest + automated QC (resolution/aspect/EXIF/sharpness/exposure/horizon)
@@ -52,7 +52,7 @@ Key capabilities:
 Conda:
 `ash
 conda env create -f environment.yml
-conda activate namma-space
+conda activate epic-space
 `
 
 Pip:
@@ -98,7 +98,7 @@ Run directly: `python scripts/pipeline.py <stage> --room living --config configs
 
 ## Final Deliverables & Packaging
 
-- **Submission Archive:** dist/namma_space_competition_package.zip (49.65 MiB, 147 files)
+- **Submission Archive:** dist/epic_space_competition_package.zip (49.65 MiB, 147 files)
 - **Validation Script:** python scripts/validate_scene.py (verifies 10/10 assertions, scale datums, and budgets)
 - **Package Builder:** python scripts/package_submission.py
 - **Interactive WebGL Viewer:** http://localhost:8080/viewer/model.html (first-person WASD roam, 7-station teleport, 2D floorplan radar, collision detection)
@@ -131,8 +131,8 @@ Metrics: [reports/living/metrics.json](reports/living/metrics.json)
 ## Docker
 
 `ash
-docker build -t namma-space .
-docker run --gpus all -it -p 8080:8080 -v C:\Namma Space:/workspace namma-space
+docker build -t epic-space .
+docker run --gpus all -it -p 8080:8080 -v C:\Namma Space:/workspace epic-space
 `
 
 ## License

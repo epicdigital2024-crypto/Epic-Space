@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Namma Space - High-Fidelity Photographic Texture Extraction Pipeline
+Epic Space - High-Fidelity Photographic Texture Extraction Pipeline
 
 Extracts genuine, clean, high-resolution photographic textures from the 5.7K
 panoramas in `c:/Namma Space/images` without occlusion artifacts, tripod legs,
@@ -120,7 +120,7 @@ def extract_all_textures():
     out_dir.mkdir(parents=True, exist_ok=True)
     
     print("=" * 68)
-    print(" NAMMA SPACE - HIGH-FIDELITY PHOTOGRAPHIC TEXTURE EXTRACTION")
+    print(" EPIC SPACE - HIGH-FIDELITY PHOTOGRAPHIC TEXTURE EXTRACTION")
     print(" Source: c:/Namma Space/images/")
     print(f" Target: {out_dir.resolve()}")
     print("=" * 68)

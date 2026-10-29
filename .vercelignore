@@ -1,0 +1,17 @@
+.git
+colmap/
+data/
+dist/
+images/
+scratch/
+reports/
+scripts/
+*.zip
+*.tar.gz
+*.pdf
+*.ply
+Dockerfile
+Makefile
+*.py
+*.bat
+*.sh

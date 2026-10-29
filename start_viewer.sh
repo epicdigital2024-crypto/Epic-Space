@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 echo "============================================================"
-echo "  NAMMA SPACE: 3D DIGITAL TWIN COMPETITION VIEWER"
+echo "  EPIC SPACE: 3D DIGITAL TWIN COMPETITION VIEWER"
 echo "============================================================"
 echo "Starting local server on http://localhost:8080..."
 echo "Opening interactive WebGL walkthrough in default browser..."
