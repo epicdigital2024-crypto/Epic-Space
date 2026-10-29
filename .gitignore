@@ -22,3 +22,16 @@ scene/visual_to_world.json
 # IDE
 .vscode/
 .idea/
+
+# Competition distribution & scratch
+dist/
+scratch/
+reports/competition_verification/
+reports/living_verification/
+reports/panos_crops/
+reports/final_verification_report.html
+scene/textures/
+scene/pano_strips/
+scene/pano_views/
+scene/reports/
+scene/*.jpg
