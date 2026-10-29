@@ -343,6 +343,89 @@
       font-size: 12px; overflow-x: auto;
     }
 
+    /* 360° Panorama Station Bar */
+    #pano-stations-bar {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: rgba(14, 19, 29, 0.84);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 212, 121, 0.15);
+      border-radius: 9999px;
+      padding: 6px 12px;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    #pano-stations-bar.visible {
+      display: flex;
+    }
+    .station-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .station-btn:hover {
+      background: rgba(88, 166, 255, 0.18);
+      border-color: #58a6ff;
+      color: #58a6ff;
+      transform: translateY(-1px);
+    }
+    .station-btn.active {
+      background: linear-gradient(135deg, rgba(255, 212, 121, 0.28), rgba(240, 136, 62, 0.32));
+      border-color: #ffd479;
+      color: #ffd479;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(255, 212, 121, 0.35);
+    }
+    .station-link-btn {
+      background: rgba(88, 166, 255, 0.15);
+      border: 1px solid rgba(88, 166, 255, 0.45);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .station-link-btn:hover {
+      background: #38bdf8;
+      color: #0b0d10;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+    .station-exit-btn {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .station-exit-btn:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, #info-panel, button, #minimap-card, #hud, #walk-blocker, #sop-modal-content {
         transition: none !important;
@@ -362,6 +445,22 @@
 <body>
   <!-- Canvas Viewport -->
   <div id="canvas-container"></div>
+
+  <!-- 360° Stitched Equirectangular Panorama Station Bar -->
+  <div id="pano-stations-bar">
+    <div style="font-size: 11px; font-weight: 700; color: #ffd479; padding: 0 8px; display: flex; align-items: center; gap: 5px;">
+      <span>📸</span> 360° PANO
+    </div>
+    <button class="station-btn active" data-spot="centre" onclick="selectPanoStation('centre')">1 · Centre</button>
+    <button class="station-btn" data-spot="front_middle" onclick="selectPanoStation('front_middle')">2 · Sofa Lounge</button>
+    <button class="station-btn" data-spot="front_left" onclick="selectPanoStation('front_left')">3 · Foyer</button>
+    <button class="station-btn" data-spot="front_right" onclick="selectPanoStation('front_right')">4 · Window</button>
+    <button class="station-btn" data-spot="back_middle" onclick="selectPanoStation('back_middle')">5 · Dining</button>
+    <button class="station-btn" data-spot="back_left" onclick="selectPanoStation('back_left')">6 · Kitchen</button>
+    <button class="station-btn" data-spot="back_right" onclick="selectPanoStation('back_right')">7 · Hallway</button>
+    <a href="/viewer/pano.html" target="_blank" class="station-link-btn" title="Open full dedicated immersive 360 viewer in new tab">↗ Standalone Tour</a>
+    <button class="station-exit-btn" onclick="setViewMode('walk')" title="Exit 360 photo and return to 3D walking mode">✕ Exit Pano</button>
+  </div>
 
   <!-- FPS Reticle Crosshair -->
   <div id="crosshair"></div>
@@ -413,7 +512,7 @@
       <button id="mode-model" onclick="setViewMode('model')">🏛️ Orbit Dollhouse</button>
       <button id="mode-top" onclick="setViewMode('top')">📐 Floorplan</button>
       <button id="mode-cinematic" onclick="toggleCinematicTour()">🎬 Cinematic</button>
-      <button id="mode-tour" onclick="startWalkthrough('centre')">📷 360° Pano</button>
+      <button id="mode-tour" onclick="setViewMode('tour')">📸 360° Pano</button>
     </div>
 
     <div class="section-title">Spatial Teleport Stations</div>
@@ -894,8 +993,33 @@
       }
     });
 
+    // Wheel zoom in 360 tour mode
+    window.addEventListener('wheel', (e) => {
+      if (activeMode === 'tour') {
+        camera.fov = Math.max(35, Math.min(95, camera.fov + (e.deltaY > 0 ? 3 : -3)));
+        camera.updateProjectionMatrix();
+      }
+    }, { passive: true });
+
     // Keyboard handlers
     window.addEventListener('keydown', (e) => {
+      if (activeMode === 'tour') {
+        const spotOrder = ['centre', 'front_middle', 'front_left', 'front_right', 'back_middle', 'back_left', 'back_right'];
+        if (e.code === 'KeyP') {
+          const idx = (spotOrder.indexOf(currentPanoSpot) + 1) % spotOrder.length;
+          selectPanoStation(spotOrder[idx]);
+          return;
+        }
+        if (/^Digit[1-7]$/.test(e.code)) {
+          const idx = Number(e.code.slice(-1)) - 1;
+          if (spotOrder[idx]) selectPanoStation(spotOrder[idx]);
+          return;
+        }
+        if (e.code === 'Escape') {
+          setViewMode('walk');
+          return;
+        }
+      }
       switch (e.code) {
         case 'KeyW': case 'ArrowUp':    moveState.forward = true; break;
         case 'KeyS': case 'ArrowDown':  moveState.backward = true; break;
@@ -917,6 +1041,21 @@
 
     // Mouse movement for look control
     document.addEventListener('mousemove', (e) => {
+      if (activeMode === 'tour') {
+        if (isMouseDown) {
+          const movementX = e.clientX - prevMouseX;
+          const movementY = e.clientY - prevMouseY;
+          prevMouseX = e.clientX;
+          prevMouseY = e.clientY;
+
+          euler.y -= movementX * 0.0028;
+          euler.x -= movementY * 0.0028;
+          euler.x = Math.max(-Math.PI * 0.48, Math.min(Math.PI * 0.48, euler.x));
+          camera.quaternion.setFromEuler(euler);
+        }
+        return;
+      }
+
       if (activeMode !== 'walk') return;
 
       if (isPointerLocked) {
@@ -944,7 +1083,7 @@
     });
 
     renderer.domElement.addEventListener('mousedown', (e) => {
-      if (activeMode === 'walk' && !isPointerLocked) {
+      if ((activeMode === 'walk' || activeMode === 'tour') && !isPointerLocked) {
         isMouseDown = true;
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
@@ -1018,6 +1157,9 @@
       }
     };
 
+    let currentPanoSpot = 'centre';
+    const defaultBgColor = new THREE.Color(0x0a0d12);
+
     window.setViewMode = function(mode) {
       activeMode = mode;
       document.getElementById('mode-walk')?.classList.toggle('active', mode === 'walk');
@@ -1030,63 +1172,132 @@
         const cap = document.getElementById('cinematic-caption');
         if (cap) cap.style.display = 'none';
       }
-      if (mode === 'walk') {
-        panoSphere.visible = false;
-        if (solidMeshModel) solidMeshModel.visible = true;
-        updateCeilingVisibility(true);
-        hotspotsGroup.visible = true;
-        orbitControls.enabled = false;
-        
-        // Reset to eye level 1.5m
-        camera.position.y = EYE_HEIGHT;
-        euler.setFromQuaternion(camera.quaternion);
-        walkBlocker.style.display = 'flex';
-        badge.className = 'badge success';
-        badge.innerText = 'FIRST-PERSON WASD ROAM';
-      } else if (mode === 'cinematic') {
+
+      if (mode === 'tour') {
         if (document.pointerLockElement) document.exitPointerLock();
         walkBlocker.style.display = 'none';
         crosshair.style.display = 'none';
+        orbitControls.enabled = false;
         panoSphere.visible = false;
-        if (solidMeshModel) solidMeshModel.visible = true;
-        updateCeilingVisibility(true);
+        if (solidMeshModel) solidMeshModel.visible = false;
+        updateCeilingVisibility(false);
         hotspotsGroup.visible = false;
-        orbitControls.enabled = false;
-        cinematicTime = 0;
-        badge.className = 'badge info';
-        badge.innerText = 'CINEMATIC 3D WALKTHROUGH';
-        const cap = document.getElementById('cinematic-caption');
-        if (cap) cap.style.display = 'block';
-      } else if (mode === 'model') {
-        if (document.pointerLockElement) document.exitPointerLock();
-        walkBlocker.style.display = 'none';
-        crosshair.style.display = 'none';
-        panoSphere.visible = false;
-        if (solidMeshModel) solidMeshModel.visible = true;
-        updateCeilingVisibility(false);
-        hotspotsGroup.visible = true;
-
-        orbitControls.enabled = true;
-        camera.position.set(2.8, 2.6, 3.8);
-        orbitControls.target.set(0.0, 1.0, 0.1);
-        orbitControls.update();
+        gridHelper.visible = false;
+        axesHelper.visible = false;
+        cubeLine.visible = false;
+        document.getElementById('pano-stations-bar')?.classList.add('visible');
         badge.className = 'badge success';
-        badge.innerText = 'DOLLHOUSE 3D ORBIT VIEW';
-      } else if (mode === 'top') {
-        if (document.pointerLockElement) document.exitPointerLock();
-        walkBlocker.style.display = 'none';
-        crosshair.style.display = 'none';
-        panoSphere.visible = false;
+        badge.innerText = 'ORIGINAL 360° STITCHED PANORAMA TOUR';
+        selectPanoStation(currentPanoSpot || 'centre');
+      } else {
+        document.getElementById('pano-stations-bar')?.classList.remove('visible');
+        scene.background = defaultBgColor;
+        camera.fov = 65;
+        camera.updateProjectionMatrix();
         if (solidMeshModel) solidMeshModel.visible = true;
-        updateCeilingVisibility(false);
-        hotspotsGroup.visible = true;
+        gridHelper.visible = true;
+        axesHelper.visible = true;
+        cubeLine.visible = true;
 
-        orbitControls.enabled = true;
-        camera.position.set(0.0, 6.0, 0.15);
-        orbitControls.target.set(0.0, 0.0, 0.15);
-        orbitControls.update();
-        badge.className = 'badge info';
-        badge.innerText = 'TOP-DOWN FLOORPLAN (1M GRID)';
+        if (mode === 'walk') {
+          panoSphere.visible = false;
+          updateCeilingVisibility(true);
+          hotspotsGroup.visible = true;
+          orbitControls.enabled = false;
+          
+          // Reset to eye level 1.5m
+          camera.position.y = EYE_HEIGHT;
+          euler.setFromQuaternion(camera.quaternion);
+          walkBlocker.style.display = 'flex';
+          badge.className = 'badge success';
+          badge.innerText = 'FIRST-PERSON WASD ROAM';
+        } else if (mode === 'cinematic') {
+          if (document.pointerLockElement) document.exitPointerLock();
+          walkBlocker.style.display = 'none';
+          crosshair.style.display = 'none';
+          panoSphere.visible = false;
+          updateCeilingVisibility(true);
+          hotspotsGroup.visible = false;
+          orbitControls.enabled = false;
+          cinematicTime = 0;
+          badge.className = 'badge info';
+          badge.innerText = 'CINEMATIC 3D WALKTHROUGH';
+          const cap = document.getElementById('cinematic-caption');
+          if (cap) cap.style.display = 'block';
+        } else if (mode === 'model') {
+          if (document.pointerLockElement) document.exitPointerLock();
+          walkBlocker.style.display = 'none';
+          crosshair.style.display = 'none';
+          panoSphere.visible = false;
+          updateCeilingVisibility(false);
+          hotspotsGroup.visible = true;
+
+          orbitControls.enabled = true;
+          camera.position.set(2.8, 2.6, 3.8);
+          orbitControls.target.set(0.0, 1.0, 0.1);
+          orbitControls.update();
+          badge.className = 'badge success';
+          badge.innerText = 'DOLLHOUSE 3D ORBIT VIEW';
+        } else if (mode === 'top') {
+          if (document.pointerLockElement) document.exitPointerLock();
+          walkBlocker.style.display = 'none';
+          crosshair.style.display = 'none';
+          panoSphere.visible = false;
+          updateCeilingVisibility(false);
+          hotspotsGroup.visible = true;
+
+          orbitControls.enabled = true;
+          camera.position.set(0.0, 6.0, 0.15);
+          orbitControls.target.set(0.0, 0.0, 0.15);
+          orbitControls.update();
+          badge.className = 'badge info';
+          badge.innerText = 'TOP-DOWN FLOORPLAN (1M GRID)';
+        }
+      }
+    };
+
+    window.selectPanoStation = function(spotKey) {
+      const data = spotsData[spotKey];
+      if (!data) return;
+      currentPanoSpot = spotKey;
+
+      // Update button highlights in floating bar
+      document.querySelectorAll('#pano-stations-bar .station-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.spot === spotKey);
+      });
+
+      // Position camera at exact SfM calibrated spot & orientation
+      camera.position.set(data.x, data.y, data.z);
+      euler.set(0, data.yaw_rad, 0, 'YXZ');
+      camera.quaternion.setFromEuler(euler);
+
+      badge.className = 'badge warning';
+      badge.innerText = `LOADING 360° PANORAMA (${data.name.toUpperCase()})...`;
+
+      let tex = loadedTextures[spotKey];
+      if (tex) {
+        scene.background = tex;
+        badge.className = 'badge success';
+        badge.innerText = `360° PANO STATION: ${data.name.toUpperCase()} (CALIBRATED SFM)`;
+      } else {
+        textureLoader.load(
+          `/viewer/panos/${data.file}`,
+          (loadedTex) => {
+            loadedTex.mapping = THREE.EquirectangularReflectionMapping;
+            loadedTex.colorSpace = THREE.SRGBColorSpace;
+            loadedTex.generateMipmaps = true;
+            loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
+            loadedTex.magFilter = THREE.LinearFilter;
+            loadedTextures[spotKey] = loadedTex;
+            if (activeMode === 'tour' && currentPanoSpot === spotKey) {
+              scene.background = loadedTex;
+              badge.className = 'badge success';
+              badge.innerText = `360° PANO STATION: ${data.name.toUpperCase()} (CALIBRATED SFM)`;
+            }
+          },
+          undefined,
+          (err) => console.error('Failed to load pano texture:', err)
+        );
       }
     };
 
@@ -1094,47 +1305,22 @@
       const data = spotsData[spotKey];
       if (!data) return;
 
-      if (activeMode === 'walk') {
-        // Walk mode teleport: move player to spot at eye height and face station forward
-        camera.position.set(data.x, EYE_HEIGHT, data.z);
-        euler.set(0, data.yaw_rad, 0, 'YXZ');
-        camera.quaternion.setFromEuler(euler);
-        badge.className = 'badge success';
-        badge.innerText = `TELEPORTED TO: ${data.name.toUpperCase()}`;
+      if (activeMode === 'tour') {
+        selectPanoStation(spotKey);
         return;
       }
 
-      // 360 photo sphere mode
-      activeMode = 'tour';
-      document.getElementById('mode-walk')?.classList.remove('active');
-      document.getElementById('mode-model')?.classList.remove('active');
-      document.getElementById('mode-top')?.classList.remove('active');
-      document.getElementById('mode-tour')?.classList.add('active');
-
-      if (document.pointerLockElement) document.exitPointerLock();
-      walkBlocker.style.display = 'none';
-      crosshair.style.display = 'none';
-      orbitControls.enabled = true;
-
-      loadPanoTexture(spotKey, (tex) => {
-        panoSphere.material.map = tex;
-        panoSphere.material.needsUpdate = true;
-        panoSphere.position.set(data.x, data.y, data.z);
-        panoSphere.rotation.y = data.yaw_rad - Math.PI / 2;
-        panoSphere.visible = true;
-
-        if (solidMeshModel) solidMeshModel.visible = false;
-
-        camera.position.set(data.x, data.y, data.z);
-        const fwdX = Math.sin(data.yaw_rad);
-        const fwdZ = Math.cos(data.yaw_rad);
-        orbitControls.target.set(data.x + fwdX * 2.0, data.y, data.z + fwdZ * 2.0);
-        orbitControls.update();
-      });
+      // Walk mode teleport: move player to spot at eye height and face station forward
+      camera.position.set(data.x, EYE_HEIGHT, data.z);
+      euler.set(0, data.yaw_rad, 0, 'YXZ');
+      camera.quaternion.setFromEuler(euler);
+      badge.className = 'badge success';
+      badge.innerText = `TELEPORTED TO: ${data.name.toUpperCase()}`;
     };
 
     window.startWalkthrough = function(initialSpot = 'centre') {
-      teleportToSpot(initialSpot);
+      setViewMode('tour');
+      selectPanoStation(initialSpot);
     };
 
     window.resetPlayerPos = function() {
@@ -1510,10 +1696,25 @@
       // Draw Teleport Stations
       for (const [key, spot] of Object.entries(spotsData)) {
         const sp = toCanvas(spot.x, spot.z);
-        minimapCtx.fillStyle = '#58a6ff';
-        minimapCtx.beginPath();
-        minimapCtx.arc(sp.cx, sp.cz, 3.5, 0, Math.PI * 2);
-        minimapCtx.fill();
+        const isPanoActive = (activeMode === 'tour' && key === currentPanoSpot);
+        if (isPanoActive) {
+          minimapCtx.fillStyle = 'rgba(255, 212, 121, 0.45)';
+          minimapCtx.beginPath();
+          minimapCtx.arc(sp.cx, sp.cz, 9, 0, Math.PI * 2);
+          minimapCtx.fill();
+          minimapCtx.fillStyle = '#ffd479';
+          minimapCtx.beginPath();
+          minimapCtx.arc(sp.cx, sp.cz, 5.5, 0, Math.PI * 2);
+          minimapCtx.fill();
+          minimapCtx.strokeStyle = '#fff';
+          minimapCtx.lineWidth = 1.5;
+          minimapCtx.stroke();
+        } else {
+          minimapCtx.fillStyle = '#58a6ff';
+          minimapCtx.beginPath();
+          minimapCtx.arc(sp.cx, sp.cz, 3.5, 0, Math.PI * 2);
+          minimapCtx.fill();
+        }
       }
 
       // Draw Player Position and Direction Radar Cone

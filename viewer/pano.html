@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Epic Space — 360° Station Panorama Tour</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; background: #0b0d10; font-family: system-ui, -apple-system, sans-serif; }
+    #app canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* ---- HUD ---- */
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+    #crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255,255,255,.65); }
+    #brand { position: absolute; top: 12px; left: 16px; color: #fff; font: 600 15px system-ui; text-shadow: 0 1px 3px #000; display: flex; align-items: center; gap: 8px; }
+    #brand span { color: #58a6ff; }
+    #fps { position: absolute; top: 38px; left: 16px; color: rgba(255,255,255,.65); font: 500 12px monospace; }
+
+    #stations { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: min(720px, calc(100vw - 240px)); pointer-events: auto; background: rgba(8,10,14,.65); backdrop-filter: blur(12px); padding: 6px 12px; border-radius: 30px; border: 1px solid rgba(255,255,255,.12); }
+    #stations button { border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 6px 12px; color: #e8e6e0; background: rgba(255,255,255,.05); font: 12px system-ui; cursor: pointer; transition: all .2s; }
+    #stations button:hover { border-color: #58a6ff; color: #58a6ff; }
+    #stations button.active { border-color: #ffd479; color: #ffd479; background: rgba(255,212,121,.15); font-weight: 600; box-shadow: 0 0 10px rgba(255,212,121,.25); }
+
+    #switch-model { position: absolute; top: 12px; right: 16px; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: rgba(88,166,255,.18); border: 1px solid rgba(88,166,255,.45); border-radius: 20px; color: #58a6ff; font: 600 12px system-ui; text-decoration: none; transition: all .2s; }
+    #switch-model:hover { background: #58a6ff; color: #0b0d10; box-shadow: 0 0 16px rgba(88,166,255,.4); }
+
+    #location { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); color: #ffd479; font: 600 14px system-ui; text-shadow: 0 1px 3px #000; letter-spacing: .5px; }
+    #hints { position: absolute; bottom: 16px; left: 16px; color: rgba(255,255,255,.78); font: 12px/1.6 system-ui; background: rgba(8,10,14,.65); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 8px 14px; }
+    #hints b { color: #ffd479; font-weight: 600; }
+    #minimap { position: absolute; right: 16px; bottom: 16px; width: 170px; height: 170px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(8,10,14,.75); backdrop-filter: blur(12px); }
+    #toast { position: absolute; bottom: 85px; left: 50%; transform: translateX(-50%); color: #fff; font: 13px system-ui; background: rgba(8,10,14,.85); border: 1px solid rgba(255,212,121,.35); border-radius: 8px; padding: 8px 16px; opacity: 0; transition: opacity .25s; }
+
+    /* ---- Overlay ---- */
+    #overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: radial-gradient(1200px 700px at 50% 35%, #141924, #0b0d10); }
+    #card { width: min(92vw, 500px); text-align: center; color: #e8e6e0; padding: 24px; }
+    #card h1 { font-size: 24px; font-weight: 600; letter-spacing: .5px; margin-bottom: 8px; }
+    #card p.sub { color: #9aa3ad; font-size: 13px; line-height: 1.5; margin-bottom: 20px; }
+    #progress { height: 6px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+    #barfill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd479, #ff9d5c); transition: width .2s; }
+    #loadmsg { color: #9aa3ad; font-size: 12px; min-height: 1.2em; }
+    #enter { margin-top: 20px; display: none; pointer-events: auto; cursor: pointer; border: 0; border-radius: 8px; padding: 12px 28px; font: 600 15px system-ui; color: #10131a; background: #ffd479; transition: all .2s; }
+    #enter:hover { filter: brightness(1.1); transform: scale(1.02); }
+    #keys { display: none; margin-top: 22px; color: #9aa3ad; font-size: 12.5px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="hud">
+    <div id="brand"><span>✦</span> Epic Space 360°</div>
+    <div id="fps">-- fps</div>
+    <div id="crosshair"></div>
+    <div id="location">Centre Station</div>
+    <nav id="stations" aria-label="360 Stations"></nav>
+    <a href="/viewer/model.html" id="switch-model">📦 3D Model Viewer</a>
+    <div id="hints"><b>Click & drag</b> look 360° &nbsp; <b>1–7 / P</b> change station &nbsp; <b>Esc</b> pause</div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div id="toast"></div>
+  </div>
+
+  <div id="overlay">
+    <div id="card">
+      <h1>✦ Epic Space 360° Pano Tour</h1>
+      <p class="sub">Explore the living room via original 5.7K equirectangular stitched panoramas captured across 7 calibrated stations. Click and drag to look in full 360° spherical view.</p>
+      <div id="progress"><div id="barfill"></div></div>
+      <div id="loadmsg">Loading stitched panoramas…</div>
+      <button id="enter">Start 360° Tour</button>
+      <div id="keys">
+        <b>Click & Drag</b> look around · <b>1–7</b> select station · <b>P</b> next station · <b>Esc</b> pause
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      overlay: $('overlay'),
+      progress: $('progress'),
+      barfill: $('barfill'),
+      loadmsg: $('loadmsg'),
+      enter: $('enter'),
+      keys: $('keys'),
+      fps: $('fps'),
+      toast: $('toast'),
+      minimap: $('minimap'),
+      stations: $('stations'),
+      location: $('location')
+    };
+
+    const STATIONS = [
+      { id: 'centre',       name: 'Centre',           file: 'centre.jpg',       x:  0.19, z:  0.20, yaw_rad:  2.8491, label: '1 · Centre' },
+      { id: 'front_middle', name: 'Sofa Lounge',      file: 'front_middle.jpg', x: -0.13, z:  1.53, yaw_rad:  2.8581, label: '2 · Sofa Mid' },
+      { id: 'front_left',   name: 'Entrance Foyer',   file: 'front_left.jpg',   x: -1.60, z:  1.54, yaw_rad:  1.5017, label: '3 · Foyer (FL)' },
+      { id: 'front_right',  name: 'Balcony Window',   file: 'front_right.jpg',  x:  0.90, z:  2.00, yaw_rad: -1.9227, label: '4 · Window (FR)' },
+      { id: 'back_middle',  name: 'Dining Alcove',    file: 'back_middle.jpg',  x: -0.13, z: -1.94, yaw_rad: -0.3641, label: '5 · Dining Mid' },
+      { id: 'back_left',    name: 'Kitchen Passage',  file: 'back_left.jpg',    x: -0.55, z: -1.87, yaw_rad:  1.1641, label: '6 · Kitchen (BL)' },
+      { id: 'back_right',   name: 'Hallway Corridor', file: 'back_right.jpg',   x:  1.31, z: -1.47, yaw_rad: -1.1476, label: '7 · Hallway (BR)' }
+    ];
+
+    let renderer, scene, camera;
+    let currentStation = 0;
+    let currentTexture = null;
+    let paused = true;
+    let dragging = false;
+    let lastPointerX = 0, lastPointerY = 0;
+    const FOV = 75;
+    const textureLoader = new THREE.TextureLoader();
+    const loadedTextures = {};
+
+    init().catch(err => console.error(err));
+
+    async function init() {
+      progress(0.2, 'Initializing WebGL 360 renderer…');
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
+      $('app').appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b0d10);
+
+      camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.05, 1000);
+      camera.rotation.order = 'YXZ';
+
+      buildStationButtons();
+      drawMinimap();
+
+      await selectStation(0);
+
+      bindEvents();
+      progress(1.0, '');
+      el.loadmsg.textContent = '';
+      el.enter.style.display = 'inline-block';
+      el.keys.style.display = 'block';
+
+      requestAnimationFrame(loop);
+    }
+
+    function progress(fraction, label) {
+      el.barfill.style.width = `${Math.round(fraction * 100)}%`;
+      if (label) el.loadmsg.textContent = label;
+    }
+
+    function buildStationButtons() {
+      el.stations.replaceChildren();
+      STATIONS.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = st.label;
+        btn.title = st.name;
+        btn.addEventListener('click', () => selectStation(idx));
+        el.stations.appendChild(btn);
+      });
+    }
+
+    async function selectStation(idx) {
+      if (idx < 0 || idx >= STATIONS.length) return;
+      currentStation = idx;
+      const st = STATIONS[idx];
+
+      // Update button styles
+      Array.from(el.stations.children).forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+
+      el.location.textContent = `${st.label}: ${st.name.toUpperCase()}`;
+
+      progress(0.3, `Loading ${st.name} 360° panorama…`);
+
+      let tex = loadedTextures[st.id];
+      if (!tex) {
+        tex = await textureLoader.loadAsync(`/viewer/panos/${st.file}`);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        loadedTextures[st.id] = tex;
+      }
+
+      currentTexture = tex;
+      scene.background = tex;
+
+      // Set initial forward rotation
+      camera.rotation.set(0, st.yaw_rad, 0);
+
+      drawMinimap();
+      progress(1.0, '');
+      el.loadmsg.textContent = '';
+    }
+
+    function drawMinimap() {
+      const cvs = el.minimap;
+      const ctx = cvs.getContext('2d');
+      const w = cvs.width, h = cvs.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Room bounds: X [-1.85, 1.85], Z [-2.25, 2.55]
+      const scale = 26;
+      const ox = w / 2;
+      const oz = h / 2 - 0.1 * scale;
+
+      function toC(x, z) {
+        return { cx: ox + x * scale, cz: oz + z * scale };
+      }
+
+      // Room boundary outline
+      ctx.strokeStyle = '#58a6ff';
+      ctx.lineWidth = 1.8;
+      const p1 = toC(-1.85, -2.25);
+      const p2 = toC( 1.85, -2.25);
+      const p3 = toC( 1.85,  2.55);
+      const p4 = toC(-1.85,  2.55);
+
+      ctx.beginPath();
+      ctx.moveTo(p1.cx, p1.cz);
+      ctx.lineTo(p2.cx, p2.cz);
+      ctx.lineTo(p3.cx, p3.cz);
+      ctx.lineTo(p4.cx, p4.cz);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Stations
+      STATIONS.forEach((st, i) => {
+        const pt = toC(st.x, st.z);
+        const isActive = i === currentStation;
+
+        if (isActive) {
+          // Glow aura
+          ctx.fillStyle = 'rgba(255, 212, 121, 0.35)';
+          ctx.beginPath();
+          ctx.arc(pt.cx, pt.cz, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd479';
+          ctx.beginPath();
+          ctx.arc(pt.cx, pt.cz, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#58a6ff';
+          ctx.beginPath();
+          ctx.arc(pt.cx, pt.cz, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isActive ? '#ffd479' : 'rgba(255,255,255,0.7)';
+        ctx.font = '10px system-ui';
+        ctx.fillText(String(i + 1), pt.cx + 7, pt.cz - 4);
+      });
+    }
+
+    function bindEvents() {
+      el.enter.addEventListener('click', () => {
+        paused = false;
+        el.overlay.style.display = 'none';
+        renderer.domElement.focus();
+      });
+
+      renderer.domElement.tabIndex = 0;
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (paused || e.button !== 0) return;
+        dragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        renderer.domElement.setPointerCapture(e.pointerId);
+      });
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        if (!dragging || paused) return;
+        camera.rotation.y -= (e.clientX - lastPointerX) * 0.0025;
+        camera.rotation.x = THREE.MathUtils.clamp(
+          camera.rotation.x - (e.clientY - lastPointerY) * 0.0025,
+          -Math.PI / 2 + 0.02,
+          Math.PI / 2 - 0.02
+        );
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      });
+
+      const stopDrag = () => { dragging = false; };
+      renderer.domElement.addEventListener('pointerup', stopDrag);
+      renderer.domElement.addEventListener('pointercancel', stopDrag);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') {
+          paused = !paused;
+          dragging = false;
+          el.overlay.style.display = paused ? 'flex' : 'none';
+          el.progress.style.display = paused ? 'none' : 'block';
+          el.loadmsg.textContent = paused ? 'Paused' : '';
+          el.enter.textContent = paused ? 'Resume Tour' : 'Start 360° Tour';
+          return;
+        }
+        if (paused) return;
+        if (e.code === 'KeyP') {
+          selectStation((currentStation + 1) % STATIONS.length);
+          return;
+        }
+        if (/^Digit[1-7]$/.test(e.code)) {
+          const idx = Number(e.code.slice(-1)) - 1;
+          selectStation(idx);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+    }
+
+    const clock = new THREE.Clock();
+    let frames = 0, elapsed = 0;
+
+    function loop() {
+      requestAnimationFrame(loop);
+      renderer.render(scene, camera);
+      frames++;
+      elapsed += Math.min(clock.getDelta(), 0.1);
+      if (elapsed >= 0.5) {
+        el.fps.textContent = `${Math.round(frames / elapsed)} fps`;
+        frames = 0;
+        elapsed = 0;
+      }
+    }
+  </script>
+</body>
+</html>

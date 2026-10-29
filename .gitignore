@@ -35,3 +35,6 @@ scene/pano_strips/
 scene/pano_views/
 scene/reports/
 scene/*.jpg
+
+.vercel
+.env*

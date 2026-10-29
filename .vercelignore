@@ -6,6 +6,8 @@ images/
 scratch/
 reports/
 scripts/
+requirements.txt
+environment.yml
 *.zip
 *.tar.gz
 *.pdf
