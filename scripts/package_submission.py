@@ -35,6 +35,7 @@ def main():
         "scene/reports/*.json",
         "viewer/**/*",
         "reports/*.pdf",
+        "reports/*.md",
         "reports/competition_verification/*.png",
         "reports/competition_verification/*.jpg",
         "SOP_DATA_COLLECTION.md",
