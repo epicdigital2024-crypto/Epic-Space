@@ -162,6 +162,35 @@ def build_pleated_curtain_mesh(z_range, y_range, base_x, pleat_amp=0.025, num_pl
     vis = trimesh.visual.TextureVisuals(uv=uvs_double, material=material) if material else None
     return trimesh.Trimesh(vertices=verts_double, faces=faces_double, visual=vis, process=False)
 
+def build_pleated_curtain_mesh_x(x_range, y_range, base_z, pleat_amp=0.025, num_pleats=7, steps_x=48, steps_y=8, material=None):
+    """Generates an authentic 3D undulating pleated curtain fabric mesh spanning along the X axis."""
+    x0, x1 = min(x_range), max(x_range)
+    y0, y1 = min(y_range), max(y_range)
+    xs = np.linspace(x0, x1, steps_x)
+    ys = np.linspace(y0, y1, steps_y)
+    X, Y = np.meshgrid(xs, ys)
+    Z = base_z + pleat_amp * np.sin(2.0 * np.pi * num_pleats * (X - x0) / (x1 - x0))
+    verts = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=-1)
+    U = (X - x0) / (x1 - x0)
+    V = (Y - y0) / (y1 - y0)
+    uvs = np.stack([U.ravel(), V.ravel()], axis=-1)
+    faces = []
+    for j in range(steps_y - 1):
+        for i in range(steps_x - 1):
+            i0 = j * steps_x + i
+            i1 = i0 + 1
+            i2 = (j + 1) * steps_x + i
+            i3 = i2 + 1
+            faces.append([i0, i2, i1])
+            faces.append([i1, i2, i3])
+    faces = np.array(faces, dtype=np.int64)
+    faces_back = faces[:, [0, 2, 1]]
+    faces_double = np.vstack([faces, faces_back + len(verts)])
+    verts_double = np.vstack([verts, verts])
+    uvs_double = np.vstack([uvs, uvs])
+    vis = trimesh.visual.TextureVisuals(uv=uvs_double, material=material) if material else None
+    return trimesh.Trimesh(vertices=verts_double, faces=faces_double, visual=vis, process=False)
+
 def build_horizontal_quad(
     x_range, z_range, y,
     uv_scale=(1.0, 1.0),
