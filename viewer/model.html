@@ -642,8 +642,8 @@
       { xMin:  1.45, xMax:  1.85, zMin: -1.50, zMax: 0.50 },
       // Room Divider Screen (in YZ plane at X = 0.85m, Z: 1.50 to 2.55)
       { xMin:  0.80, xMax:  0.90, zMin: 1.50, zMax: 2.55 },
-      // Breakfast Nook Table Shelf (East wall, Z: 1.55 to 2.55, X: 1.35 to 1.85)
-      { xMin:  1.35, xMax:  1.85, zMin: 1.55, zMax: 2.55 }
+      // Breakfast Nook Table Shelf (Right wall of alcove, Z: 1.60 to 2.50, X: -0.15 to 0.30)
+      { xMin: -0.15, xMax:  0.30, zMin: 1.60, zMax: 2.50 }
     ];
 
     function isInsideObstacles(x, z) {
@@ -656,13 +656,13 @@
     }
 
     function applyAABBCollision(currentPos, nextX, nextZ) {
-      // Check if navigating into North hallway corridor (X in [0.05, 0.80m], Z in [2.30, 3.65m])
-      const inHallway = (nextX >= 0.05 && nextX <= 0.80 && nextZ > 2.30 && nextZ <= 3.65);
+      // Check if navigating into North hallway corridor (X in [0.88, 1.82m], Z in [2.30, 3.65m])
+      const inHallway = (nextX >= 0.88 && nextX <= 1.82 && nextZ > 2.30 && nextZ <= 3.65);
       // Check if navigating into Kitchen walkthrough corridor (X in [-1.35, -0.55m], Z in [2.30, 3.65m])
       const inKitchen = (nextX >= -1.35 && nextX <= -0.55 && nextZ > 2.30 && nextZ <= 3.65);
       let clampedX, clampedZ;
       if (inHallway) {
-        clampedX = Math.max(0.08, Math.min(0.77, nextX));
+        clampedX = Math.max(0.90, Math.min(1.80, nextX));
         clampedZ = Math.max(2.30, Math.min(3.60, nextZ));
         return { x: clampedX, z: clampedZ };
       } else if (inKitchen) {
@@ -1122,18 +1122,18 @@
         minimapCtx.stroke();
       }
 
-      // Hallway Corridor Floor & Perimeter (North wall opening, X: 0.00 to 0.85, Z: 2.55 to 3.80m)
-      const cor1 = toCanvas(0.00, 2.55);
-      const cor2 = toCanvas(0.85, 3.80);
+      // Hallway Corridor Floor & Perimeter (North wall opening, X: 0.85 to 1.85, Z: 2.55 to 3.80m)
+      const cor1 = toCanvas(0.85, 2.55);
+      const cor2 = toCanvas(1.85, 3.80);
       minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.12)';
       minimapCtx.fillRect(cor1.cx, cor1.cz, cor2.cx - cor1.cx, cor2.cz - cor1.cz);
       minimapCtx.strokeStyle = '#58a6ff';
       minimapCtx.lineWidth = 2.0;
       minimapCtx.beginPath();
-      const corW1 = toCanvas(0.00, 2.55);
-      const corW2 = toCanvas(0.00, 3.80);
-      const corE1 = toCanvas(0.85, 3.80);
-      const corE2 = toCanvas(0.85, 2.55);
+      const corW1 = toCanvas(0.85, 2.55);
+      const corW2 = toCanvas(0.85, 3.80);
+      const corE1 = toCanvas(1.85, 3.80);
+      const corE2 = toCanvas(1.85, 2.55);
       minimapCtx.moveTo(corW1.cx, corW1.cz);
       minimapCtx.lineTo(corW2.cx, corW2.cz);
       minimapCtx.lineTo(corE1.cx, corE1.cz);

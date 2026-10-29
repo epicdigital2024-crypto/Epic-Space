@@ -451,10 +451,12 @@ def generate_photorealistic_model(
     # North skirting:
     # 1. West of kitchen opening (X in [x_min, -1.45])
     scene.add_geometry(build_textured_box([-1.45 - x_min, skirt_h, skirt_t], [(x_min + -1.45)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_west")
-    # 2. Mid wall between kitchen and hallway corridor (X in [-0.45, 0.00])
-    scene.add_geometry(build_textured_box([0.00 - (-0.45), skirt_h, skirt_t], [(-0.45 + 0.00)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
-    # 3. Inside square breakfast alcove under coastal mural (X in [0.85, x_max])
-    scene.add_geometry(build_textured_box([x_max - 0.85, skirt_h, skirt_t], [(0.85 + x_max)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_alcove")
+    # 2. Mid wall between kitchen and breakfast alcove (X in [-0.45, -0.15])
+    scene.add_geometry(build_textured_box([-0.15 - (-0.45), skirt_h, skirt_t], [(-0.45 + -0.15)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
+    # 3. Square alcove back wall under coastal mural (X in [-0.15, 0.85])
+    scene.add_geometry(build_textured_box([0.85 - (-0.15), skirt_h, skirt_t], [(-0.15 + 0.85)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_alcove")
+    # 4. Square alcove right wall under breakfast counter (Z in [1.55, 2.55] at X = -0.15)
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, 2.55 - 1.55], [-0.15 + skirt_t/2, skirt_h/2, (1.55 + 2.55)/2], material=mat_walnut), node_name="skirt_alcove_right_wall")
     # East skirting (continuous along entire East wall from z_min to z_max)
     scene.add_geometry(build_textured_box([skirt_t, skirt_h, z_max - z_min], [x_max - skirt_t/2, skirt_h/2, (z_min + z_max)/2], material=mat_walnut), node_name="skirt_east")
     # West skirting split around entrance door architrave (Z in [1.04, 2.11m])
@@ -601,9 +603,9 @@ def generate_photorealistic_model(
     scene.add_geometry(build_colored_cylinder(0.035, 0.09, [pend_x, ceiling_y - 0.65, pend_z], material=mat_white_lacq), node_name="pendant_bulb")
 
     # -------------------------------------------------------------
-    # 4. East Wall (X = 1.85m): Plaster Wall, Sony TV Console & Square Breakfast Nook
+    # 4. East Wall (X = 1.85m): Plaster Wall & Sony Bravia TV Entertainment Unit
     # -------------------------------------------------------------
-    print("[4/12] Assembling continuous East wall, Sony TV console & square breakfast nook...")
+    print("[4/12] Assembling continuous East wall & Sony TV console...")
     # Solid, continuous East plaster wall from z_min (-2.25m) to z_max (2.55m)
     # reverse_normal=False gives normal [-1, 0, 0] facing directly West into the room
     east_wall = build_textured_quad(
@@ -615,56 +617,6 @@ def generate_photorealistic_model(
         double_sided=True
     )
     scene.add_geometry(east_wall, node_name="east_wall_plaster")
-
-    # Square Breakfast Nook on East Wall (Z in [1.55, 2.55m], facing West into alcove)
-    # 1. Dark Walnut Overhead Canopy at top of East wall
-    canopy_z0, canopy_z1 = 1.55, z_max
-    canopy_dz = canopy_z1 - canopy_z0  # 1.00m
-    canopy_cz = (canopy_z0 + canopy_z1) / 2.0  # 2.05m
-    canopy_proj = 0.32  # Projects 32cm West from East wall
-    canopy_cx = x_max - canopy_proj / 2.0  # 1.69m
-    scene.add_geometry(
-        build_textured_box([canopy_proj, 0.06, canopy_dz], [canopy_cx, 2.23, canopy_cz], material=mat_walnut),
-        node_name="breakfast_overhead_canopy"
-    )
-    # 3 Recessed Spotlights underneath canopy
-    for spot_z in [1.75, 2.05, 2.35]:
-        scene.add_geometry(
-            build_colored_cylinder(0.035, 0.012, [canopy_cx, 2.19, spot_z], material=mat_white_lacq),
-            node_name=f"breakfast_canopy_spot_{spot_z:.2f}"
-        )
-
-    # 2. Tuscan Fresco Mural / Wall Panel on East Wall (between canopy and counter)
-    fresco_z0, fresco_z1 = 1.62, 2.48
-    nook_fresco = build_textured_quad(
-        p0=[x_max - 0.005, fresco_z0], p1=[x_max - 0.005, fresco_z1],
-        y0=0.96, y1=2.18,
-        uv_scale=(1.0, 1.0),
-        material=mat_nook,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(nook_fresco, node_name="breakfast_nook_fresco")
-    # Thin walnut frame around fresco
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 2.18, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_top")
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 0.96, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_bot")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z0], material=mat_walnut), node_name="fresco_frame_s")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z1], material=mat_walnut), node_name="fresco_frame_n")
-
-    # 3. Breakfast Nook Counter / Table Shelf (mounted on East wall at Y = 0.90m)
-    table_z0, table_z1 = 1.60, 2.50
-    table_dz = table_z1 - table_z0  # 0.90m
-    table_cz = (table_z0 + table_z1) / 2.0  # 2.05m
-    table_proj = 0.45  # 45cm cantilever depth projecting West
-    table_cx = x_max - table_proj / 2.0  # 1.625m
-    scene.add_geometry(
-        build_textured_box([table_proj, 0.035, table_dz], [table_cx, 0.90, table_cz], material=mat_white_lacq),
-        node_name="breakfast_counter_top"
-    )
-    # 2 Triangular Corbel Brackets supporting table from East wall
-    for bz in [1.80, 2.30]:
-        bracket = build_textured_box([0.35, 0.26, 0.045], [x_max - 0.18, 0.75, bz], material=mat_walnut)
-        scene.add_geometry(bracket, node_name=f"breakfast_corbel_{bz:.2f}")
 
     # TV Entertainment Center: from z = -1.45 to 0.45 (centered at z = -0.50)
     tv_z0, tv_z1 = -1.45, 0.45
@@ -1162,13 +1114,20 @@ def generate_photorealistic_model(
     scene.add_geometry(plush_monkey, node_name="screen_plush_monkey")
 
     # -------------------------------------------------------------
-    # 7. North Wall (Z = 2.55m): Coastal Mural on Back Wall of Square Alcove
+    # 7. Square Breakfast Alcove (3-Sided Square Nook with 90 deg Right Angles)
     # -------------------------------------------------------------
-    print("[7/12] Installing North wall: Mediterranean coastal mural on square alcove back wall...")
-    # Mediterranean Coastal Mural across X in [0.85, 1.85m] (width 1.00m)
-    mural_x0, mural_x1 = 0.85, x_max
+    print("[7/12] Installing square breakfast alcove: Coastal mural, breakfast table & canopy...")
+    nook_x0 = -0.15
+    nook_x1 = 0.85  # Screen is at X = 0.85m
+    nook_z0 = 1.55
+    nook_z1 = z_max  # 2.55m
+    nook_w = nook_x1 - nook_x0  # 1.00m exact square width
+    nook_d = nook_z1 - nook_z0  # 1.00m exact square depth
+    nook_cz = (nook_z0 + nook_z1) / 2.0  # 2.05m
+
+    # 1. Back Wall of Alcove: Mediterranean Coastal Mural (North Wall, Z = 2.55m)
     mural_mesh = build_textured_quad(
-        p0=[mural_x0, z_max], p1=[mural_x1, z_max],
+        p0=[nook_x0, z_max], p1=[nook_x1, z_max],
         y0=0.00, y1=ceiling_y,
         uv_scale=(1.0, 1.0),
         material=mat_mural,
@@ -1177,10 +1136,69 @@ def generate_photorealistic_model(
     )
     scene.add_geometry(mural_mesh, node_name="coastal_mural_wall")
 
-    # Dark moulding frame around coastal mural
-    scene.add_geometry(build_textured_box([mural_x1 - mural_x0, 0.05, 0.025], [(mural_x0 + mural_x1)/2.0, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x0 + 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x1 - 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
+    # Dark walnut moulding frame around coastal mural
+    scene.add_geometry(build_textured_box([nook_w, 0.05, 0.025], [(nook_x0 + nook_x1)/2.0, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [nook_x0 + 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [nook_x1 - 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
+
+    # 2. Right Wall of Square Alcove (at X = -0.15m, Z in [1.55, 2.55m], Y in [0, 2.60m])
+    # Solid, continuous plaster wall extending all the way to floor Y = 0.00m (ZERO VOIDS!)
+    # reverse_normal=False gives normal [+1, 0, 0] facing East into the square alcove
+    alcove_right_wall = build_textured_quad(
+        p0=[nook_x0, nook_z0], p1=[nook_x0, nook_z1],
+        y0=0.00, y1=ceiling_y,
+        uv_scale=(nook_d / 1.20, 1.0),
+        material=mat_plaster,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(alcove_right_wall, node_name="alcove_right_wall_plaster")
+
+    # 3. Dark Walnut Overhead Canopy mounted on Right Wall (Y = 2.20m)
+    canopy_dz = nook_d  # 1.00m
+    canopy_proj = 0.32  # Projects 32cm East into alcove from X = -0.15m
+    canopy_cx = nook_x0 + canopy_proj / 2.0  # 0.01m
+    scene.add_geometry(
+        build_textured_box([canopy_proj, 0.06, canopy_dz], [canopy_cx, 2.23, nook_cz], material=mat_walnut),
+        node_name="breakfast_overhead_canopy"
+    )
+    # 3 Recessed Spotlights underneath canopy shining down
+    for spot_z in [1.75, 2.05, 2.35]:
+        scene.add_geometry(
+            build_colored_cylinder(0.035, 0.012, [canopy_cx, 2.19, spot_z], material=mat_white_lacq),
+            node_name=f"breakfast_canopy_spot_{spot_z:.2f}"
+        )
+
+    # 4. Tuscan Fresco Window Mural on Right Wall (facing East into alcove)
+    fresco_z0, fresco_z1 = 1.62, 2.48
+    nook_fresco = build_textured_quad(
+        p0=[nook_x0 + 0.005, fresco_z0], p1=[nook_x0 + 0.005, fresco_z1],
+        y0=0.96, y1=2.18,
+        uv_scale=(1.0, 1.0),
+        material=mat_nook,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(nook_fresco, node_name="breakfast_nook_fresco")
+    # Thin walnut frame around fresco
+    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [nook_x0 + 0.01, 2.18, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_top")
+    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [nook_x0 + 0.01, 0.96, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_bot")
+    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [nook_x0 + 0.01, 1.57, fresco_z0], material=mat_walnut), node_name="fresco_frame_s")
+    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [nook_x0 + 0.01, 1.57, fresco_z1], material=mat_walnut), node_name="fresco_frame_n")
+
+    # 5. Breakfast Nook Counter / Table Shelf (cantilevered from Right Wall at Y = 0.90m)
+    table_z0, table_z1 = 1.60, 2.50
+    table_dz = table_z1 - table_z0  # 0.90m
+    table_proj = 0.45  # 45cm cantilever depth projecting East from X = -0.15m
+    table_cx = nook_x0 + table_proj / 2.0  # 0.075m
+    scene.add_geometry(
+        build_textured_box([table_proj, 0.035, table_dz], [table_cx, 0.90, nook_cz], material=mat_white_lacq),
+        node_name="breakfast_counter_top"
+    )
+    # 2 Triangular Corbel Brackets supporting table from Right Wall
+    for bz in [1.80, 2.30]:
+        bracket = build_textured_box([0.35, 0.26, 0.045], [nook_x0 + 0.175, 0.75, bz], material=mat_walnut)
+        scene.add_geometry(bracket, node_name=f"breakfast_corbel_{bz:.2f}")
 
     # -------------------------------------------------------------
     # 8. Kitchen Doorway Opening & Hallway Corridor Passage Assembly
@@ -1199,15 +1217,71 @@ def generate_photorealistic_model(
     # 2. Lintel wall above kitchen opening (from Y=door_h=2.07m to ceiling_y=2.60m)
     k_lintel = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x1, z_max], y0=door_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_lintel, node_name="kitchen_lintel")
-    # 3. Solid mid-wall between kitchen opening and hallway corridor (East)
-    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[0.00, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    # 3. Solid mid-wall between kitchen opening and square breakfast alcove (X: -0.45m to -0.15m)
+    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[nook_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
 
+    # 4. 3D Architectural Door Casing Framing Kitchen Opening (at Z = z_max)
+    k_casing_t = 0.045
+    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x0 + k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_l")
+    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x1 - k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_r")
+    scene.add_geometry(build_textured_box([k_width, 0.045, 0.10], [k_cx, door_h + 0.0225, z_max], material=mat_walnut), node_name="kitchen_casing_top")
+
+    # Room-Side Architrave Mouldings (projecting 1.5cm into living room at Z = z_max - 0.015m)
+    k_arch_z = z_max - 0.015
+    scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x0 - 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_l")
+    scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x1 + 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_r")
+    scene.add_geometry(build_textured_box([k_width + 0.14, 0.06, 0.025], [k_cx, door_h + 0.03, k_arch_z], material=mat_walnut), node_name="kitchen_arch_top")
+
+    # Classical Plinth Blocks at base of architraves
+    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x0 - 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_l")
+    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x1 + 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_r")
+
+    # Solid Dark Walnut Floor Threshold Sill across kitchen entrance
+    scene.add_geometry(build_textured_box([k_width + 0.08, 0.014, 0.08], [k_cx, 0.007, z_max], material=mat_walnut), node_name="kitchen_threshold")
+
+    # 5. Kitchen 3D Corridor Enclosure (Floor, Ceiling, Side Walls & Deep Interior)
+    k_floor = build_horizontal_quad(x_range=[kitchen_x0, kitchen_x1], z_range=[z_max, k_z_end], y=0.00, material=mat_floor, double_sided=True)
+    scene.add_geometry(k_floor, node_name="kitchen_alcove_floor")
+    k_ceil = build_horizontal_quad(x_range=[kitchen_x0, kitchen_x1], z_range=[z_max, k_z_end], y=ceiling_y, material=mat_plaster, facing_down=True, double_sided=True)
+    scene.add_geometry(k_ceil, node_name="kitchen_alcove_ceiling")
+    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 2.95], material=mat_white_lacq), node_name="kitchen_spotlight_1")
+    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 3.45], material=mat_white_lacq), node_name="kitchen_spotlight_2")
+    k_side_w = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x0, k_z_end], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    scene.add_geometry(k_side_w, node_name="kitchen_alcove_wall_w")
+    scene.add_geometry(build_textured_box([skirt_t, skirt_h, k_depth], [kitchen_x0 + skirt_t/2.0, skirt_h/2.0, (z_max + k_z_end)/2.0], material=mat_walnut), node_name="kitchen_skirt_w")
+    scene.add_geometry(build_textured_box([0.015, 0.16, 0.10], [kitchen_x0 + 0.01, 1.20, 2.80], material=mat_white_lacq), node_name="kitchen_switch_panel")
+    k_side_e = build_textured_quad(p0=[kitchen_x1, k_z_end], p1=[kitchen_x1, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    scene.add_geometry(k_side_e, node_name="kitchen_alcove_wall_e")
+
+    # Modular Kitchen Countertop & Cabinets along East Wall of kitchen
+    k_counter_w = 0.35
+    k_counter_l = 1.15
+    k_counter_cz = 3.225
+    k_counter_cx = kitchen_x1 - k_counter_w / 2.0
+    scene.add_geometry(build_textured_box([k_counter_w, 0.04, k_counter_l], [k_counter_cx, 0.88, k_counter_cz], material=mat_speaker), node_name="kitchen_countertop")
+    scene.add_geometry(build_textured_box([k_counter_w - 0.02, 0.78, k_counter_l], [k_counter_cx + 0.01, 0.47, k_counter_cz], material=mat_walnut), node_name="kitchen_lower_cabinets")
+    scene.add_geometry(build_textured_box([k_counter_w - 0.05, 0.08, k_counter_l], [k_counter_cx + 0.025, 0.04, k_counter_cz], material=mat_speaker), node_name="kitchen_toe_kick")
+    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 2.90], material=mat_chrome), node_name="kitchen_handle_1")
+    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.25], material=mat_chrome), node_name="kitchen_handle_2")
+    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.60], material=mat_chrome), node_name="kitchen_handle_3")
+    scene.add_geometry(build_textured_box([0.24, 0.02, 0.34], [k_counter_cx, 0.895, 3.20], material=mat_chrome), node_name="kitchen_sink_basin")
+    scene.add_geometry(build_colored_cylinder(0.010, 0.20, [kitchen_x1 - 0.08, 1.00, 3.20], material=mat_chrome), node_name="kitchen_faucet_body")
+    scene.add_geometry(build_textured_box([0.08, 0.014, 0.014], [kitchen_x1 - 0.12, 1.09, 3.20], material=mat_chrome), node_name="kitchen_faucet_spout")
+    k_splash = build_textured_quad(p0=[kitchen_x1 - 0.002, 2.65], p1=[kitchen_x1 - 0.002, k_z_end], y0=0.90, y1=1.50, uv_scale=(2.0, 1.0), material=mat_white_lacq, reverse_normal=True, double_sided=True)
+    scene.add_geometry(k_splash, node_name="kitchen_tiled_splashback")
+    scene.add_geometry(build_textured_box([0.28, 0.80, k_counter_l], [kitchen_x1 - 0.14, 1.90, k_counter_cz], material=mat_white_lacq), node_name="kitchen_upper_cabinets")
+    scene.add_geometry(build_textured_box([0.26, 0.015, k_counter_l - 0.04], [kitchen_x1 - 0.14, 1.492, k_counter_cz], material=mat_cove_glow), node_name="kitchen_under_cabinet_light")
+    k_back_wall = build_textured_quad(p0=[kitchen_x0 - 0.05, k_z_end], p1=[kitchen_x1 + 0.05, k_z_end], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    scene.add_geometry(k_back_wall, node_name="kitchen_alcove_back_wall")
+    kitchen_backdrop = build_textured_quad(p0=[kitchen_x0 - 0.02, k_z_end - 0.005], p1=[kitchen_x1 + 0.02, k_z_end - 0.005], y0=0.00, y1=ceiling_y, uv_scale=(1.0, 1.0), material=mat_kitchen, reverse_normal=True, double_sided=True)
+    scene.add_geometry(kitchen_backdrop, node_name="kitchen_interior_backdrop")
+
     # -------------------------------------------------------------
-    # Hallway Corridor Passage (X in [0.00, 0.85m]) with Curtain & Railway Clock
+    # Hallway Corridor Passage (X in [0.85, 1.85m]) with Curtain & Railway Clock
     # -------------------------------------------------------------
-    pass_x0, pass_x1 = 0.00, 0.85
-    pass_w = pass_x1 - pass_x0  # 0.85m
+    pass_x0, pass_x1 = nook_x1, x_max  # Spans from screen (X = 0.85m) to East wall (X = 1.85m)
+    pass_w = pass_x1 - pass_x0  # 1.00m generous passage width
     pass_cx = (pass_x0 + pass_x1) / 2.0
     pass_h = 2.07
     corr_z_end = 3.80
@@ -1257,12 +1331,12 @@ def generate_photorealistic_model(
     )
     scene.add_geometry(passage_curtain_mesh, node_name="passage_curtain")
 
-    # Vintage Double-Sided Railway Station Clock on Wrought-Iron Scroll Bracket (Left Jamb)
+    # Vintage Double-Sided Railway Station Clock on Wrought-Iron Scroll Bracket (Mounted near screen/left jamb)
     clock_jamb_x = pass_x0
-    clock_cx = pass_x0 - 0.08
+    clock_cx = pass_x0 + 0.08
     clock_cy = 1.95
     clock_cz = z_max - 0.05
-    clock_yaw_deg = -30.0  # Angled into living room for clear visibility
+    clock_yaw_deg = 30.0  # Angled into living room for clear visibility
 
     # Wall mounting plate on casing
     scene.add_geometry(
@@ -1334,157 +1408,6 @@ def generate_photorealistic_model(
     scene.add_geometry(build_textured_box([c_leaf_w, c_leaf_h, 0.035], [c_door_cx, c_leaf_h / 2.0 + 0.01, corr_z_end - 0.02], material=mat_corr_door), node_name="corridor_door_leaf")
     scene.add_geometry(build_textured_box([0.035, 0.12, 0.035], [c_door_cx - c_leaf_w / 2.0 + 0.08, 0.98, corr_z_end - 0.045], material=mat_brass), node_name="corridor_door_handle")
     scene.add_geometry(build_colored_cylinder(0.045, 0.012, [pass_cx, ceiling_y - 0.01, (z_max + corr_z_end) / 2.0], material=mat_white_lacq), node_name="corridor_spotlight")
-
-    # 4. 3D Architectural Door Casing Framing Kitchen Opening (at Z = z_max)
-    k_casing_t = 0.045
-    # Rough-opening jamb linings (10cm depth)
-    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x0 + k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_l")
-    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x1 - k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_r")
-    # Top header jamb (seals the bottom of the lintel at Y = 2.07m, eliminating any horizontal gap)
-    scene.add_geometry(build_textured_box([k_width, 0.045, 0.10], [k_cx, door_h + 0.0225, z_max], material=mat_walnut), node_name="kitchen_casing_top")
-
-    # Room-Side Architrave Mouldings (projecting 1.5cm into living room at Z = z_max - 0.015m)
-    k_arch_z = z_max - 0.015
-    scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x0 - 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_l")
-    scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x1 + 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_r")
-    scene.add_geometry(build_textured_box([k_width + 0.14, 0.06, 0.025], [k_cx, door_h + 0.03, k_arch_z], material=mat_walnut), node_name="kitchen_arch_top")
-
-    # Classical Plinth Blocks at base of architraves
-    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x0 - 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_l")
-    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x1 + 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_r")
-
-    # Solid Dark Walnut Floor Threshold Sill across kitchen entrance (clean floor transition, zero seams)
-    scene.add_geometry(build_textured_box([k_width + 0.08, 0.014, 0.08], [k_cx, 0.007, z_max], material=mat_walnut), node_name="kitchen_threshold")
-
-    # 5. Kitchen 3D Corridor Enclosure (Floor, Ceiling, Side Walls & Deep Interior)
-    # Kitchen corridor floor (matching Breccia marble tile extending to Z = 3.80m)
-    k_floor = build_horizontal_quad(
-        x_range=[kitchen_x0, kitchen_x1],
-        z_range=[z_max, k_z_end],
-        y=0.00,
-        material=mat_floor,
-        double_sided=True
-    )
-    scene.add_geometry(k_floor, node_name="kitchen_alcove_floor")
-
-    # Kitchen corridor ceiling (at full ceiling height Y = 2.60m)
-    k_ceil = build_horizontal_quad(
-        x_range=[kitchen_x0, kitchen_x1],
-        z_range=[z_max, k_z_end],
-        y=ceiling_y,
-        material=mat_plaster,
-        facing_down=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_ceil, node_name="kitchen_alcove_ceiling")
-
-    # 2 Recessed LED Downlights in kitchen ceiling casting realistic illumination
-    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 2.95], material=mat_white_lacq), node_name="kitchen_spotlight_1")
-    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 3.45], material=mat_white_lacq), node_name="kitchen_spotlight_2")
-
-    # Kitchen corridor West wall (spans full Y=0.00 to ceiling_y=2.60m)
-    k_side_w = build_textured_quad(
-        p0=[kitchen_x0, z_max], p1=[kitchen_x0, k_z_end],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_side_w, node_name="kitchen_alcove_wall_w")
-    # Baseboard skirting along West passage wall
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, k_depth], [kitchen_x0 + skirt_t/2.0, skirt_h/2.0, (z_max + k_z_end)/2.0], material=mat_walnut), node_name="kitchen_skirt_w")
-    # Wall switch panel inside kitchen passage
-    scene.add_geometry(build_textured_box([0.015, 0.16, 0.10], [kitchen_x0 + 0.01, 1.20, 2.80], material=mat_white_lacq), node_name="kitchen_switch_panel")
-
-    # Kitchen corridor East wall
-    k_side_e = build_textured_quad(
-        p0=[kitchen_x1, k_z_end], p1=[kitchen_x1, z_max],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_side_e, node_name="kitchen_alcove_wall_e")
-
-    # 6. Built-in 3D Modular Kitchen Elements along East Wall (X = kitchen_x1)
-    k_counter_w = 0.35
-    k_counter_l = 1.15
-    k_counter_cz = 3.225
-    k_counter_cx = kitchen_x1 - k_counter_w / 2.0
-
-    # Polished Black Granite Kitchen Countertop (Y in [0.86, 0.90m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w, 0.04, k_counter_l], [k_counter_cx, 0.88, k_counter_cz], material=mat_speaker),
-        node_name="kitchen_countertop"
-    )
-    # Dark Walnut Lower Modular Cabinetry (Y in [0.08, 0.86m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w - 0.02, 0.78, k_counter_l], [k_counter_cx + 0.01, 0.47, k_counter_cz], material=mat_walnut),
-        node_name="kitchen_lower_cabinets"
-    )
-    # Recessed Toe-Kick Plinth (Y in [0.00, 0.08m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w - 0.05, 0.08, k_counter_l], [k_counter_cx + 0.025, 0.04, k_counter_cz], material=mat_speaker),
-        node_name="kitchen_toe_kick"
-    )
-    # Brushed Chrome Cabinet Pull Handles along front face
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 2.90], material=mat_chrome), node_name="kitchen_handle_1")
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.25], material=mat_chrome), node_name="kitchen_handle_2")
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.60], material=mat_chrome), node_name="kitchen_handle_3")
-
-    # Stainless Steel Recessed Sink Basin & Chrome Gooseneck Faucet
-    scene.add_geometry(
-        build_textured_box([0.24, 0.02, 0.34], [k_counter_cx, 0.895, 3.20], material=mat_chrome),
-        node_name="kitchen_sink_basin"
-    )
-    # Chrome Mixer Faucet Body & Spout
-    scene.add_geometry(build_colored_cylinder(0.010, 0.20, [kitchen_x1 - 0.08, 1.00, 3.20], material=mat_chrome), node_name="kitchen_faucet_body")
-    scene.add_geometry(build_textured_box([0.08, 0.014, 0.014], [kitchen_x1 - 0.12, 1.09, 3.20], material=mat_chrome), node_name="kitchen_faucet_spout")
-
-    # Tiled Splashback Wall Panel (Y in [0.90, 1.50m])
-    k_splash = build_textured_quad(
-        p0=[kitchen_x1 - 0.002, 2.65], p1=[kitchen_x1 - 0.002, k_z_end],
-        y0=0.90, y1=1.50,
-        uv_scale=(2.0, 1.0),
-        material=mat_white_lacq,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_splash, node_name="kitchen_tiled_splashback")
-
-    # Upper White Lacquer Modular Wall Cabinets (Y in [1.50, 2.30m], depth 0.28m)
-    scene.add_geometry(
-        build_textured_box([0.28, 0.80, k_counter_l], [kitchen_x1 - 0.14, 1.90, k_counter_cz], material=mat_white_lacq),
-        node_name="kitchen_upper_cabinets"
-    )
-    # Under-Cabinet Warm LED Task Lighting Strip (Y = 1.49m)
-    scene.add_geometry(
-        build_textured_box([0.26, 0.015, k_counter_l - 0.04], [kitchen_x1 - 0.14, 1.492, k_counter_cz], material=mat_cove_glow),
-        node_name="kitchen_under_cabinet_light"
-    )
-
-    # 7. Solid Plaster Back Barrier Wall at Z = k_z_end (spans full Y=0.00 to ceiling_y=2.60m)
-    # Completely prevents any rays from escaping into black space!
-    k_back_wall = build_textured_quad(
-        p0=[kitchen_x0 - 0.05, k_z_end], p1=[kitchen_x1 + 0.05, k_z_end],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_back_wall, node_name="kitchen_alcove_back_wall")
-
-    # Full-Height Photographic Kitchen Backdrop (spans full Y=0.00 to ceiling_y=2.60m at Z = k_z_end - 0.005m)
-    # Perfectly centered full kitchen interior with zero yellow blocking wall
-    kitchen_backdrop = build_textured_quad(
-        p0=[kitchen_x0 - 0.02, k_z_end - 0.005], p1=[kitchen_x1 + 0.02, k_z_end - 0.005],
-        y0=0.00, y1=ceiling_y,
-        uv_scale=(1.0, 1.0),
-        material=mat_kitchen,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(kitchen_backdrop, node_name="kitchen_interior_backdrop")
     # -------------------------------------------------------------
     # 11. Assembly & GLB Export
     # -------------------------------------------------------------
