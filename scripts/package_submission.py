@@ -39,7 +39,9 @@ def main():
         "reports/competition_verification/*.jpg",
         "SOP_DATA_COLLECTION.md",
         "README.md",
-        "THIRD_PARTY.md"
+        "THIRD_PARTY.md",
+        "start_viewer.bat",
+        "start_viewer.sh"
     ]
 
     files_to_zip = []
