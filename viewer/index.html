@@ -245,6 +245,7 @@
       <button id="mode-model" onclick="setViewMode('model')">🏛️ Dollhouse (3D Orbit)</button>
       <button id="mode-top" onclick="setViewMode('top')">📐 Floorplan (Top-Down)</button>
       <button id="mode-tour" onclick="startWalkthrough('centre')">📷 360° Photo Tour</button>
+      <button id="mode-cinematic" onclick="toggleCinematicTour()">🎬 Cinematic Tour</button>
     </div>
 
     <div class="section-title">7-Station Capture Grid (Click to Teleport)</div>
@@ -273,6 +274,12 @@
       <span style="font-size: 10px; color: #8b949e;">Scale: 1:40</span>
     </div>
     <canvas id="minimap-canvas" width="180" height="220"></canvas>
+  </div>
+
+  <!-- Cinematic Subtitle Banner -->
+  <div id="cinematic-caption" style="display:none; position:fixed; bottom:55px; left:50%; transform:translateX(-50%); background:rgba(13,17,23,0.92); border:1px solid #58a6ff; border-radius:10px; padding:10px 24px; text-align:center; z-index:1500; pointer-events:none; box-shadow:0 8px 32px rgba(0,0,0,0.85); min-width:340px;">
+    <div id="cinematic-title" style="font-weight:700; font-size:13.5px; color:#58a6ff; letter-spacing:0.5px; margin-bottom:3px;"></div>
+    <div id="cinematic-desc" style="font-size:11.5px; color:#c9d1d9;"></div>
   </div>
 
   <!-- Bottom-Left Coordinates HUD -->
@@ -784,13 +791,78 @@
     // -------------------------------------------------------------
     // 8. Navigation & View Modes
     // -------------------------------------------------------------
+    
+    // -------------------------------------------------------------
+    // Cinematic Tour Waypoints & Controller
+    // -------------------------------------------------------------
+    let cinematicTime = 0;
+    const cinematicWaypoints = [
+      {
+        pos: new THREE.Vector3(0.0, 1.50, -0.20),
+        look: new THREE.Vector3(0.0, 1.45, 1.80),
+        title: "🏛️ Center Station: Living Room Architecture",
+        desc: "Polished Italian Breccia marble, 2.60m ceiling datum & dual ceiling fans",
+        duration: 5.0
+      },
+      {
+        pos: new THREE.Vector3(0.40, 1.35, -0.40),
+        look: new THREE.Vector3(-1.35, 0.70, -0.70),
+        title: "🛋️ Chocolate Velvet Sectional L-Sofa",
+        desc: "South chaise return, 4 embroidered lace mandalas & slotted coffee table",
+        duration: 6.0
+      },
+      {
+        pos: new THREE.Vector3(-0.45, 1.35, -0.35),
+        look: new THREE.Vector3(1.70, 1.30, -0.45),
+        title: "📺 Sony Bravia Entertainment Unit",
+        desc: "White mounting panel, backlit leaf jaali panel & floating walnut console",
+        duration: 5.5
+      },
+      {
+        pos: new THREE.Vector3(0.15, 1.40, 0.35),
+        look: new THREE.Vector3(1.50, 1.45, 1.50),
+        title: "🕰️ Corridor Transition: Vintage Station Clock",
+        desc: "Roman numeral station clock, pleated taupe curtain & screen with plush monkey",
+        duration: 6.5
+      },
+      {
+        pos: new THREE.Vector3(0.20, 1.35, 0.95),
+        look: new THREE.Vector3(0.35, 1.40, 2.50),
+        title: "🍽️ Breakfast Nook & Tuscan Fresco",
+        desc: "Rounded white counter shelf, Tuscan window mural & spotlight canopy",
+        duration: 5.5
+      },
+      {
+        pos: new THREE.Vector3(0.00, 1.15, 0.20),
+        look: new THREE.Vector3(0.00, 2.58, 0.20),
+        title: "✨ Dropped Gypsum False Ceiling",
+        desc: "Warm golden 2700K LED cove illumination, dual CNC lattice strips & spots",
+        duration: 5.0
+      }
+    ];
+
+    const totalCinematicDuration = cinematicWaypoints.reduce((acc, wp) => acc + wp.duration, 0);
+
+    window.toggleCinematicTour = function() {
+      if (activeMode === 'cinematic') {
+        setViewMode('walk');
+      } else {
+        setViewMode('cinematic');
+      }
+    };
+
     window.setViewMode = function(mode) {
       activeMode = mode;
       document.getElementById('mode-walk')?.classList.toggle('active', mode === 'walk');
       document.getElementById('mode-model')?.classList.toggle('active', mode === 'model');
       document.getElementById('mode-top')?.classList.toggle('active', mode === 'top');
       document.getElementById('mode-tour')?.classList.toggle('active', mode === 'tour');
+      document.getElementById('mode-cinematic')?.classList.toggle('active', mode === 'cinematic');
 
+      if (mode !== 'cinematic') {
+        const cap = document.getElementById('cinematic-caption');
+        if (cap) cap.style.display = 'none';
+      }
       if (mode === 'walk') {
         panoSphere.visible = false;
         if (solidMeshModel) solidMeshModel.visible = true;
@@ -804,6 +876,20 @@
         walkBlocker.style.display = 'flex';
         badge.className = 'badge success';
         badge.innerText = 'FIRST-PERSON WASD ROAM';
+      } else if (mode === 'cinematic') {
+        if (document.pointerLockElement) document.exitPointerLock();
+        walkBlocker.style.display = 'none';
+        crosshair.style.display = 'none';
+        panoSphere.visible = false;
+        if (solidMeshModel) solidMeshModel.visible = true;
+        updateCeilingVisibility(true);
+        hotspotsGroup.visible = false;
+        orbitControls.enabled = false;
+        cinematicTime = 0;
+        badge.className = 'badge info';
+        badge.innerText = 'CINEMATIC 3D WALKTHROUGH';
+        const cap = document.getElementById('cinematic-caption');
+        if (cap) cap.style.display = 'block';
       } else if (mode === 'model') {
         if (document.pointerLockElement) document.exitPointerLock();
         walkBlocker.style.display = 'none';
@@ -1269,7 +1355,43 @@
       requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.1);
 
-      if (activeMode === 'walk') {
+      if (activeMode === 'cinematic') {
+        cinematicTime += delta;
+        const totalDuration = totalCinematicDuration || 33.0;
+        let tLoop = cinematicTime % totalDuration;
+        
+        let accumulated = 0;
+        let curIdx = 0;
+        for (let i = 0; i < cinematicWaypoints.length; i++) {
+          if (tLoop >= accumulated && tLoop < accumulated + cinematicWaypoints[i].duration) {
+            curIdx = i;
+            break;
+          }
+          accumulated += cinematicWaypoints[i].duration;
+        }
+
+        const nextIdx = (curIdx + 1) % cinematicWaypoints.length;
+        const curWp = cinematicWaypoints[curIdx];
+        const nextWp = cinematicWaypoints[nextIdx];
+        const localT = Math.max(0, Math.min(1, (tLoop - accumulated) / curWp.duration));
+        
+        // Smoothstep interpolation (3t^2 - 2t^3)
+        const smoothT = localT * localT * (3 - 2 * localT);
+
+        camera.position.lerpVectors(curWp.pos, nextWp.pos, smoothT);
+        
+        const curLook = curWp.look;
+        const nextLook = nextWp.look;
+        const interpLook = new THREE.Vector3().lerpVectors(curLook, nextLook, smoothT);
+        camera.lookAt(interpLook);
+
+        // Update Subtitle Overlay
+        const titleEl = document.getElementById('cinematic-title');
+        const descEl = document.getElementById('cinematic-desc');
+        if (titleEl) titleEl.innerText = curWp.title;
+        if (descEl) descEl.innerText = curWp.desc;
+
+      } else if (activeMode === 'walk') {
         // Smooth Friction Damping
         velocity.x -= velocity.x * 10.0 * delta;
         velocity.z -= velocity.z * 10.0 * delta;
