@@ -61,8 +61,8 @@
     {
       "type": "model/gltf-binary",
       "file": "visual/living_model.glb",
-      "vertices": 10662,
-      "faces": 13800,
+      "vertices": 10630,
+      "faces": 13784,
       "file_size_mb": 1.52,
       "max_budget_mb": 20.0,
       "reconstruction_method": "High-Fidelity Phototextured Architectural CAD / BIM Digital Twin (from 5.7K Panoramas)"
@@ -79,10 +79,10 @@
     {
       "name": "living_model.glb",
       "type": "model/gltf-binary",
-      "size_bytes": 1592748,
+      "size_bytes": 1591072,
       "size_mb": 1.52,
-      "vertices": 10662,
-      "faces": 13800,
+      "vertices": 10630,
+      "faces": 13784,
       "features": [
         "Photorealistic Italian Breccia marble floor (Y=0.00m) with normal & roughness PBR maps",
         "Polished marble baseboard skirting (0.08m) running along all wall bases",

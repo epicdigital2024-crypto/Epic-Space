@@ -451,12 +451,10 @@ def generate_photorealistic_model(
     # North skirting:
     # 1. West of kitchen opening (X in [x_min, -1.45])
     scene.add_geometry(build_textured_box([-1.45 - x_min, skirt_h, skirt_t], [(x_min + -1.45)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_west")
-    # 2. Mid wall between kitchen and breakfast alcove (X in [-0.45, -0.15])
-    scene.add_geometry(build_textured_box([-0.15 - (-0.45), skirt_h, skirt_t], [(-0.45 + -0.15)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
-    # 3. Square alcove back wall under coastal mural (X in [-0.15, 0.85])
-    scene.add_geometry(build_textured_box([0.85 - (-0.15), skirt_h, skirt_t], [(-0.15 + 0.85)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_alcove")
-    # 4. Square alcove right wall under breakfast counter (Z in [1.55, 2.55] at X = -0.15)
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, 2.55 - 1.55], [-0.15 + skirt_t/2, skirt_h/2, (1.55 + 2.55)/2], material=mat_walnut), node_name="skirt_alcove_right_wall")
+    # 2. Mid wall between kitchen and hallway corridor (X in [-0.45, 0.00])
+    scene.add_geometry(build_textured_box([0.00 - (-0.45), skirt_h, skirt_t], [(-0.45 + 0.00)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_mid")
+    # 3. Square alcove back wall under coastal mural (X in [0.85, x_max])
+    scene.add_geometry(build_textured_box([x_max - 0.85, skirt_h, skirt_t], [(0.85 + x_max)/2, skirt_h/2, z_max - skirt_t/2], material=mat_walnut), node_name="skirt_north_alcove")
     # East skirting (continuous along entire East wall from z_min to z_max)
     scene.add_geometry(build_textured_box([skirt_t, skirt_h, z_max - z_min], [x_max - skirt_t/2, skirt_h/2, (z_min + z_max)/2], material=mat_walnut), node_name="skirt_east")
     # West skirting split around entrance door architrave (Z in [1.04, 2.11m])
@@ -603,9 +601,9 @@ def generate_photorealistic_model(
     scene.add_geometry(build_colored_cylinder(0.035, 0.09, [pend_x, ceiling_y - 0.65, pend_z], material=mat_white_lacq), node_name="pendant_bulb")
 
     # -------------------------------------------------------------
-    # 4. East Wall (X = 1.85m): Plaster Wall & Sony Bravia TV Entertainment Unit
+    # 4. East Wall (X = 1.85m): Plaster Wall, Sony TV Console & Breakfast Nook (Beside TV)
     # -------------------------------------------------------------
-    print("[4/12] Assembling continuous East wall & Sony TV console...")
+    print("[4/12] Assembling East wall: Sony TV console & breakfast nook (beside TV)...")
     # Solid, continuous East plaster wall from z_min (-2.25m) to z_max (2.55m)
     # reverse_normal=False gives normal [-1, 0, 0] facing directly West into the room
     east_wall = build_textured_quad(
@@ -641,8 +639,6 @@ def generate_photorealistic_model(
     scene.add_geometry(tv_bezel, node_name="tv_screen_bezel")
 
     # Sony Bravia 50-inch Flat Screen TV (glossy OLED panel with standby mark)
-    # p0 is North (viewer's left when looking at East wall), p1 is South (viewer's right)
-    # This guarantees SONY logo reads naturally left-to-right!
     tv_display = build_textured_quad(
         p0=[tv_cx - 0.056, -0.15], p1=[tv_cx - 0.056, -1.15],
         y0=0.95, y1=1.60,
@@ -695,9 +691,59 @@ def generate_photorealistic_model(
         handle = build_textured_box([0.012, 0.015, 0.18], [tv_cx - 0.384, 0.32, d_cz], material=mat_speaker)
         scene.add_geometry(handle, node_name=f"tv_drawer_handle_{d_idx+1}")
 
+    # =============================================================
+    # BREAKFAST NOOK ON EAST WALL (DIRECTLY BESIDE TV, Z: 1.55 to 2.55m)
+    # =============================================================
+    # 1. Dark Walnut Overhead Canopy mounted on East wall (Y = 2.23m)
+    canopy_z0, canopy_z1 = 1.55, z_max
+    canopy_dz = canopy_z1 - canopy_z0  # 1.00m
+    canopy_cz = (canopy_z0 + canopy_z1) / 2.0  # 2.05m
+    canopy_proj = 0.32  # Projects 32cm West into alcove from East wall
+    canopy_cx = x_max - canopy_proj / 2.0  # 1.69m
+    scene.add_geometry(
+        build_textured_box([canopy_proj, 0.06, canopy_dz], [canopy_cx, 2.23, canopy_cz], material=mat_walnut),
+        node_name="breakfast_overhead_canopy"
+    )
+    # 3 Recessed Spotlights underneath canopy shining down
+    for spot_z in [1.75, 2.05, 2.35]:
+        scene.add_geometry(
+            build_colored_cylinder(0.035, 0.012, [canopy_cx, 2.19, spot_z], material=mat_white_lacq),
+            node_name=f"breakfast_canopy_spot_{spot_z:.2f}"
+        )
 
+    # 2. Tuscan Fresco Window Mural on East Wall (facing West into alcove)
+    fresco_z0, fresco_z1 = 1.62, 2.48
+    nook_fresco = build_textured_quad(
+        p0=[x_max - 0.005, fresco_z0], p1=[x_max - 0.005, fresco_z1],
+        y0=0.96, y1=2.18,
+        uv_scale=(1.0, 1.0),
+        material=mat_nook,
+        reverse_normal=False,
+        double_sided=True
+    )
+    scene.add_geometry(nook_fresco, node_name="breakfast_nook_fresco")
+    # Thin walnut frame around fresco
+    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 2.18, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_top")
+    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [x_max - 0.01, 0.96, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_bot")
+    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z0], material=mat_walnut), node_name="fresco_frame_s")
+    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [x_max - 0.01, 1.57, fresco_z1], material=mat_walnut), node_name="fresco_frame_n")
 
-    # -------------------------------------------------------------
+    # 3. Breakfast Nook Counter / Table Shelf (mounted on East wall at Y = 0.90m)
+    # Solid Venetian plaster East wall extends continuously all the way to floor Y = 0.00m (ZERO VOID!)
+    table_z0, table_z1 = 1.60, 2.50
+    table_dz = table_z1 - table_z0  # 0.90m
+    table_cz = (table_z0 + table_z1) / 2.0  # 2.05m
+    table_proj = 0.45  # 45cm cantilever depth projecting West into the alcove
+    table_cx = x_max - table_proj / 2.0  # 1.625m
+    scene.add_geometry(
+        build_textured_box([table_proj, 0.035, table_dz], [table_cx, 0.90, table_cz], material=mat_white_lacq),
+        node_name="breakfast_counter_top"
+    )
+    # 2 Triangular Corbel Brackets supporting table from East wall
+    for bz in [1.80, 2.30]:
+        bracket = build_textured_box([0.35, 0.26, 0.045], [x_max - 0.175, 0.75, bz], material=mat_walnut)
+        scene.add_geometry(bracket, node_name=f"breakfast_corbel_{bz:.2f}")
+
     # 5. West Wall (X = -1.85m): Sectional L-Sofa, Foyer Partition & Entrance Door
     # -------------------------------------------------------------
     print("[5/12] Building West wall, sectional L-sofa, entrance door & foyer partition...")
@@ -1114,20 +1160,14 @@ def generate_photorealistic_model(
     scene.add_geometry(plush_monkey, node_name="screen_plush_monkey")
 
     # -------------------------------------------------------------
-    # 7. Square Breakfast Alcove (3-Sided Square Nook with 90 deg Right Angles)
+    # 7. North Wall (Z = 2.55m): Coastal Mural on Back Wall of Square Breakfast Alcove
     # -------------------------------------------------------------
-    print("[7/12] Installing square breakfast alcove: Coastal mural, breakfast table & canopy...")
-    nook_x0 = -0.15
-    nook_x1 = 0.85  # Screen is at X = 0.85m
-    nook_z0 = 1.55
-    nook_z1 = z_max  # 2.55m
-    nook_w = nook_x1 - nook_x0  # 1.00m exact square width
-    nook_d = nook_z1 - nook_z0  # 1.00m exact square depth
-    nook_cz = (nook_z0 + nook_z1) / 2.0  # 2.05m
-
-    # 1. Back Wall of Alcove: Mediterranean Coastal Mural (North Wall, Z = 2.55m)
+    print("[7/12] Installing Mediterranean coastal mural on square alcove back wall...")
+    # Mediterranean Coastal Mural across X in [0.85, 1.85m] (width 1.00m, depth 1.00m to screen)
+    mural_x0, mural_x1 = 0.85, x_max
+    mural_w = mural_x1 - mural_x0
     mural_mesh = build_textured_quad(
-        p0=[nook_x0, z_max], p1=[nook_x1, z_max],
+        p0=[mural_x0, z_max], p1=[mural_x1, z_max],
         y0=0.00, y1=ceiling_y,
         uv_scale=(1.0, 1.0),
         material=mat_mural,
@@ -1137,68 +1177,9 @@ def generate_photorealistic_model(
     scene.add_geometry(mural_mesh, node_name="coastal_mural_wall")
 
     # Dark walnut moulding frame around coastal mural
-    scene.add_geometry(build_textured_box([nook_w, 0.05, 0.025], [(nook_x0 + nook_x1)/2.0, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [nook_x0 + 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
-    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [nook_x1 - 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
-
-    # 2. Right Wall of Square Alcove (at X = -0.15m, Z in [1.55, 2.55m], Y in [0, 2.60m])
-    # Solid, continuous plaster wall extending all the way to floor Y = 0.00m (ZERO VOIDS!)
-    # reverse_normal=False gives normal [+1, 0, 0] facing East into the square alcove
-    alcove_right_wall = build_textured_quad(
-        p0=[nook_x0, nook_z0], p1=[nook_x0, nook_z1],
-        y0=0.00, y1=ceiling_y,
-        uv_scale=(nook_d / 1.20, 1.0),
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(alcove_right_wall, node_name="alcove_right_wall_plaster")
-
-    # 3. Dark Walnut Overhead Canopy mounted on Right Wall (Y = 2.20m)
-    canopy_dz = nook_d  # 1.00m
-    canopy_proj = 0.32  # Projects 32cm East into alcove from X = -0.15m
-    canopy_cx = nook_x0 + canopy_proj / 2.0  # 0.01m
-    scene.add_geometry(
-        build_textured_box([canopy_proj, 0.06, canopy_dz], [canopy_cx, 2.23, nook_cz], material=mat_walnut),
-        node_name="breakfast_overhead_canopy"
-    )
-    # 3 Recessed Spotlights underneath canopy shining down
-    for spot_z in [1.75, 2.05, 2.35]:
-        scene.add_geometry(
-            build_colored_cylinder(0.035, 0.012, [canopy_cx, 2.19, spot_z], material=mat_white_lacq),
-            node_name=f"breakfast_canopy_spot_{spot_z:.2f}"
-        )
-
-    # 4. Tuscan Fresco Window Mural on Right Wall (facing East into alcove)
-    fresco_z0, fresco_z1 = 1.62, 2.48
-    nook_fresco = build_textured_quad(
-        p0=[nook_x0 + 0.005, fresco_z0], p1=[nook_x0 + 0.005, fresco_z1],
-        y0=0.96, y1=2.18,
-        uv_scale=(1.0, 1.0),
-        material=mat_nook,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(nook_fresco, node_name="breakfast_nook_fresco")
-    # Thin walnut frame around fresco
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [nook_x0 + 0.01, 2.18, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_top")
-    scene.add_geometry(build_textured_box([0.015, 0.03, fresco_z1 - fresco_z0], [nook_x0 + 0.01, 0.96, (fresco_z0 + fresco_z1)/2.0], material=mat_walnut), node_name="fresco_frame_bot")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [nook_x0 + 0.01, 1.57, fresco_z0], material=mat_walnut), node_name="fresco_frame_s")
-    scene.add_geometry(build_textured_box([0.015, 1.22, 0.03], [nook_x0 + 0.01, 1.57, fresco_z1], material=mat_walnut), node_name="fresco_frame_n")
-
-    # 5. Breakfast Nook Counter / Table Shelf (cantilevered from Right Wall at Y = 0.90m)
-    table_z0, table_z1 = 1.60, 2.50
-    table_dz = table_z1 - table_z0  # 0.90m
-    table_proj = 0.45  # 45cm cantilever depth projecting East from X = -0.15m
-    table_cx = nook_x0 + table_proj / 2.0  # 0.075m
-    scene.add_geometry(
-        build_textured_box([table_proj, 0.035, table_dz], [table_cx, 0.90, nook_cz], material=mat_white_lacq),
-        node_name="breakfast_counter_top"
-    )
-    # 2 Triangular Corbel Brackets supporting table from Right Wall
-    for bz in [1.80, 2.30]:
-        bracket = build_textured_box([0.35, 0.26, 0.045], [nook_x0 + 0.175, 0.75, bz], material=mat_walnut)
-        scene.add_geometry(bracket, node_name=f"breakfast_corbel_{bz:.2f}")
+    scene.add_geometry(build_textured_box([mural_w, 0.05, 0.025], [(mural_x0 + mural_x1)/2.0, ceiling_y - 0.025, z_max - 0.015], material=mat_walnut), node_name="mural_frame_top")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x0 + 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_left")
+    scene.add_geometry(build_textured_box([0.05, ceiling_y, 0.025], [mural_x1 - 0.025, ceiling_y/2.0, z_max - 0.015], material=mat_walnut), node_name="mural_frame_right")
 
     # -------------------------------------------------------------
     # 8. Kitchen Doorway Opening & Hallway Corridor Passage Assembly
@@ -1217,8 +1198,8 @@ def generate_photorealistic_model(
     # 2. Lintel wall above kitchen opening (from Y=door_h=2.07m to ceiling_y=2.60m)
     k_lintel = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x1, z_max], y0=door_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_lintel, node_name="kitchen_lintel")
-    # 3. Solid mid-wall between kitchen opening and square breakfast alcove (X: -0.45m to -0.15m)
-    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[nook_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
+    # 3. Solid mid-wall between kitchen opening and hallway corridor (X: -0.45m to 0.00m)
+    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[0.00, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
     scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
 
     # 4. 3D Architectural Door Casing Framing Kitchen Opening (at Z = z_max)
@@ -1278,10 +1259,10 @@ def generate_photorealistic_model(
     scene.add_geometry(kitchen_backdrop, node_name="kitchen_interior_backdrop")
 
     # -------------------------------------------------------------
-    # Hallway Corridor Passage (X in [0.85, 1.85m]) with Curtain & Railway Clock
+    # Hallway Corridor Passage (X in [0.00, 0.85m]) with Curtain & Railway Clock
     # -------------------------------------------------------------
-    pass_x0, pass_x1 = nook_x1, x_max  # Spans from screen (X = 0.85m) to East wall (X = 1.85m)
-    pass_w = pass_x1 - pass_x0  # 1.00m generous passage width
+    pass_x0, pass_x1 = 0.00, 0.85  # Spans from mid-wall (X = 0.00) to screen (X = 0.85m)
+    pass_w = pass_x1 - pass_x0  # 0.85m generous passage width
     pass_cx = (pass_x0 + pass_x1) / 2.0
     pass_h = 2.07
     corr_z_end = 3.80
@@ -1331,12 +1312,12 @@ def generate_photorealistic_model(
     )
     scene.add_geometry(passage_curtain_mesh, node_name="passage_curtain")
 
-    # Vintage Double-Sided Railway Station Clock on Wrought-Iron Scroll Bracket (Mounted near screen/left jamb)
+    # Vintage Double-Sided Railway Station Clock on Wrought-Iron Scroll Bracket (Left Jamb)
     clock_jamb_x = pass_x0
-    clock_cx = pass_x0 + 0.08
+    clock_cx = pass_x0 - 0.08
     clock_cy = 1.95
     clock_cz = z_max - 0.05
-    clock_yaw_deg = 30.0  # Angled into living room for clear visibility
+    clock_yaw_deg = -30.0  # Angled into living room for clear visibility
 
     # Wall mounting plate on casing
     scene.add_geometry(
@@ -1408,7 +1389,6 @@ def generate_photorealistic_model(
     scene.add_geometry(build_textured_box([c_leaf_w, c_leaf_h, 0.035], [c_door_cx, c_leaf_h / 2.0 + 0.01, corr_z_end - 0.02], material=mat_corr_door), node_name="corridor_door_leaf")
     scene.add_geometry(build_textured_box([0.035, 0.12, 0.035], [c_door_cx - c_leaf_w / 2.0 + 0.08, 0.98, corr_z_end - 0.045], material=mat_brass), node_name="corridor_door_handle")
     scene.add_geometry(build_colored_cylinder(0.045, 0.012, [pass_cx, ceiling_y - 0.01, (z_max + corr_z_end) / 2.0], material=mat_white_lacq), node_name="corridor_spotlight")
-    # -------------------------------------------------------------
     # 11. Assembly & GLB Export
     # -------------------------------------------------------------
     print("[11/12] Exporting photorealistic GLB scene...")
