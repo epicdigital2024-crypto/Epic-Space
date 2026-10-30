@@ -96,7 +96,7 @@ style: |
 
 - **🎬 Automated Cinematic Tour:** Smooth Catmull-Rom spline camera flight with real-time architectural subtitle overlays.
 - **🚶 First-Person WASD Walkthrough:** Smooth acceleration, $1.50\text{ m}$ eye level, and AABB collision sliding against walls & furniture.
-- **🏛️ Dollhouse Orbit & 📐 Floorplan:** Interactive 3D orbiting and top-down floorplan with real-time FOV radar.
+- **🏛️ Orbit Mode & 📐 Floorplan:** Interactive 3D orbiting and top-down floorplan with real-time FOV radar.
 - **📷 360° Photo Tour:** Instant spherical teleportation between all 7 capture stations for ground-truth verification.
 - **📋 Embedded SOP Viewer:** Integrated modal for judges to review capture protocols in-app.
 

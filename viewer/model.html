@@ -509,7 +509,7 @@
     <div class="section-title">Navigation Modes</div>
     <div class="btn-group">
       <button id="mode-walk" class="active" onclick="setViewMode('walk')">🚶 Walk (WASD)</button>
-      <button id="mode-model" onclick="setViewMode('model')">🏛️ Orbit Dollhouse</button>
+      <button id="mode-model" onclick="setViewMode('model')">🏛️ Orbit Mode</button>
       <button id="mode-top" onclick="setViewMode('top')">📐 Floorplan</button>
       <button id="mode-cinematic" onclick="toggleCinematicTour()">🎬 Cinematic</button>
       <button id="mode-tour" onclick="setViewMode('tour')">📸 360° Pano</button>
@@ -614,7 +614,7 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // OrbitControls for Dollhouse / Top-Down Modes
+    // OrbitControls for Orbit / Top-Down Modes
     const orbitControls = new OrbitControls(camera, renderer.domElement);
     orbitControls.enableDamping = true;
     orbitControls.dampingFactor = 0.08;
@@ -863,7 +863,7 @@
     // -------------------------------------------------------------
     // 7. Fluid First-Person WASD + PointerLock Controller
     // -------------------------------------------------------------
-    let activeMode = 'walk'; // Modes: 'walk' (FPS WASD), 'model' (Dollhouse), 'top' (Floorplan), 'tour' (360)
+    let activeMode = 'walk'; // Modes: 'walk' (FPS WASD), 'model' (Orbit Mode), 'top' (Floorplan), 'tour' (360)
     let isPointerLocked = false;
     let isMouseDown = false;
     let prevMouseX = 0, prevMouseY = 0;
@@ -1237,7 +1237,7 @@
           orbitControls.target.set(0.0, 1.0, 0.1);
           orbitControls.update();
           badge.className = 'badge success';
-          badge.innerText = 'DOLLHOUSE 3D ORBIT VIEW';
+          badge.innerText = '3D ORBIT MODE';
         } else if (mode === 'top') {
           if (document.pointerLockElement) document.exitPointerLock();
           walkBlocker.style.display = 'none';
