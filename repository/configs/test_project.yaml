@@ -1,0 +1,28 @@
+# Epic Space - Configuration for the QUICK TEST RECONSTRUCTION (room: "test")
+#
+# This config drives the end-to-end smoke test shipped in test/ (see
+# test/README.md and test/run_reconstruction.py). It is IDENTICAL to
+# configs/project.yaml except:
+#   * train_steps: 6000  (fast verification run; full-fidelity reconstruction
+#                         uses 30000)
+#
+# IMPORTANT: Do NOT change crop_fov_deg / crop_size_px for the test room.
+# Stage 3 pins the COLMAP PINHOLE intrinsics to 1600x1600 crops
+# (focal_length = 953.40287, cx = cy = 799.5).
+
+camera_height_m: 1.50                 # lens height above the floor (approximate ~150 cm)
+camera_height_tolerance_m: 0.05       # estimated tolerance +/- 5 cm (~3%)
+seam_yaws_deg: [90, -90]              # assumed stitch seams for default Insta360 orientation
+seam_half_width_deg: 12
+photographer_mask:
+  yaw_deg: 180
+  half_width_deg: 35
+  nadir_pitch_deg: -60
+crop_fov_deg: 80
+crop_size_px: 1600
+yaw_list_deg: [0, 40, -40, 140, -140, 180]
+pitch_rows_deg: [0, 35, -35]
+max_crops_per_room: 600
+joint_sfm: false                      # true if rooms are connected by overlapping panoramas
+gaussian_cap: 1200000                 # max Gaussians for 6 GB VRAM budget
+train_steps: 6000

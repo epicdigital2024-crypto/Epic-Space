@@ -96,6 +96,18 @@ Run directly: `python scripts/pipeline.py <stage> --room living --config configs
 - [Stage 4 Alignment Report](reports/Stage%204%20Alighnment%20Report.pdf)
 - [Capture Standard Operating Procedure (SOP)](SOP_DATA_COLLECTION.md)
 
+## Code Repository (reconstruction deliverable)
+
+Self-contained repository folder with setup instructions to **reconstruct the
+model** end-to-end, plus **sample data inside a test directory**:
+
+- **Folder:** `repository/`
+- **Setup instructions:** `repository/README.md` (setup → one-command test reconstruction → full pipeline → troubleshooting)
+- **Sample data:** `repository/test/` — 7 equirectangular panoramas (2048x1024, downsized real captures), `scale_refs.yaml`, and `test/run_reconstruction.py` which runs all stages 1→7 in one command
+- **Quick start:** `cd repository && python test/run_reconstruction.py`
+- **Online link:** https://github.com/epicdigital2024-crypto/namma-space/tree/main/repository
+- **Verified results:** `repository/test/verified/` (measured checkpoint JSONs from a stage 1→7 run of the sample)
+
 ## Final Deliverables & Packaging
 
 - **Submission Archive:** dist/epic_space_competition_package.zip (49.65 MiB, 147 files)

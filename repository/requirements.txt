@@ -1,0 +1,21 @@
+# Epic Space - Pinned Python Dependencies
+# Target Python: 3.11
+# CUDA: 12.1 / 12.4 compatible
+
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+torch==2.4.0+cu124
+torchvision==0.19.0+cu124
+numpy==1.26.4
+scipy==1.14.1
+opencv-python==4.10.0.84
+pillow==10.4.0
+trimesh==4.4.7
+pyyaml==6.0.2
+matplotlib==3.9.2
+tqdm==4.66.5
+plyfile==1.0.3
+
+# 3DGS & View Synthesis (Permissive Apache 2.0 / BSD)
+gsplat==1.4.0
+nerfstudio==1.1.4

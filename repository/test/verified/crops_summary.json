@@ -1,0 +1,23 @@
+{
+  "room_name": "test",
+  "total_panoramas": 7,
+  "total_crops_generated": 126,
+  "crops_per_panorama": 18,
+  "crop_size_px": 1600,
+  "crop_fov_deg": 80,
+  "focal_length_px": 953.4,
+  "principal_point": [
+    799.5,
+    799.5
+  ],
+  "camera_model": "PINHOLE",
+  "skipped_seam_crops_count": 0,
+  "dropped_low_texture_crops": 0,
+  "average_masked_pct": 22.38,
+  "min_texture_score": 0.72,
+  "max_texture_score": 18.04,
+  "median_texture_score": 5.39,
+  "rig_virtual_cameras_count": 18,
+  "rig_config_file": "data\\processed\\test\\rig_config.json",
+  "metadata_file": "data\\processed\\test\\crops_metadata.json"
+}

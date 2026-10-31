@@ -1,0 +1,17 @@
+# Generated pipeline outputs (source of truth: test/ + configs/)
+data/processed/
+data/raw/test/
+reports/
+scene/
+colmap/
+colmap.zip
+configs/test_project_override.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+env/
+.env
+.env*

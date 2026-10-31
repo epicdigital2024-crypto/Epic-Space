@@ -1,0 +1,89 @@
+{
+  "room_name": "test",
+  "scale_source": "camera_height (1.50m +/- 0.05m)",
+  "scale_factor": 0.812823,
+  "scale_uncertainty_pct": 22.35,
+  "implied_distance_error_10m_m": 2.235,
+  "camera_lens_height_m": 1.5,
+  "camera_height_spread_pct": 22.1,
+  "floor_plane_rms_cm": 2.02,
+  "ceiling_height_m": 1.7,
+  "room_dimensions_m": {
+    "width_x": 1.86,
+    "length_z": 0.74,
+    "height_y": 1.7
+  },
+  "floor_plane_normal_model": [
+    0.3058,
+    -0.5985,
+    0.7404
+  ],
+  "panoramas_metric_xyz": {
+    "back_left": [
+      0.553,
+      1.481,
+      -1.077
+    ],
+    "back_middle": [
+      0.043,
+      1.218,
+      2.37
+    ],
+    "back_right": [
+      -0.914,
+      2.358,
+      1.378
+    ],
+    "centre": [
+      0.292,
+      1.5,
+      -0.715
+    ],
+    "front_left": [
+      -0.09,
+      1.481,
+      -0.869
+    ],
+    "front_middle": [
+      0.043,
+      1.511,
+      -0.645
+    ],
+    "front_right": [
+      0.073,
+      1.54,
+      -0.441
+    ]
+  },
+  "cross_check_status": "WARNING",
+  "flags": [
+    "Ceiling height 1.70m outside expected 2.4 - 3.2m range",
+    "Camera height spread 22.1% exceeds 5% threshold"
+  ],
+  "visual_to_world_matrix": [
+    [
+      -0.45924817337317897,
+      0.4160396910057417,
+      0.5260062848126763,
+      0.21465328413206936
+    ],
+    [
+      0.24858311800280875,
+      -0.48650481451203326,
+      0.6018305573845538,
+      1.4294182822342056
+    ],
+    [
+      0.6228788562783208,
+      0.5009037451104233,
+      0.14764108316099503,
+      -0.03361787062462291
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}
