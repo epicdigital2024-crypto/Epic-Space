@@ -11,6 +11,9 @@ environment.yml
 *.zip
 *.tar.gz
 *.pdf
+!Technical_Abstract_Epic_Space.pdf
+!Proof_of_Concept_and_Web_Viewer_Link.pdf
+!Proof_of_Concept_and_Web_Viewer_Link.md
 *.ply
 Dockerfile
 Makefile
