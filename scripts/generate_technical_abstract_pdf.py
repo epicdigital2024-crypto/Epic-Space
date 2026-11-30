@@ -381,7 +381,7 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
         </div>
         <div class="poc-link-item">
           <span class="label">Updated Repository Branch (main)</span>
-          <a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main">github.com/epicdigital2024-crypto/namma-space/tree/main</a>
+          <a href="https://github.com/epicdigital2024-crypto/Epic-Space/tree/main">github.com/epicdigital2024-crypto/Epic-Space/tree/main</a>
         </div>
         <div class="poc-link-item">
           <span class="label">Proof of Concept &amp; Verification Links PDF</span>
@@ -949,7 +949,7 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
           </tr>
           <tr>
             <td><b>GitHub Source Repository</b></td>
-            <td><a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main" style="color: #0284c7; font-weight: 700;">github.com/epicdigital2024-crypto/namma-space/tree/main</a></td>
+            <td><a href="https://github.com/epicdigital2024-crypto/Epic-Space/tree/main" style="color: #0284c7; font-weight: 700;">github.com/epicdigital2024-crypto/Epic-Space/tree/main</a></td>
             <td>Complete pipeline code, POI/navigation modules, and verification tests.</td>
           </tr>
         </tbody>
@@ -1170,7 +1170,7 @@ def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
   <div class="card">
     <div class="card-title">Updated Code Repository Link (<code>main</code> Branch)</div>
     <p style="margin: 0 0 6px 0; font-size: 8.6pt; color: #334155;">
-      <b>GitHub Repository Branch:</b> <a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main" style="color:#0284c7;font-weight:700;">https://github.com/epicdigital2024-crypto/namma-space/tree/main</a>
+      <b>GitHub Repository Branch:</b> <a href="https://github.com/epicdigital2024-crypto/Epic-Space/tree/main" style="color:#0284c7;font-weight:700;">https://github.com/epicdigital2024-crypto/Epic-Space/tree/main</a>
     </p>
     <table class="links-table" style="background: #ffffff;">
       <thead>

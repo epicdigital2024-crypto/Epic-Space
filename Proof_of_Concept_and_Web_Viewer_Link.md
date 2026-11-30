@@ -1,7 +1,7 @@
 # Epic Space: Updated Code Repository & Live Web App Links
 
 **Project:** Epic Space — Multi-Room 360° Spatial Digital Twin, POI Tagging, Search & Walkable Navigation  
-**Active Branch (`main`):** [`https://github.com/epicdigital2024-crypto/namma-space/tree/main`](https://github.com/epicdigital2024-crypto/namma-space/tree/main)  
+**Active Branch (`main`):** [`https://github.com/epicdigital2024-crypto/Epic-Space/tree/main`](https://github.com/epicdigital2024-crypto/Epic-Space/tree/main)  
 **Live Web App (3D + Floor Paths):** [`https://epic-space.vercel.app`](https://epic-space.vercel.app)  
 **Live Interactive POI / Search / A\* Tour:** [`https://epic-space.vercel.app/pano`](https://epic-space.vercel.app/pano)  
 **Date:** November 30, 2026
@@ -12,19 +12,19 @@
 
 All Round 2 multi-room POI tagging, spatial indexing, fuzzy search command UI, portal-constrained A\* pathfinding, AR navigation fallbacks, and automated verification suites live on the `main` branch:
 
-- **Repository Branch URL:** [`https://github.com/epicdigital2024-crypto/namma-space/tree/main`](https://github.com/epicdigital2024-crypto/namma-space/tree/main)
+- **Repository Branch URL:** [`https://github.com/epicdigital2024-crypto/Epic-Space/tree/main`](https://github.com/epicdigital2024-crypto/Epic-Space/tree/main)
 
 ### Key Implementation Files on `main`
 
 | Capability | File on `main` | Description |
 | :--- | :--- | :--- |
-| **Spatial Index & A\* Pathfinding** | [`viewer/js/namma-nav.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/namma-nav.js) | Builds room/station/POI index, wall-clear station assignment (`segmentsIntersect`), priority-updated A\* routing, turn-by-turn floor instructions, minimap projection, `localStorage` persistence & JSON export/import. |
-| **Command Search UI (`Ctrl+K` / `/`)** | [`viewer/js/search-ui.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/search-ui.js) | Keyboard-navigable (`↑`/`↓`/`Enter`/`Esc`) fuzzy search across rooms, stations, POI titles, categories, and tags with **Go Here (Route)** & **Jump Directly** actions. |
-| **Multi-Room Venue Dataset** | [`viewer/data/venue.json`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/data/venue.json) | Unified metric dataset (`+Y` up, floor `Y = 0.00 m`, eye height `1.50 m`) across 3 connected rooms (`Living Room`, `Kitchen`, `Bedroom Suite`), `17` stations, `27` portal-safe edges, `8` wall barriers, and `32` POIs. |
-| **Multi-Room 360° Tour & POI Editor** | [`viewer/pano.html`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/pano.html) | Interactive equirectangular viewer with clickable `.poi-pin` labels, click-to-place (`L`) & edit/re-aim/delete modal, smooth dolly+crossfade transitions, 2D floorplan radar + path polyline, and `ar-nav.js`. |
-| **3-Room 3D Living Twin Walkthrough** | [`viewer/model.html`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/model.html) | WebGL walkable 3D mesh across all 3 rooms with AABB sliding collision, projected clickable 3D POI & portal pins, search integration, and deep-linked handoff into `/viewer/pano.html`. |
-| **AR Navigation Controller** | [`viewer/js/ar-nav.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/ar-nav.js) | 3-tier AR navigator (Tier 1 WebXR `immersive-ar`, Tier 2 camera + gyro pass-through, Tier 3 desktop AR Waypoint Preview with compass alignment). |
-| **Automated Validation & Graph Tests** | [`scripts/test_venue_nav.mjs`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/scripts/test_venue_nav.mjs) & [`scripts/validate_scene.py`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/scripts/validate_scene.py) | Verifies `17/17` station reachability (`289/289` A\* pairs), portal-safe edge/POI wall clearance, search ranking, and scene package integrity. |
+| **Spatial Index & A\* Pathfinding** | [`viewer/js/namma-nav.js`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/js/namma-nav.js) | Builds room/station/POI index, wall-clear station assignment (`segmentsIntersect`), priority-updated A\* routing, turn-by-turn floor instructions, minimap projection, `localStorage` persistence & JSON export/import. |
+| **Command Search UI (`Ctrl+K` / `/`)** | [`viewer/js/search-ui.js`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/js/search-ui.js) | Keyboard-navigable (`↑`/`↓`/`Enter`/`Esc`) fuzzy search across rooms, stations, POI titles, categories, and tags with **Go Here (Route)** & **Jump Directly** actions. |
+| **Multi-Room Venue Dataset** | [`viewer/data/venue.json`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/data/venue.json) | Unified metric dataset (`+Y` up, floor `Y = 0.00 m`, eye height `1.50 m`) across 3 connected rooms (`Living Room`, `Kitchen`, `Bedroom Suite`), `17` stations, `27` portal-safe edges, `8` wall barriers, and `32` POIs. |
+| **Multi-Room 360° Tour & POI Editor** | [`viewer/pano.html`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/pano.html) | Interactive equirectangular viewer with clickable `.poi-pin` labels, click-to-place (`L`) & edit/re-aim/delete modal, smooth dolly+crossfade transitions, 2D floorplan radar + path polyline, and `ar-nav.js`. |
+| **3-Room 3D Living Twin Walkthrough** | [`viewer/model.html`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/model.html) | WebGL walkable 3D mesh across all 3 rooms with AABB sliding collision, projected clickable 3D POI & portal pins, search integration, and deep-linked handoff into `/viewer/pano.html`. |
+| **AR Navigation Controller** | [`viewer/js/ar-nav.js`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/viewer/js/ar-nav.js) | 3-tier AR navigator (Tier 1 WebXR `immersive-ar`, Tier 2 camera + gyro pass-through, Tier 3 desktop AR Waypoint Preview with compass alignment). |
+| **Automated Validation & Graph Tests** | [`scripts/test_venue_nav.mjs`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/scripts/test_venue_nav.mjs) & [`scripts/validate_scene.py`](https://github.com/epicdigital2024-crypto/Epic-Space/blob/main/scripts/validate_scene.py) | Verifies `17/17` station reachability (`289/289` A\* pairs), portal-safe edge/POI wall clearance, search ranking, and scene package integrity. |
 
 ---
 

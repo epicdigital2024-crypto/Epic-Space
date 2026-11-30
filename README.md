@@ -105,7 +105,7 @@ model** end-to-end, plus **sample data inside a test directory**:
 - **Setup instructions:** `repository/README.md` (setup → one-command test reconstruction → full pipeline → troubleshooting)
 - **Sample data:** `repository/test/` — 7 equirectangular panoramas (2048x1024, downsized real captures), `scale_refs.yaml`, and `test/run_reconstruction.py` which runs all stages 1→7 in one command
 - **Quick start:** `cd repository && python test/run_reconstruction.py`
-- **Online link:** https://github.com/epicdigital2024-crypto/namma-space/tree/main/repository
+- **Online link:** https://github.com/epicdigital2024-crypto/Epic-Space/tree/main/repository
 - **Verified results:** `repository/test/verified/` (measured checkpoint JSONs from a stage 1→7 run of the sample)
 
 ## Final Deliverables & Packaging
