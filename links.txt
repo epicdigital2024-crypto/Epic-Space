@@ -1,0 +1,6 @@
+WEB_APP_URL=https://epic-space.vercel.app
+INTERACTIVE_TOUR_URL=https://epic-space.vercel.app/pano
+MODEL_VIEWER_URL=https://epic-space.vercel.app/viewer/model.html
+GITHUB_REPO_URL=https://github.com/epicdigital2024-crypto/namma-space/tree/main
+POC_LINKS_PDF_URL=https://epic-space.vercel.app/Proof_of_Concept_and_Web_Viewer_Link.pdf
+ABSTRACT_PDF_URL=https://epic-space.vercel.app/Technical_Abstract_Epic_Space.pdf
