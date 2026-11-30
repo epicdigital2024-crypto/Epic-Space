@@ -293,29 +293,32 @@ def generate_photorealistic_model(
     t0 = time.time()
 
     tex_dir = Path("scene/textures")
+    def opt_norm(tex_filename: str):
+        cand = tex_dir / f"{Path(tex_filename).stem}_norm.jpg"
+        return str(cand) if cand.exists() else None
 
     # Load All Photographic PBR Materials
     mat_floor = load_pbr_material(
         str(tex_dir / "floor_marble.jpg"),
-        normal_path=str(tex_dir / "floor_marble_norm.jpg"),
+        normal_path=opt_norm("floor_marble.jpg"),
         roughness=0.18,
         metalness=0.08
     )
     mat_plaster = load_pbr_material(
         str(tex_dir / "wall_plaster.jpg"),
-        normal_path=str(tex_dir / "wall_plaster_norm.jpg"),
+        normal_path=opt_norm("wall_plaster.jpg"),
         roughness=0.68,
         metalness=0.02
     )
     mat_curtain = load_pbr_material(
         str(tex_dir / "curtains_taupe.jpg"),
-        normal_path=str(tex_dir / "curtains_norm.jpg"),
+        normal_path=opt_norm("curtains_taupe.jpg"),
         roughness=0.82,
         metalness=0.00
     )
-    mat_mural = load_pbr_material(str(tex_dir / "mural_coastal.jpg"), roughness=0.55, metalness=0.02)
+    mat_mural = load_pbr_material(str(tex_dir / "mural_coastal.jpg"), normal_path=opt_norm("mural_coastal.jpg"), roughness=0.55, metalness=0.02)
     mat_tv_screen = load_pbr_material(str(tex_dir / "tv_unit.jpg"), roughness=0.08, metalness=0.20)
-    mat_tv_leaf = load_pbr_material(str(tex_dir / "tv_leaf_panel.jpg"), roughness=0.35, metalness=0.05, emissive_factor=[0.35, 0.30, 0.18])
+    mat_tv_leaf = load_pbr_material(str(tex_dir / "tv_leaf_panel.jpg"), normal_path=opt_norm("tv_leaf_panel.jpg"), roughness=0.35, metalness=0.05, emissive_factor=[0.35, 0.30, 0.18])
     mat_walnut = load_pbr_material(str(tex_dir / "walnut_wood.jpg"), roughness=0.38, metalness=0.05) if (tex_dir / "walnut_wood.jpg").exists() else None
     mat_espresso = load_pbr_material(str(tex_dir / "espresso_fabric.jpg"), roughness=0.82, metalness=0.02) if (tex_dir / "espresso_fabric.jpg").exists() else None
     mat_speaker = load_pbr_material(str(tex_dir / "speaker_mesh.jpg"), roughness=0.90, metalness=0.02) if (tex_dir / "speaker_mesh.jpg").exists() else None
@@ -323,10 +326,10 @@ def generate_photorealistic_model(
     mat_sofa = load_pbr_material(str(tex_dir / "sofa_fabric.jpg"), roughness=0.80, metalness=0.02)
     mat_mandala = load_pbr_material(str(tex_dir / "sofa_mandala.jpg"), roughness=0.75, metalness=0.02)
     mat_sofa_striped = load_pbr_material(str(tex_dir / "sofa_striped.jpg"), roughness=0.75, metalness=0.02)
-    mat_table = load_pbr_material(str(tex_dir / "coffee_table_top.jpg"), roughness=0.28, metalness=0.05)
+    mat_table = load_pbr_material(str(tex_dir / "coffee_table_top.jpg"), normal_path=opt_norm("coffee_table_top.jpg"), roughness=0.28, metalness=0.05)
     mat_door = load_pbr_material(
         str(tex_dir / "entrance_door.jpg"),
-        normal_path=str(tex_dir / "entrance_door_norm.jpg") if (tex_dir / "entrance_door_norm.jpg").exists() else None,
+        normal_path=opt_norm("entrance_door.jpg"),
         roughness=0.35,
         metalness=0.06
     )
@@ -337,7 +340,7 @@ def generate_photorealistic_model(
     ) if (tex_dir / "corridor_interior.jpg").exists() else mat_plaster
     mat_corr_door = load_pbr_material(
         str(tex_dir / "corridor_door_rectified.jpg"),
-        normal_path=str(tex_dir / "corridor_door_norm.jpg") if (tex_dir / "corridor_door_norm.jpg").exists() else None,
+        normal_path=opt_norm("corridor_door_rectified.jpg"),
         roughness=0.35,
         metalness=0.06
     ) if (tex_dir / "corridor_door_rectified.jpg").exists() else mat_door
@@ -366,17 +369,41 @@ def generate_photorealistic_model(
         metallicFactor=0.01
     )
     mat_foyer_jaali = load_pbr_material(str(tex_dir / "foyer_jaali.jpg"), roughness=0.35, metalness=0.02, emissive_factor=[0.15, 0.15, 0.15]) if (tex_dir / "foyer_jaali.jpg").exists() else None
-    mat_nook = load_pbr_material(str(tex_dir / "breakfast_nook.jpg"), roughness=0.50, metalness=0.05)
+    mat_nook = load_pbr_material(str(tex_dir / "breakfast_nook.jpg"), normal_path=opt_norm("breakfast_nook.jpg"), roughness=0.50, metalness=0.05)
     mat_ceiling = load_pbr_material(str(tex_dir / "ceiling_cove.jpg"), roughness=0.60, metalness=0.00)
     mat_ceiling_cnc = load_pbr_material(str(tex_dir / "ceiling_cnc.jpg"), roughness=0.50, metalness=0.05)
-    mat_portrait = load_pbr_material(str(tex_dir / "wall_portrait.jpg"), roughness=0.45, metalness=0.10)
+    mat_portrait = load_pbr_material(str(tex_dir / "wall_portrait.jpg"), normal_path=opt_norm("wall_portrait.jpg"), roughness=0.45, metalness=0.10)
     mat_ac = load_pbr_material(str(tex_dir / "wall_ac.jpg"), roughness=0.35, metalness=0.05)
     mat_kitchen = load_pbr_material(
         str(tex_dir / "kitchen_view.jpg"),
-        normal_path=str(tex_dir / "kitchen_view_norm.jpg") if (tex_dir / "kitchen_view_norm.jpg").exists() else None,
+        normal_path=opt_norm("kitchen_view.jpg"),
         roughness=0.40,
         metalness=0.04
     )
+    mat_k_cooktop = load_pbr_material(str(tex_dir / "kitchen_cooktop_hood.jpg"), normal_path=opt_norm("kitchen_cooktop_hood.jpg"), roughness=0.22, metalness=0.25)
+    mat_k_hob = load_pbr_material(str(tex_dir / "kitchen_gas_hob.jpg"), normal_path=opt_norm("kitchen_gas_hob.jpg"), roughness=0.14, metalness=0.30)
+    mat_k_tile = load_pbr_material(str(tex_dir / "kitchen_backsplash_tile.jpg"), normal_path=opt_norm("kitchen_backsplash_tile.jpg"), roughness=0.35, metalness=0.05)
+    mat_k_oak = load_pbr_material(str(tex_dir / "kitchen_oak_wood.jpg"), roughness=0.38, metalness=0.04) if (tex_dir / "kitchen_oak_wood.jpg").exists() else mat_b_bath_door
+    mat_k_utility = load_pbr_material(str(tex_dir / "kitchen_utility_balcony.jpg"), roughness=0.60, metalness=0.02)
+    mat_k_purifier = load_pbr_material(str(tex_dir / "kitchen_purifier.jpg"), normal_path=opt_norm("kitchen_purifier.jpg"), roughness=0.32, metalness=0.08)
+    mat_k_oven = load_pbr_material(str(tex_dir / "kitchen_oven_unit.jpg"), normal_path=opt_norm("kitchen_oven_unit.jpg"), roughness=0.25, metalness=0.45)
+    mat_k_micro = load_pbr_material(str(tex_dir / "kitchen_microwave.jpg"), roughness=0.28, metalness=0.35)
+    mat_k_fridge = load_pbr_material(str(tex_dir / "kitchen_fridge.jpg"), normal_path=opt_norm("kitchen_fridge.jpg"), roughness=0.24, metalness=0.65)
+    mat_k_blind = load_pbr_material(str(tex_dir / "kitchen_blind_counter.jpg"), normal_path=opt_norm("kitchen_blind_counter.jpg"), roughness=0.62, metalness=0.02)
+    mat_steel_grey = trimesh.visual.material.PBRMaterial(
+        baseColorFactor=[0.42, 0.44, 0.47, 1.0],
+        roughnessFactor=0.28,
+        metallicFactor=0.72
+    )
+
+    mat_b_floor = load_pbr_material(str(tex_dir / "bedroom_wood_floor.jpg"), normal_path=opt_norm("bedroom_wood_floor.jpg"), roughness=0.38, metalness=0.04)
+    mat_b_plaster = trimesh.visual.material.PBRMaterial(baseColorFactor=[0.88, 0.92, 0.96, 1.0], roughnessFactor=0.72, metallicFactor=0.01)
+    mat_b_wardrobe = load_pbr_material(str(tex_dir / "bedroom_wardrobe.jpg"), normal_path=opt_norm("bedroom_wardrobe.jpg"), roughness=0.42, metalness=0.05)
+    mat_b_window = load_pbr_material(str(tex_dir / "bedroom_window_ac.jpg"), normal_path=opt_norm("bedroom_window_ac.jpg"), roughness=0.68, metalness=0.02)
+    mat_b_bedsheet = load_pbr_material(str(tex_dir / "bedroom_bedsheet.jpg"), normal_path=opt_norm("bedroom_bedsheet.jpg"), roughness=0.84, metalness=0.01)
+    mat_b_desk = load_pbr_material(str(tex_dir / "bedroom_study_desk.jpg"), normal_path=opt_norm("bedroom_study_desk.jpg"), roughness=0.45, metalness=0.04)
+    mat_b_corr_db = load_pbr_material(str(tex_dir / "bedroom_corridor_db.jpg"), normal_path=opt_norm("bedroom_corridor_db.jpg"), roughness=0.48, metalness=0.10)
+    mat_b_bath_door = load_pbr_material(str(tex_dir / "bedroom_bath_door.jpg"), normal_path=opt_norm("bedroom_bath_door.jpg"), roughness=0.40, metalness=0.04)
 
     # Architectural Accent Colors
     dark_walnut = [58, 38, 25, 255]
@@ -629,152 +656,126 @@ def generate_photorealistic_model(
     )
     scene.add_geometry(east_wall_n, node_name="east_wall_north")
 
-    # 3D Hallway Passage Corridor Assembly (Extending East: X from 1.85m to 3.20m)
-    corr_x_end = 3.20
-    # Hallway Corridor Floor (polished marble matching living room)
-    corr_floor = build_horizontal_quad(
-        x_range=[x_max, corr_x_end],
-        z_range=[pass_z0, pass_z1],
-        y=0.00,
-        uv_scale=((corr_x_end - x_max) / 1.20, (pass_z1 - pass_z0) / 1.20),
-        material=mat_floor,
-        double_sided=True
-    )
-    scene.add_geometry(corr_floor, node_name="corridor_floor")
-
-    # Hallway Corridor Ceiling (plaster matching living room ceiling)
-    corr_ceil = build_horizontal_quad(
-        x_range=[x_max, corr_x_end],
-        z_range=[pass_z0, pass_z1],
-        y=ceiling_y,
-        material=mat_plaster,
-        facing_down=True,
-        double_sided=True
-    )
-    scene.add_geometry(corr_ceil, node_name="corridor_ceiling")
-
-    # Hallway Corridor South Wall (at Z = pass_z0, normal points North [0, 0, 1] into corridor)
-    corr_wall_s = build_textured_quad(
-        p0=[x_max, pass_z0], p1=[corr_x_end, pass_z0],
-        y0=0.00, y1=ceiling_y,
-        uv_scale=((corr_x_end - x_max) / 1.20, 1.0),
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(corr_wall_s, node_name="corridor_wall_south")
-
-    # Hallway Corridor North Wall (at Z = pass_z1, normal points South [0, 0, -1] into corridor)
-    corr_wall_n = build_textured_quad(
-        p0=[corr_x_end, pass_z1], p1=[x_max, pass_z1],
-        y0=0.00, y1=ceiling_y,
-        uv_scale=((corr_x_end - x_max) / 1.20, 1.0),
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(corr_wall_n, node_name="corridor_wall_north")
-
     # -------------------------------------------------------------
-    # Hallway Corridor End Wall & Orthorectified Architectural 3D Door Assembly
+    # 4B. Full Walkable East Corridor & Master Bedroom Suite (X: 1.85..4.95, Z: -2.25..1.85)
     # -------------------------------------------------------------
-    # Corridor spans Z in [pass_z0, pass_z1] = [0.95, 1.85m] (width 0.90m)
-    # Centered Doorway opening: Z in [1.02, 1.78m] (width 0.76m, height 2.07m)
-    c_door_z0, c_door_z1 = 1.02, 1.78
-    c_door_w = c_door_z1 - c_door_z0  # 0.76m
-    c_door_h = 2.07
-    c_door_cz = (c_door_z0 + c_door_z1) / 2.0  # 1.40m
+    print("[4b/12] Constructing walkable East Service Corridor & Master Bedroom Suite...")
+    corr_x_end = 3.95
+    bed_door_x0, bed_door_x1 = 2.05, 2.85  # Open wooden door opening on Corridor South wall Z = 0.95
+    bed_x0, bed_x1 = 1.88, 4.95
+    bed_z0, bed_z1 = -2.25, 0.92
 
-    # 1. Corridor End Wall - Left Plaster Section (Z in [0.95, 1.02m], Y in [0, 2.60m])
-    corr_end_wall_l = build_textured_quad(
-        p0=[corr_x_end, pass_z0], p1=[corr_x_end, c_door_z0],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(corr_end_wall_l, node_name="corridor_end_wall_left")
-
-    # 2. Corridor End Wall - Right Plaster Section (Z in [1.78, 1.85m], Y in [0, 2.60m])
-    corr_end_wall_r = build_textured_quad(
-        p0=[corr_x_end, c_door_z1], p1=[corr_x_end, pass_z1],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(corr_end_wall_r, node_name="corridor_end_wall_right")
-
-    # 3. Corridor End Wall - Lintel Section (Z in [1.02, 1.78m], Y in [2.07, 2.60m])
-    corr_end_lintel = build_textured_quad(
-        p0=[corr_x_end, c_door_z0], p1=[corr_x_end, c_door_z1],
-        y0=c_door_h, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=False,
-        double_sided=True
-    )
-    scene.add_geometry(corr_end_lintel, node_name="corridor_end_lintel")
-
-    # 4. 3D Architectural Walnut Door Jamb Casing (Left, Right, Top)
-    c_jamb_t = 0.045
-    scene.add_geometry(build_textured_box([0.06, c_door_h, c_jamb_t], [corr_x_end - 0.015, c_door_h / 2.0, c_door_z0 + c_jamb_t / 2.0], material=mat_walnut), node_name="corridor_door_jamb_l")
-    scene.add_geometry(build_textured_box([0.06, c_door_h, c_jamb_t], [corr_x_end - 0.015, c_door_h / 2.0, c_door_z1 - c_jamb_t / 2.0], material=mat_walnut), node_name="corridor_door_jamb_r")
-    scene.add_geometry(build_textured_box([0.06, c_jamb_t, c_door_w], [corr_x_end - 0.015, c_door_h + c_jamb_t / 2.0, c_door_cz], material=mat_walnut), node_name="corridor_door_jamb_top")
-
-    # 5. Room-Facing Architectural Architrave Casing Mouldings (projecting 1.5cm into corridor)
-    c_casing_x = corr_x_end - 0.012
-    scene.add_geometry(build_textured_box([0.025, c_door_h + 0.04, 0.05], [c_casing_x, (c_door_h + 0.04) / 2.0, c_door_z0 - 0.025], material=mat_walnut), node_name="corridor_door_arch_l")
-    scene.add_geometry(build_textured_box([0.025, c_door_h + 0.04, 0.05], [c_casing_x, (c_door_h + 0.04) / 2.0, c_door_z1 + 0.025], material=mat_walnut), node_name="corridor_door_arch_r")
-    scene.add_geometry(build_textured_box([0.025, 0.05, c_door_w + 0.10], [c_casing_x, c_door_h + 0.025, c_door_cz], material=mat_walnut), node_name="corridor_door_arch_top")
-
-    # 6. Recessed 3D Solid Door Leaf (Recessed 2.5cm back into jamb, perfectly vertical & centered)
-    c_door_recess_x = corr_x_end + 0.025
-    c_leaf_w = c_door_w - 0.04  # 0.72m
-    c_leaf_h = c_door_h - 0.02  # 2.05m
-    c_leaf_t = 0.035
+    # Extended Corridor Marble Floor & Ceiling
     scene.add_geometry(
-        build_textured_box([c_leaf_t, c_leaf_h, c_leaf_w], [c_door_recess_x, c_leaf_h / 2.0 + 0.01, c_door_cz], material=mat_walnut),
-        node_name="corridor_door_core"
+        build_horizontal_quad(x_range=[x_max, corr_x_end], z_range=[pass_z0, pass_z1], y=0.00,
+                              uv_scale=((corr_x_end - x_max) / 1.20, (pass_z1 - pass_z0) / 1.20),
+                              material=mat_floor, double_sided=True),
+        node_name="corridor_floor"
     )
-
-    # 7. Perfectly Orthorectified Door Face Quad (zero tilt, zero slant, perfectly vertical)
-    c_face_x = c_door_recess_x - c_leaf_t / 2.0 - 0.001
-    corr_door_face = build_textured_quad(
-        p0=[c_face_x, c_door_cz - c_leaf_w / 2.0],
-        p1=[c_face_x, c_door_cz + c_leaf_w / 2.0],
-        y0=0.01, y1=c_leaf_h + 0.01,
-        uv_scale=(1.0, 1.0),
-        material=mat_corr_door,
-        reverse_normal=False,
-        double_sided=True
+    scene.add_geometry(
+        build_horizontal_quad(x_range=[x_max, corr_x_end], z_range=[pass_z0, pass_z1], y=ceiling_y,
+                              material=mat_plaster, facing_down=True, double_sided=True),
+        node_name="corridor_ceiling"
     )
-    scene.add_geometry(corr_door_face, node_name="corridor_door_face")
+    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [2.45, ceiling_y - 0.01, 1.40], material=mat_cove_glow), node_name="corridor_spotlight_1")
+    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [3.40, ceiling_y - 0.01, 1.40], material=mat_cove_glow), node_name="corridor_spotlight_2")
 
-    # 8. Polished Brass Lever Handle and Lock Plate on corridor door
-    scene.add_geometry(build_textured_box([0.035, 0.12, 0.035], [c_face_x - 0.018, 0.98, c_door_cz + c_leaf_w / 2.0 - 0.08], material=mat_brass), node_name="corridor_door_escutcheon")
-    scene.add_geometry(build_colored_cylinder(0.009, 0.10, [c_face_x - 0.035, 0.98, c_door_cz + c_leaf_w / 2.0 - 0.08], material=mat_brass), node_name="corridor_door_lever")
+    # Corridor South Wall (Z = 0.95m) split around Open Bedroom Doorway [2.05, 2.85]
+    scene.add_geometry(build_textured_quad([x_max, pass_z0], [bed_door_x0, pass_z0], 0.00, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_south_w")
+    scene.add_geometry(build_textured_quad([bed_door_x0, pass_z0], [bed_door_x1, pass_z0], pass_h, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_south_lintel")
+    scene.add_geometry(build_textured_quad([bed_door_x1, pass_z0], [corr_x_end, pass_z0], 0.00, ceiling_y, uv_scale=(1.0, 1.0), material=mat_plaster, double_sided=True), node_name="corridor_south_e")
+    # Electrical Breaker Panel & Wi-Fi Router quad along South corridor wall
+    scene.add_geometry(build_textured_quad([2.90, pass_z0 + 0.01], [3.85, pass_z0 + 0.01], 1.15, 2.20, material=mat_b_corr_db, double_sided=True), node_name="corridor_db_router_panel")
 
-    # 9. Door threshold sill on floor
-    scene.add_geometry(build_textured_box([0.06, 0.012, c_door_w], [corr_x_end - 0.01, 0.006, c_door_cz], material=mat_walnut), node_name="corridor_door_threshold")
+    # Corridor North Wall (Z = 1.85m) with Common Washroom Door [3.12, 3.82] + Grey Bathmat
+    scene.add_geometry(build_textured_quad([3.12, pass_z1], [x_max, pass_z1], 0.00, ceiling_y, uv_scale=(1.2, 1.0), material=mat_plaster, double_sided=True), node_name="corridor_north_w")
+    scene.add_geometry(build_textured_quad([corr_x_end, pass_z1], [3.82, pass_z1], 0.00, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_north_e")
+    scene.add_geometry(build_textured_quad([3.82, pass_z1], [3.12, pass_z1], pass_h, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_north_lintel")
+    scene.add_geometry(build_textured_quad([3.80, pass_z1 - 0.01], [3.14, pass_z1 - 0.01], 0.01, pass_h, material=mat_b_bath_door, double_sided=True), node_name="corridor_north_bath_door")
+    scene.add_geometry(build_textured_box([0.58, 0.012, 0.34], [3.47, 0.006, pass_z1 - 0.22], material=mat_speaker), node_name="corridor_bathmat")
 
-    # 10. End Wall baseboard skirting
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, c_door_z0 - pass_z0], [corr_x_end - skirt_t/2.0, skirt_h/2.0, (pass_z0 + c_door_z0)/2.0], material=mat_walnut), node_name="corridor_end_skirt_l")
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, pass_z1 - c_door_z1], [corr_x_end - skirt_t/2.0, skirt_h/2.0, (c_door_z1 + pass_z1)/2.0], material=mat_walnut), node_name="corridor_end_skirt_r")
+    # Corridor East End Wall (X = 3.95m) & End Door
+    c_door_z0, c_door_z1 = 1.04, 1.76
+    scene.add_geometry(build_textured_quad([corr_x_end, pass_z0], [corr_x_end, c_door_z0], 0.00, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_end_wall_l")
+    scene.add_geometry(build_textured_quad([corr_x_end, c_door_z1], [corr_x_end, pass_z1], 0.00, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_end_wall_r")
+    scene.add_geometry(build_textured_quad([corr_x_end, c_door_z0], [corr_x_end, c_door_z1], pass_h, ceiling_y, material=mat_plaster, double_sided=True), node_name="corridor_end_lintel")
+    scene.add_geometry(build_textured_quad([corr_x_end - 0.01, c_door_z0 + 0.02], [corr_x_end - 0.01, c_door_z1 - 0.02], 0.01, pass_h, material=mat_corr_door, double_sided=True), node_name="corridor_end_door_face")
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.04], [corr_x_end - 0.015, pass_h / 2.0, c_door_z0], material=mat_walnut), node_name="corridor_end_jamb_l")
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.04], [corr_x_end - 0.015, pass_h / 2.0, c_door_z1], material=mat_walnut), node_name="corridor_end_jamb_r")
 
-    # Hallway Architectural Walnut Architrave Casing around opening at X = x_max
+    # Hallway Walnut Architrave Casing around Living -> Corridor Opening (X = 1.85m)
     scene.add_geometry(build_textured_box([0.05, pass_h, 0.05], [x_max - 0.015, pass_h / 2.0, pass_z0 + 0.025], material=mat_walnut), node_name="corridor_casing_l")
     scene.add_geometry(build_textured_box([0.05, pass_h, 0.05], [x_max - 0.015, pass_h / 2.0, pass_z1 - 0.025], material=mat_walnut), node_name="corridor_casing_r")
     scene.add_geometry(build_textured_box([0.05, 0.05, pass_z1 - pass_z0], [x_max - 0.015, pass_h + 0.025, (pass_z0 + pass_z1) / 2.0], material=mat_walnut), node_name="corridor_casing_top")
 
-    # Recessed warm spotlight inside corridor
-    scene.add_geometry(
-        build_colored_cylinder(0.045, 0.012, [(x_max + corr_x_end) / 2.0, ceiling_y - 0.01, (pass_z0 + pass_z1) / 2.0], material=mat_white_lacq),
-        node_name="corridor_ceiling_spotlight"
-    )
+    # Open Wooden Bedroom Doorway Framing [2.05..2.85, Z = 0.92..0.95] & Swung-Open Door Leaf
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.08], [bed_door_x0 + 0.025, pass_h / 2.0, 0.935], material=mat_walnut), node_name="bedroom_door_jamb_w")
+    scene.add_geometry(build_textured_box([0.05, pass_h, 0.08], [bed_door_x1 - 0.025, pass_h / 2.0, 0.935], material=mat_walnut), node_name="bedroom_door_jamb_e")
+    scene.add_geometry(build_textured_box([bed_door_x1 - bed_door_x0, 0.05, 0.08], [(bed_door_x0 + bed_door_x1) / 2.0, pass_h + 0.025, 0.935], material=mat_walnut), node_name="bedroom_door_jamb_top")
+    scene.add_geometry(build_textured_box([bed_door_x1 - bed_door_x0, 0.012, 0.08], [(bed_door_x0 + bed_door_x1) / 2.0, 0.006, 0.935], material=mat_walnut), node_name="bedroom_door_threshold")
+    # Door leaf swung open against West bedroom wall (clear of walkway!)
+    scene.add_geometry(build_textured_box([0.035, pass_h - 0.02, 0.72], [bed_door_x0 - 0.04, (pass_h - 0.02) / 2.0, 0.56], material=mat_walnut), node_name="bedroom_open_door_leaf")
+    scene.add_geometry(build_textured_quad([bed_door_x0 - 0.02, 0.20], [bed_door_x0 - 0.02, 0.92], 0.01, pass_h - 0.02, material=mat_b_bath_door, double_sided=True), node_name="bedroom_open_door_face")
 
-    # Corridor baseboard skirting along South and North corridor walls
-    scene.add_geometry(build_textured_box([corr_x_end - x_max, skirt_h, skirt_t], [(x_max + corr_x_end)/2.0, skirt_h/2.0, pass_z0 + skirt_t/2.0], material=mat_walnut), node_name="corridor_skirt_s")
-    scene.add_geometry(build_textured_box([corr_x_end - x_max, skirt_h, skirt_t], [(x_max + corr_x_end)/2.0, skirt_h/2.0, pass_z1 - skirt_t/2.0], material=mat_walnut), node_name="corridor_skirt_n")
+    # Master Bedroom Floor (Oak Wood Planks) & Plaster Ceiling + Cove + Fan
+    scene.add_geometry(
+        build_horizontal_quad(x_range=[bed_x0, bed_x1], z_range=[bed_z0, bed_z1], y=0.00,
+                              uv_scale=(2.2, 2.2), material=mat_b_floor, double_sided=True),
+        node_name="bedroom_wood_floor"
+    )
+    scene.add_geometry(
+        build_horizontal_quad(x_range=[bed_x0, bed_x1], z_range=[bed_z0, bed_z1], y=ceiling_y,
+                              material=mat_b_plaster, facing_down=True, double_sided=True),
+        node_name="bedroom_ceiling_plaster"
+    )
+    # Recessed Bedroom Ceiling Soffit & Cove Lights (hidden cleanly when updateCeilingVisibility(false))
+    scene.add_geometry(build_textured_box([bed_x1 - bed_x0, 0.06, 0.28], [(bed_x0 + bed_x1) / 2.0, ceiling_y - 0.03, bed_z0 + 0.14], material=mat_white_lacq), node_name="bedroom_ceiling_soffit_s")
+    scene.add_geometry(build_textured_box([bed_x1 - bed_x0, 0.06, 0.28], [(bed_x0 + bed_x1) / 2.0, ceiling_y - 0.03, bed_z1 - 0.14], material=mat_white_lacq), node_name="bedroom_ceiling_soffit_n")
+    scene.add_geometry(build_textured_box([bed_x1 - bed_x0 - 0.56, 0.02, 0.015], [(bed_x0 + bed_x1) / 2.0, ceiling_y - 0.045, bed_z0 + 0.28], material=mat_cove_glow), node_name="bedroom_ceiling_cove_s")
+    scene.add_geometry(build_colored_cylinder(0.08, 0.07, [3.40, 2.45, -0.60], material=mat_speaker), node_name="bedroom_fan_hub")
+    scene.add_geometry(build_colored_cylinder(0.012, 0.12, [3.40, ceiling_y - 0.06, -0.60], material=mat_chrome), node_name="bedroom_fan_downrod")
+    for b_ang in [0, 120, 240]:
+        b_blade = build_textured_box([0.10, 0.01, 0.48], [0, 0, 0], material=mat_walnut)
+        b_blade.apply_translation([0, 0, 0.08 + 0.24])
+        b_blade.apply_transform(trimesh.transformations.rotation_matrix(math.radians(b_ang), [0, 1, 0]))
+        b_blade.apply_translation([3.40, 2.44, -0.60])
+        scene.add_geometry(b_blade, node_name=f"bedroom_fan_blade_{b_ang}")
+
+    # Master Bedroom Perimeter Walls (clean 3cm offset behind Living East wall!)
+    scene.add_geometry(build_textured_quad([bed_x0, bed_z1], [bed_x0, bed_z0], 0.00, ceiling_y, uv_scale=(2.0, 1.0), material=mat_b_plaster, reverse_normal=False, double_sided=False), node_name="bedroom_wall_west")
+    scene.add_geometry(build_textured_quad([bed_x0, bed_z0], [bed_x1, bed_z0], 0.00, ceiling_y, uv_scale=(2.0, 1.0), material=mat_b_plaster, reverse_normal=False, double_sided=False), node_name="bedroom_wall_south")
+    scene.add_geometry(build_textured_quad([bed_x1, bed_z0], [bed_x1, bed_z1], 0.00, ceiling_y, uv_scale=(2.0, 1.0), material=mat_b_plaster, reverse_normal=False, double_sided=False), node_name="bedroom_wall_east")
+    # North wall of bedroom around doorway [2.05..2.85]
+    scene.add_geometry(build_textured_quad([bed_x0, bed_z1], [bed_door_x0, bed_z1], 0.00, ceiling_y, material=mat_b_plaster, reverse_normal=True, double_sided=True), node_name="bedroom_wall_north_w")
+    scene.add_geometry(build_textured_quad([bed_door_x0, bed_z1], [bed_door_x1, bed_z1], pass_h, ceiling_y, material=mat_b_plaster, reverse_normal=True, double_sided=True), node_name="bedroom_wall_north_lintel")
+    scene.add_geometry(build_textured_quad([bed_door_x1, bed_z1], [bed_x1, bed_z1], 0.00, ceiling_y, uv_scale=(1.5, 1.0), material=mat_b_plaster, reverse_normal=True, double_sided=True), node_name="bedroom_wall_north_e")
+
+    # Master Bedroom Furniture & Fixtures:
+    # 1. Lounge Chair & Round Wall Clock along West wall (X = 1.90..2.48, Z = -0.70..-0.10)
+    scene.add_geometry(build_textured_box([0.52, 0.36, 0.54], [2.22, 0.18, -0.38], material=mat_espresso), node_name="bedroom_lounge_chair_seat")
+    scene.add_geometry(build_textured_box([0.10, 0.42, 0.54], [1.98, 0.52, -0.38], material=mat_speaker), node_name="bedroom_lounge_chair_back")
+    scene.add_geometry(build_circular_disk(0.14, [bed_x0 + 0.02, 1.90, -0.38], rot_y_deg=90.0, material=mat_station_clock), node_name="bedroom_wall_clock")
+
+    # 2. Full-Height Oak & Espresso Wardrobe (South-West: X = 2.02..3.48, Z = -2.23..-1.66)
+    scene.add_geometry(build_textured_box([1.46, 2.18, 0.56], [2.75, 1.09, -1.94], material=mat_walnut), node_name="bedroom_wardrobe_body")
+    scene.add_geometry(build_textured_quad([2.03, -1.655], [3.47, -1.655], 0.02, 2.16, material=mat_b_wardrobe, double_sided=True), node_name="bedroom_wardrobe_front")
+
+    # 3. Curtained Window & Window AC (South-East: X = 3.65..4.72, Z = -2.22) + Tall Wood Dressing Mirror
+    scene.add_geometry(build_textured_quad([3.65, bed_z0 + 0.025], [4.72, bed_z0 + 0.025], 0.42, 2.18, material=mat_b_window, double_sided=True), node_name="bedroom_window_ac_unit")
+    scene.add_geometry(build_textured_box([0.06, 1.35, 0.44], [4.90, 1.25, -1.72], material=mat_walnut), node_name="bedroom_dressing_mirror")
+    scene.add_geometry(build_textured_quad([4.865, -1.91], [4.865, -1.53], 0.62, 1.88, material=mat_chrome, double_sided=False), node_name="bedroom_dressing_mirror_glass")
+
+    # 4. Queen Platform Bed (East wall: X = 3.55..4.92, Z = -1.25..+0.05)
+    scene.add_geometry(build_textured_box([0.07, 1.05, 1.34], [4.90, 0.525, -0.60], material=mat_espresso), node_name="bedroom_bed_headboard")
+    scene.add_geometry(build_textured_box([1.34, 0.30, 1.28], [4.22, 0.15, -0.60], material=mat_walnut), node_name="bedroom_bed_frame")
+    scene.add_geometry(build_textured_box([1.30, 0.16, 1.24], [4.20, 0.38, -0.60], material=mat_b_bedsheet), node_name="bedroom_bed_mattress")
+    scene.add_geometry(build_horizontal_quad(x_range=[3.55, 4.85], z_range=[-1.22, 0.02], y=0.464, material=mat_b_bedsheet), node_name="bedroom_bed_spread_top")
+    scene.add_geometry(build_textured_box([0.24, 0.10, 0.48], [4.68, 0.51, -0.60], material=mat_mandala), node_name="bedroom_bed_pillow")
+
+    # 5. Floating Study Desk & Overhead Cabinet along North Wall (X = 3.55..4.45, Z = 0.48..0.90)
+    scene.add_geometry(build_textured_box([0.92, 0.04, 0.40], [4.00, 0.74, 0.70], material=mat_walnut), node_name="bedroom_study_desk_top")
+    scene.add_geometry(build_textured_box([0.92, 0.62, 0.32], [4.00, 1.76, 0.74], material=mat_walnut), node_name="bedroom_study_cabinet")
+    scene.add_geometry(build_textured_quad([4.45, 0.57], [3.55, 0.57], 1.45, 2.06, material=mat_b_desk, double_sided=True), node_name="bedroom_study_cabinet_front")
 
     # TV Entertainment Center: from z = -1.45 to 0.45 (centered at z = -0.50)
     tv_z0, tv_z1 = -1.45, 0.45
@@ -1448,175 +1449,121 @@ def generate_photorealistic_model(
     scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
 
     # -------------------------------------------------------------
-    # 8. Kitchen Doorway Opening & 3D Walkthrough Corridor Assembly
+    # 8. Open Kitchen Archway & 1:1 Aligned Walkable 3D Kitchen (X: -2.35..1.65, Z: 2.62..5.28)
     # -------------------------------------------------------------
+    print("[8/12] Building aligned 1:1 walkable 3D Kitchen (fridge, oven, cooktop, blind, sinks, utility)...")
     kitchen_x0, kitchen_x1 = -1.45, -0.45
-    k_width = kitchen_x1 - kitchen_x0  # 1.00m generous passage width
-    k_depth = 1.25                      # Deep 1.25m architectural passage into kitchen
-    k_z_end = z_max + k_depth          # 3.80m
-    k_cx = (kitchen_x0 + kitchen_x1) / 2.0  # -0.95m
+    k_width = kitchen_x1 - kitchen_x0
+    k_cx = (kitchen_x0 + kitchen_x1) / 2.0
 
-    # North Wall Segments around Kitchen Opening
-    # 1. Wall to left of kitchen opening (West)
-    k_wall_w = build_textured_quad(p0=[x_min, z_max], p1=[kitchen_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
-    scene.add_geometry(k_wall_w, node_name="kitchen_wall_left")
-    # 2. Lintel wall above kitchen opening (from Y=door_h=2.07m to ceiling_y=2.60m)
-    k_lintel = build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x1, z_max], y0=door_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
-    scene.add_geometry(k_lintel, node_name="kitchen_lintel")
-    # 3. Wall between kitchen opening and coastal mural (East)
-    k_mid = build_textured_quad(p0=[kitchen_x1, z_max], p1=[mural_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True)
-    scene.add_geometry(k_mid, node_name="kitchen_wall_mid")
+    # North Living Wall Segments around Kitchen Opening (at Z = z_max)
+    scene.add_geometry(build_textured_quad(p0=[x_min, z_max], p1=[kitchen_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True), node_name="kitchen_wall_left")
+    scene.add_geometry(build_textured_quad(p0=[kitchen_x0, z_max], p1=[kitchen_x1, z_max], y0=door_h, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True), node_name="kitchen_lintel")
+    scene.add_geometry(build_textured_quad(p0=[kitchen_x1, z_max], p1=[mural_x0, z_max], y0=0.00, y1=ceiling_y, material=mat_plaster, reverse_normal=True, double_sided=True), node_name="kitchen_wall_right_nook")
 
-    # 4. 3D Architectural Door Casing Framing Kitchen Opening (at Z = z_max)
+    # 3D Architectural Door Casing Framing Kitchen Archway (Z = z_max .. 2.62)
     k_casing_t = 0.045
-    # Rough-opening jamb linings (10cm depth)
-    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x0 + k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_l")
-    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.10], [kitchen_x1 - k_casing_t / 2.0, door_h / 2.0, z_max], material=mat_walnut), node_name="kitchen_casing_r")
-    # Top header jamb (seals the bottom of the lintel at Y = 2.07m, eliminating any horizontal gap)
-    scene.add_geometry(build_textured_box([k_width, 0.045, 0.10], [k_cx, door_h + 0.0225, z_max], material=mat_walnut), node_name="kitchen_casing_top")
-
-    # Room-Side Architrave Mouldings (projecting 1.5cm into living room at Z = z_max - 0.015m)
+    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.12], [kitchen_x0 + k_casing_t / 2.0, door_h / 2.0, z_max + 0.03], material=mat_walnut), node_name="kitchen_casing_l")
+    scene.add_geometry(build_textured_box([k_casing_t, door_h, 0.12], [kitchen_x1 - k_casing_t / 2.0, door_h / 2.0, z_max + 0.03], material=mat_walnut), node_name="kitchen_casing_r")
+    scene.add_geometry(build_textured_box([k_width, 0.045, 0.12], [k_cx, door_h + 0.0225, z_max + 0.03], material=mat_walnut), node_name="kitchen_casing_top")
     k_arch_z = z_max - 0.015
     scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x0 - 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_l")
     scene.add_geometry(build_textured_box([0.06, door_h + 0.05, 0.025], [kitchen_x1 + 0.03, (door_h + 0.05) / 2.0, k_arch_z], material=mat_walnut), node_name="kitchen_arch_r")
     scene.add_geometry(build_textured_box([k_width + 0.14, 0.06, 0.025], [k_cx, door_h + 0.03, k_arch_z], material=mat_walnut), node_name="kitchen_arch_top")
+    scene.add_geometry(build_textured_box([k_width + 0.08, 0.014, 0.10], [k_cx, 0.007, z_max + 0.03], material=mat_walnut), node_name="kitchen_threshold")
 
-    # Classical Plinth Blocks at base of architraves
-    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x0 - 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_l")
-    scene.add_geometry(build_textured_box([0.08, 0.12, 0.032], [kitchen_x1 + 0.03, 0.06, k_arch_z - 0.003], material=mat_walnut), node_name="kitchen_plinth_r")
+    # Full Calibrated Kitchen Bounds: X in [-2.35, 1.65], Z in [2.62, 5.28]
+    kr_x0, kr_x1 = -2.35, 1.65
+    kr_z0, kr_z1 = 2.62, 5.28
+    scene.add_geometry(build_horizontal_quad(x_range=[kitchen_x0, kitchen_x1], z_range=[z_max, kr_z0], y=0.00, uv_scale=(0.8, 0.2), material=mat_floor, double_sided=True), node_name="kitchen_arch_floor")
+    scene.add_geometry(build_horizontal_quad(x_range=[kr_x0, kr_x1], z_range=[kr_z0, kr_z1], y=0.00, uv_scale=(3.2, 2.4), material=mat_floor, double_sided=True), node_name="kitchen_floor_marble")
+    scene.add_geometry(build_horizontal_quad(x_range=[kr_x0, kr_x1], z_range=[kr_z0, kr_z1], y=ceiling_y, material=mat_plaster, facing_down=True, double_sided=True), node_name="kitchen_ceiling_base")
 
-    # Solid Dark Walnut Floor Threshold Sill across kitchen entrance (clean floor transition, zero seams)
-    scene.add_geometry(build_textured_box([k_width + 0.08, 0.014, 0.08], [k_cx, 0.007, z_max], material=mat_walnut), node_name="kitchen_threshold")
+    # Signature Oak Overhead Pelmet & Warm Orange LED Cove Strip along South Service Wall & Archway
+    scene.add_geometry(build_textured_box([3.38, 0.40, 0.56], [-0.04, 2.40, 2.90], material=mat_k_oak), node_name="kitchen_ceiling_pelmet_s")
+    scene.add_geometry(build_textured_box([3.36, 0.018, 0.024], [-0.04, 2.195, 3.165], material=mat_cove_glow), node_name="kitchen_ceiling_cove_s")
+    scene.add_geometry(build_colored_cylinder(0.05, 0.014, [0.95, ceiling_y - 0.01, 4.05], material=mat_cove_glow), node_name="kitchen_spotlight_1")
+    scene.add_geometry(build_colored_cylinder(0.05, 0.014, [-1.55, ceiling_y - 0.01, 3.85], material=mat_cove_glow), node_name="kitchen_spotlight_2")
 
-    # 5. Kitchen 3D Corridor Enclosure (Floor, Ceiling, Side Walls & Deep Interior)
-    # Kitchen corridor floor (matching Breccia marble tile extending to Z = 3.80m)
-    k_floor = build_horizontal_quad(
-        x_range=[kitchen_x0, kitchen_x1],
-        z_range=[z_max, k_z_end],
-        y=0.00,
-        material=mat_floor,
-        double_sided=True
-    )
-    scene.add_geometry(k_floor, node_name="kitchen_alcove_floor")
+    # Centered Kitchen Ceiling Fan (X = -0.35, Z = 4.00)
+    scene.add_geometry(build_colored_cylinder(0.08, 0.06, [-0.35, 2.46, 4.00], material=mat_speaker), node_name="kitchen_fan_hub")
+    scene.add_geometry(build_colored_cylinder(0.012, 0.10, [-0.35, ceiling_y - 0.05, 4.00], material=mat_chrome), node_name="kitchen_fan_rod")
+    for k_ang in [0, 90, 180, 270]:
+        kb = build_textured_box([0.09, 0.01, 0.38], [0, 0, 0], material=mat_speaker)
+        kb.apply_translation([0, 0, 0.07 + 0.19])
+        kb.apply_transform(trimesh.transformations.rotation_matrix(math.radians(k_ang), [0, 1, 0]))
+        kb.apply_translation([-0.35, 2.45, 4.00])
+        scene.add_geometry(kb, node_name=f"kitchen_fan_blade_{k_ang}")
 
-    # Kitchen corridor ceiling (at full ceiling height Y = 2.60m)
-    k_ceil = build_horizontal_quad(
-        x_range=[kitchen_x0, kitchen_x1],
-        z_range=[z_max, k_z_end],
-        y=ceiling_y,
-        material=mat_plaster,
-        facing_down=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_ceil, node_name="kitchen_alcove_ceiling")
+    # Kitchen Perimeter Walls (Correct Inward Normals: West=+X, North=-Z, East=-X, South=double_sided)
+    scene.add_geometry(build_textured_quad([kr_x0, kr_z0], [kitchen_x0, kr_z0], 0.00, ceiling_y, material=mat_plaster, double_sided=True), node_name="kitchen_room_south_w")
+    scene.add_geometry(build_textured_quad([kitchen_x1, kr_z0], [kr_x1, kr_z0], 0.00, ceiling_y, uv_scale=(2.0, 1.0), material=mat_plaster, double_sided=True), node_name="kitchen_room_south_e")
+    scene.add_geometry(build_textured_quad([kitchen_x0, kr_z0], [kitchen_x1, kr_z0], door_h, ceiling_y, material=mat_plaster, double_sided=True), node_name="kitchen_room_south_lintel")
+    # West wall normal (+X): p0(kr_x0, kr_z1) -> p1(kr_x0, kr_z0)
+    scene.add_geometry(build_textured_quad([kr_x0, kr_z1], [kr_x0, kr_z0], 0.00, ceiling_y, uv_scale=(2.2, 1.0), material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_room_west")
+    # North wall normal (-Z): p0(kr_x1, kr_z1) -> p1(kr_x0, kr_z1) so inside faces see wall & North Orbit cutaway stays transparent!
+    scene.add_geometry(build_textured_quad([kr_x1, kr_z1], [kr_x0, kr_z1], 0.00, ceiling_y, uv_scale=(3.2, 1.0), material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_room_north")
+    # East wall normal (-X) around Utility Balcony [Z = 3.65..4.48]: p0(kr_x1, z0) -> p1(kr_x1, z1)
+    k_util_z0, k_util_z1 = 3.65, 4.48
+    scene.add_geometry(build_textured_quad([kr_x1, kr_z0], [kr_x1, k_util_z0], 0.00, ceiling_y, uv_scale=(1.2, 1.0), material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_room_east_s")
+    scene.add_geometry(build_textured_quad([kr_x1, k_util_z1], [kr_x1, kr_z1], 0.00, ceiling_y, uv_scale=(1.0, 1.0), material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_room_east_n")
+    scene.add_geometry(build_textured_quad([kr_x1, k_util_z0], [kr_x1, k_util_z1], door_h + 0.08, ceiling_y, material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_room_east_lintel")
 
-    # 2 Recessed LED Downlights in kitchen ceiling casting realistic illumination
-    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 2.95], material=mat_white_lacq), node_name="kitchen_spotlight_1")
-    scene.add_geometry(build_colored_cylinder(0.045, 0.012, [k_cx, ceiling_y - 0.01, 3.45], material=mat_white_lacq), node_name="kitchen_spotlight_2")
+    # Utility Laundry Balcony Alcove (X = 1.65..2.18, Z = 3.65..4.48)
+    scene.add_geometry(build_horizontal_quad(x_range=[kr_x1, 2.18], z_range=[k_util_z0, k_util_z1], y=0.00, material=mat_floor, double_sided=True), node_name="kitchen_utility_floor")
+    scene.add_geometry(build_horizontal_quad(x_range=[kr_x1, 2.18], z_range=[k_util_z0, k_util_z1], y=door_h + 0.08, material=mat_plaster, facing_down=True, double_sided=True), node_name="kitchen_utility_ceil")
+    scene.add_geometry(build_textured_quad([2.18, k_util_z0], [2.18, k_util_z1], 0.00, door_h + 0.08, material=mat_k_utility, reverse_normal=False, double_sided=False), node_name="kitchen_utility_interior")
+    scene.add_geometry(build_textured_quad([kr_x1, k_util_z0], [2.18, k_util_z0], 0.00, door_h + 0.08, material=mat_plaster, reverse_normal=False, double_sided=True), node_name="kitchen_utility_side_s")
+    scene.add_geometry(build_textured_quad([2.18, k_util_z1], [kr_x1, k_util_z1], 0.00, door_h + 0.08, material=mat_plaster, reverse_normal=False, double_sided=False), node_name="kitchen_utility_side_n")
 
-    # Kitchen corridor West wall (spans full Y=0.00 to ceiling_y=2.60m)
-    k_side_w = build_textured_quad(
-        p0=[kitchen_x0, z_max], p1=[kitchen_x0, k_z_end],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_side_w, node_name="kitchen_alcove_wall_w")
-    # Baseboard skirting along West passage wall
-    scene.add_geometry(build_textured_box([skirt_t, skirt_h, k_depth], [kitchen_x0 + skirt_t/2.0, skirt_h/2.0, (z_max + k_z_end)/2.0], material=mat_walnut), node_name="kitchen_skirt_w")
-    # Wall switch panel inside kitchen passage
-    scene.add_geometry(build_textured_box([0.015, 0.16, 0.10], [kitchen_x0 + 0.01, 1.20, 2.80], material=mat_white_lacq), node_name="kitchen_switch_panel")
+    # West Wall Fixtures (30cm clear West of Archway X=-1.45): Stainless Fridge, Pooja Shelf & Wall Oven Tower
+    scene.add_geometry(build_textured_box([0.30, 0.14, 0.03], [-1.62, 1.25, 2.64], material=mat_speaker), node_name="kitchen_south_switchboard")
+    scene.add_geometry(build_textured_box([0.58, 1.78, 0.68], [-2.04, 0.89, 3.04], material=mat_steel_grey), node_name="kitchen_fridge_body")
+    scene.add_geometry(build_textured_quad([-1.745, 3.38], [-1.745, 2.70], 0.02, 1.77, material=mat_k_fridge, double_sided=True), node_name="kitchen_fridge_front")
+    scene.add_geometry(build_textured_box([0.16, 0.03, 0.42], [-2.26, 1.42, 3.68], material=mat_k_oak), node_name="kitchen_pooja_shelf")
+    scene.add_geometry(build_textured_box([0.58, 0.72, 0.66], [-2.04, 0.36, 4.33], material=mat_k_oak), node_name="kitchen_oven_base")
+    scene.add_geometry(build_textured_box([0.58, 0.76, 0.66], [-2.04, 1.10, 4.33], material=mat_white_lacq), node_name="kitchen_oven_tower")
+    scene.add_geometry(build_textured_box([0.58, 0.68, 0.66], [-2.04, 1.82, 4.33], material=mat_white_lacq), node_name="kitchen_oven_upper")
+    scene.add_geometry(build_textured_quad([-1.745, 4.65], [-1.745, 4.01], 0.72, 1.46, material=mat_k_oven, double_sided=True), node_name="kitchen_oven_front")
 
-    # Kitchen corridor East wall
-    k_side_e = build_textured_quad(
-        p0=[kitchen_x1, k_z_end], p1=[kitchen_x1, z_max],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_side_e, node_name="kitchen_alcove_wall_e")
+    # North Galley Cooking Counter (X = -2.35..1.25, Z = 4.68..5.28): Oak Base + White Quartz Top + Patterned Backsplash + Cooktop + Prep Sink
+    scene.add_geometry(build_textured_box([3.60, 0.84, 0.56], [-0.55, 0.42, 4.98], material=mat_k_oak), node_name="kitchen_north_lower_cabs")
+    scene.add_geometry(build_textured_box([3.62, 0.04, 0.60], [-0.55, 0.86, 4.96], material=mat_white_lacq), node_name="kitchen_north_quartz_top")
+    scene.add_geometry(build_textured_quad([1.25, 5.26], [-1.75, 5.26], 0.88, 1.54, uv_scale=(4.0, 1.0), material=mat_k_tile, double_sided=True), node_name="kitchen_north_backsplash")
+    # 4-Burner Glass Gas Cooktop & Angled Exhaust Chimney (X = -0.55, Z = 4.96)
+    scene.add_geometry(build_textured_box([0.78, 0.022, 0.46], [-0.55, 0.892, 4.96], material=mat_speaker), node_name="kitchen_gas_cooktop")
+    scene.add_geometry(build_horizontal_quad(x_range=[-0.92, -0.18], z_range=[4.74, 5.18], y=0.905, material=mat_k_hob, double_sided=True), node_name="kitchen_gas_hob_surface")
+    scene.add_geometry(build_textured_box([0.76, 0.42, 0.34], [-0.55, 1.72, 5.09], material=mat_speaker), node_name="kitchen_chimney_hood")
+    scene.add_geometry(build_textured_quad([-0.17, 4.918], [-0.93, 4.918], 1.51, 1.93, material=mat_k_cooktop, double_sided=True), node_name="kitchen_chimney_front")
+    scene.add_geometry(build_textured_box([0.32, 0.34, 0.24], [-0.55, 2.08, 5.14], material=mat_k_oak), node_name="kitchen_chimney_flue")
+    # Microwave Cubby (West of Cooktop, X = -1.42) & White Upper Cabinets
+    scene.add_geometry(build_textured_box([0.62, 0.03, 0.40], [-1.42, 1.07, 5.04], material=mat_k_oak), node_name="kitchen_micro_shelf")
+    scene.add_geometry(build_textured_box([0.54, 0.34, 0.38], [-1.42, 1.25, 5.05], material=mat_speaker), node_name="kitchen_microwave_box")
+    scene.add_geometry(build_textured_quad([-1.16, 4.858], [-1.68, 4.858], 1.09, 1.41, material=mat_k_micro, double_sided=True), node_name="kitchen_microwave_front")
+    scene.add_geometry(build_textured_box([0.76, 0.62, 0.34], [-1.34, 1.82, 5.09], material=mat_white_lacq), node_name="kitchen_north_upper_cab_w")
+    scene.add_geometry(build_textured_box([1.14, 0.62, 0.34], [0.42, 1.82, 5.09], material=mat_white_lacq), node_name="kitchen_north_upper_cab_e")
+    # Full-width Oak Overhead Loft Cabinets along North Wall
+    scene.add_geometry(build_textured_box([3.98, 0.44, 0.40], [-0.36, 2.38, 5.06], material=mat_k_oak), node_name="kitchen_north_overhead_loft")
+    # Veg Prep Sink (East end of North Counter, X = +0.62)
+    scene.add_geometry(build_textured_box([0.46, 0.018, 0.38], [0.62, 0.890, 4.96], material=mat_chrome), node_name="kitchen_prep_sink_basin")
+    scene.add_geometry(build_colored_cylinder(0.010, 0.24, [0.62, 1.01, 5.14], material=mat_chrome), node_name="kitchen_prep_faucet")
 
-    # 6. Built-in 3D Modular Kitchen Elements along East Wall (X = kitchen_x1)
-    k_counter_w = 0.35
-    k_counter_l = 1.15
-    k_counter_cz = 3.225
-    k_counter_cx = kitchen_x1 - k_counter_w / 2.0
-
-    # Polished Black Granite Kitchen Countertop (Y in [0.86, 0.90m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w, 0.04, k_counter_l], [k_counter_cx, 0.88, k_counter_cz], material=mat_speaker),
-        node_name="kitchen_countertop"
-    )
-    # Dark Walnut Lower Modular Cabinetry (Y in [0.08, 0.86m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w - 0.02, 0.78, k_counter_l], [k_counter_cx + 0.01, 0.47, k_counter_cz], material=mat_walnut),
-        node_name="kitchen_lower_cabinets"
-    )
-    # Recessed Toe-Kick Plinth (Y in [0.00, 0.08m])
-    scene.add_geometry(
-        build_textured_box([k_counter_w - 0.05, 0.08, k_counter_l], [k_counter_cx + 0.025, 0.04, k_counter_cz], material=mat_speaker),
-        node_name="kitchen_toe_kick"
-    )
-    # Brushed Chrome Cabinet Pull Handles along front face
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 2.90], material=mat_chrome), node_name="kitchen_handle_1")
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.25], material=mat_chrome), node_name="kitchen_handle_2")
-    scene.add_geometry(build_textured_box([0.012, 0.015, 0.16], [k_counter_cx - k_counter_w/2.0 - 0.006, 0.70, 3.60], material=mat_chrome), node_name="kitchen_handle_3")
-
-    # Stainless Steel Recessed Sink Basin & Chrome Gooseneck Faucet
-    scene.add_geometry(
-        build_textured_box([0.24, 0.02, 0.34], [k_counter_cx, 0.895, 3.20], material=mat_chrome),
-        node_name="kitchen_sink_basin"
-    )
-    # Chrome Mixer Faucet Body & Spout
-    scene.add_geometry(build_colored_cylinder(0.010, 0.20, [kitchen_x1 - 0.08, 1.00, 3.20], material=mat_chrome), node_name="kitchen_faucet_body")
-    scene.add_geometry(build_textured_box([0.08, 0.014, 0.014], [kitchen_x1 - 0.12, 1.09, 3.20], material=mat_chrome), node_name="kitchen_faucet_spout")
-
-    # Tiled Splashback Wall Panel (Y in [0.90, 1.50m])
-    k_splash = build_textured_quad(
-        p0=[kitchen_x1 - 0.002, 2.65], p1=[kitchen_x1 - 0.002, k_z_end],
-        y0=0.90, y1=1.50,
-        uv_scale=(2.0, 1.0),
-        material=mat_white_lacq,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_splash, node_name="kitchen_tiled_splashback")
-
-    # Upper White Lacquer Modular Wall Cabinets (Y in [1.50, 2.30m], depth 0.28m)
-    scene.add_geometry(
-        build_textured_box([0.28, 0.80, k_counter_l], [kitchen_x1 - 0.14, 1.90, k_counter_cz], material=mat_white_lacq),
-        node_name="kitchen_upper_cabinets"
-    )
-    # Under-Cabinet Warm LED Task Lighting Strip (Y = 1.49m)
-    scene.add_geometry(
-        build_textured_box([0.26, 0.015, k_counter_l - 0.04], [kitchen_x1 - 0.14, 1.492, k_counter_cz], material=mat_cove_glow),
-        node_name="kitchen_under_cabinet_light"
-    )
-
-    # 7. Solid Plaster Back Barrier Wall at Z = k_z_end (spans full Y=0.00 to ceiling_y=2.60m)
-    # Completely prevents any rays from escaping into black space!
-    k_back_wall = build_textured_quad(
-        p0=[kitchen_x0 - 0.05, k_z_end], p1=[kitchen_x1 + 0.05, k_z_end],
-        y0=0.00, y1=ceiling_y,
-        material=mat_plaster,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(k_back_wall, node_name="kitchen_alcove_back_wall")
-
-    # Full-Height Photographic Kitchen Backdrop (spans full Y=0.00 to ceiling_y=2.60m at Z = k_z_end - 0.005m)
-    # Perfectly centered full kitchen interior with zero yellow blocking wall
-    kitchen_backdrop = build_textured_quad(
-        p0=[kitchen_x0 - 0.02, k_z_end - 0.005], p1=[kitchen_x1 + 0.02, k_z_end - 0.005],
-        y0=0.00, y1=ceiling_y,
-        uv_scale=(1.0, 1.0),
-        material=mat_kitchen,
-        reverse_normal=True,
-        double_sided=True
-    )
-    scene.add_geometry(kitchen_backdrop, node_name="kitchen_interior_backdrop")
+    # South Service Counter & White Roller Blind Wall (Z = 2.62..3.22, X = -0.25..1.65) + East RO Purifier
+    scene.add_geometry(build_textured_box([0.16, 0.10, 0.03], [-0.35, 1.15, 2.635], material=mat_speaker), node_name="kitchen_arch_switchboard")
+    scene.add_geometry(build_textured_box([1.88, 0.84, 0.56], [0.69, 0.42, 2.92], material=mat_k_oak), node_name="kitchen_south_lower_cabs")
+    scene.add_geometry(build_textured_box([1.90, 0.04, 0.60], [0.69, 0.86, 2.92], material=mat_white_lacq), node_name="kitchen_south_quartz_top")
+    scene.add_geometry(build_textured_box([0.03, 0.86, 0.60], [-0.25, 0.44, 2.92], material=mat_white_lacq), node_name="kitchen_south_counter_gable")
+    # White Roller Blind Window directly behind Breakfast Nook (framed cleanly with timber trim)
+    scene.add_geometry(build_textured_quad([-0.15, 2.64], [0.95, 2.64], 0.90, 2.15, material=mat_k_blind, double_sided=True), node_name="kitchen_south_roller_blind")
+    scene.add_geometry(build_textured_box([1.14, 0.03, 0.035], [0.40, 0.90, 2.645], material=mat_k_oak), node_name="kitchen_blind_trim_bot")
+    scene.add_geometry(build_textured_box([1.14, 0.04, 0.045], [0.40, 2.14, 2.65], material=mat_k_oak), node_name="kitchen_blind_trim_top")
+    scene.add_geometry(build_textured_box([0.03, 1.26, 0.03], [-0.16, 1.52, 2.645], material=mat_k_oak), node_name="kitchen_blind_trim_w")
+    scene.add_geometry(build_textured_box([0.03, 1.26, 0.03], [0.96, 1.52, 2.645], material=mat_k_oak), node_name="kitchen_blind_trim_e")
+    # Main Dishwashing Sink at SE Corner + RO Purifier mounted on East Wall above Sink
+    scene.add_geometry(build_textured_box([0.48, 0.018, 0.40], [1.30, 0.890, 2.94], material=mat_chrome), node_name="kitchen_main_sink_basin")
+    scene.add_geometry(build_colored_cylinder(0.010, 0.24, [1.54, 1.01, 2.94], material=mat_chrome), node_name="kitchen_main_faucet")
+    scene.add_geometry(build_textured_box([0.22, 0.46, 0.34], [1.52, 1.68, 3.24], material=mat_white_lacq), node_name="kitchen_ro_purifier_box")
+    scene.add_geometry(build_textured_quad([1.405, 3.07], [1.405, 3.41], 1.45, 1.91, material=mat_k_purifier, double_sided=True), node_name="kitchen_ro_purifier_front")
     # -------------------------------------------------------------
     # 11. Assembly & GLB Export
     # -------------------------------------------------------------
@@ -1649,12 +1596,12 @@ def generate_photorealistic_model(
 
         manifest["ceiling_height_m"] = round(ceiling_y, 2)
         manifest["bounds"] = {
-            "x_min_m": round(float(x_min - 0.20), 2),
-            "x_max_m": round(float(x_max + 0.20), 2),
+            "x_min_m": -2.45,
+            "x_max_m": 5.15,
             "y_min_m": -0.05,
             "y_max_m": round(float(ceiling_y + 0.20), 2),
-            "z_min_m": round(float(z_min - 0.20), 2),
-            "z_max_m": round(float(z_max + 0.35), 2)
+            "z_min_m": -2.45,
+            "z_max_m": 5.45
         }
 
         # Sync visual_to_world_matrix_4x4 from processed data if available
@@ -1696,7 +1643,8 @@ def generate_photorealistic_model(
                 "Modern low-profile coffee table with geometric ceramic tile inlay and slotted teak frame",
                 "Sideways geometric dark teak room divider partition screen (3D lattice framing)",
                 "Breakfast nook counter with white rounded shelf, Tuscan window mural, and spotlight canopy",
-                "Kitchen doorway arch with interior perspective backdrop"
+                "Kitchen doorway arch opening into walkable full 3D Kitchen (fridge, oven, microwave, cooktop, sinks, utility balcony)",
+                "East service corridor (breaker box, router, bath doors) opening into walkable 3D Master Bedroom Suite (queen bed, wardrobe, study desk, window AC)"
             ]
         }]
         with open(manifest_path, "w") as f:

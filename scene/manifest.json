@@ -34,12 +34,12 @@
     ]
   ],
   "bounds": {
-    "x_min_m": -2.05,
-    "x_max_m": 2.05,
+    "x_min_m": -2.45,
+    "x_max_m": 5.15,
     "y_min_m": -0.05,
     "y_max_m": 2.8,
     "z_min_m": -2.45,
-    "z_max_m": 2.9
+    "z_max_m": 5.45
   },
   "visual_assets": [
     {
@@ -61,9 +61,9 @@
     {
       "type": "model/gltf-binary",
       "file": "visual/living_model.glb",
-      "vertices": 11992,
-      "faces": 16142,
-      "file_size_mb": 1.62,
+      "vertices": 13247,
+      "faces": 17142,
+      "file_size_mb": 2.13,
       "max_budget_mb": 20.0,
       "reconstruction_method": "High-Fidelity Phototextured Architectural CAD / BIM Digital Twin (from 5.7K Panoramas)"
     }
@@ -79,10 +79,10 @@
     {
       "name": "living_model.glb",
       "type": "model/gltf-binary",
-      "size_bytes": 1698388,
-      "size_mb": 1.62,
-      "vertices": 11992,
-      "faces": 16142,
+      "size_bytes": 2237624,
+      "size_mb": 2.13,
+      "vertices": 13247,
+      "faces": 17142,
       "features": [
         "Photorealistic Italian Breccia marble floor (Y=0.00m) with normal & roughness PBR maps",
         "Polished marble baseboard skirting (0.08m) running along all wall bases",
@@ -97,7 +97,8 @@
         "Modern low-profile coffee table with geometric ceramic tile inlay and slotted teak frame",
         "Sideways geometric dark teak room divider partition screen (3D lattice framing)",
         "Breakfast nook counter with white rounded shelf, Tuscan window mural, and spotlight canopy",
-        "Kitchen doorway arch with interior perspective backdrop"
+        "Kitchen doorway arch opening into walkable full 3D Kitchen (fridge, oven, microwave, cooktop, sinks, utility balcony)",
+        "East service corridor (breaker box, router, bath doors) opening into walkable 3D Master Bedroom Suite (queen bed, wardrobe, study desk, window AC)"
       ]
     }
   ]

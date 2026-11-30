@@ -1,0 +1,1126 @@
+{
+  "schema_version": "2.1",
+  "venue_name": "Epic Space",
+  "units": "metres",
+  "up_axis": "+Y",
+  "floor_level_m": 0.0,
+  "eye_height_m": 1.5,
+  "rooms": [
+    {
+      "id": "living",
+      "name": "Living Room",
+      "short": "Living",
+      "color": "#58a6ff",
+      "has_mesh": true,
+      "mesh_url": "/viewer/model.html",
+      "pano_dir": "/viewer/panos",
+      "bounds": {
+        "x_min": -1.85,
+        "x_max": 1.85,
+        "z_min": -2.25,
+        "z_max": 2.55
+      },
+      "polygon": [
+        [
+          -1.85,
+          -2.25
+        ],
+        [
+          1.85,
+          -2.25
+        ],
+        [
+          1.85,
+          2.55
+        ],
+        [
+          -1.85,
+          2.55
+        ]
+      ],
+      "stations": [
+        {
+          "id": "living.centre",
+          "name": "Centre",
+          "label": "1 \u00b7 Centre",
+          "file": "centre.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_centre.jpg",
+          "x": 0.19,
+          "y": 1.5,
+          "z": 0.2,
+          "u05_world_yaw": 2.9048,
+          "yaw_rad": 2.8491,
+          "is_portal": false,
+          "bg_rot_y": -1.8076
+        },
+        {
+          "id": "living.front_middle",
+          "name": "Dining & Nook",
+          "label": "2 \u00b7 Dining & Nook",
+          "file": "front_middle.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_front_middle.jpg",
+          "x": -0.13,
+          "y": 1.5,
+          "z": 1.53,
+          "u05_world_yaw": -0.2759,
+          "yaw_rad": 2.8581,
+          "is_portal": false,
+          "bg_rot_y": 1.2949
+        },
+        {
+          "id": "living.front_left",
+          "name": "Entrance Foyer",
+          "label": "3 \u00b7 Foyer",
+          "file": "front_left.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_front_left.jpg",
+          "x": -1.6,
+          "y": 1.5,
+          "z": 1.54,
+          "u05_world_yaw": -0.243,
+          "yaw_rad": 1.5017,
+          "is_portal": false,
+          "bg_rot_y": 1.3278
+        },
+        {
+          "id": "living.front_right",
+          "name": "Mural & Screen",
+          "label": "4 \u00b7 Mural & Screen",
+          "file": "front_right.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_front_right.jpg",
+          "x": 0.9,
+          "y": 1.5,
+          "z": 2.0,
+          "u05_world_yaw": 2.7384,
+          "yaw_rad": -1.9227,
+          "is_portal": false,
+          "bg_rot_y": -1.974
+        },
+        {
+          "id": "living.back_middle",
+          "name": "Window Curtains",
+          "label": "5 \u00b7 Window Curtains",
+          "file": "back_middle.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_back_middle.jpg",
+          "x": -0.13,
+          "y": 1.5,
+          "z": -1.94,
+          "u05_world_yaw": 0.079,
+          "yaw_rad": -0.3641,
+          "is_portal": false,
+          "bg_rot_y": 1.6498
+        },
+        {
+          "id": "living.back_left",
+          "name": "Sofa Lounge",
+          "label": "6 \u00b7 Sofa Lounge",
+          "file": "back_left.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_back_left.jpg",
+          "x": -0.55,
+          "y": 1.5,
+          "z": -1.87,
+          "u05_world_yaw": 2.78,
+          "yaw_rad": 1.1641,
+          "is_portal": false,
+          "bg_rot_y": -1.9324
+        },
+        {
+          "id": "living.back_right",
+          "name": "TV Corner",
+          "label": "7 \u00b7 TV Corner",
+          "file": "back_right.jpg",
+          "thumb": "/viewer/panos/_thumbs/living_back_right.jpg",
+          "x": 1.31,
+          "y": 1.5,
+          "z": -1.47,
+          "u05_world_yaw": -0.4186,
+          "yaw_rad": -1.1476,
+          "is_portal": false,
+          "bg_rot_y": 1.1522
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "short": "Kitchen",
+      "color": "#34d399",
+      "has_mesh": true,
+      "pano_dir": "/viewer/panos/kitchen",
+      "bounds": {
+        "x_min": -2.35,
+        "x_max": 1.65,
+        "z_min": 2.55,
+        "z_max": 5.28
+      },
+      "polygon": [
+        [
+          -2.35,
+          2.55
+        ],
+        [
+          1.65,
+          2.55
+        ],
+        [
+          1.65,
+          5.28
+        ],
+        [
+          -2.35,
+          5.28
+        ]
+      ],
+      "stations": [
+        {
+          "id": "kitchen.nook",
+          "name": "Kitchen Portal & Nook",
+          "label": "K1 \u00b7 Portal & Nook",
+          "file": "nook.jpg",
+          "thumb": "/viewer/panos/_thumbs/kitchen_nook.jpg",
+          "x": -0.64,
+          "y": 1.5,
+          "z": 1.78,
+          "u05_world_yaw": 2.909,
+          "yaw_rad": 3.04,
+          "is_portal": true,
+          "portal_rooms": [
+            "living",
+            "kitchen"
+          ],
+          "bg_rot_y": -1.8034
+        },
+        {
+          "id": "kitchen.cooktop",
+          "name": "Cooktop & Island",
+          "label": "K2 \u00b7 Cooktop",
+          "file": "cooktop.jpg",
+          "thumb": "/viewer/panos/_thumbs/kitchen_cooktop.jpg",
+          "x": -0.77,
+          "y": 1.5,
+          "z": 3.98,
+          "u05_world_yaw": -1.653,
+          "yaw_rad": 3.0,
+          "is_portal": false,
+          "bg_rot_y": -0.0822
+        },
+        {
+          "id": "kitchen.appliance",
+          "name": "Oven & Fridge Wall",
+          "label": "K3 \u00b7 Oven & Fridge",
+          "file": "appliance.jpg",
+          "thumb": "/viewer/panos/_thumbs/kitchen_appliance.jpg",
+          "x": -1.39,
+          "y": 1.5,
+          "z": 4.01,
+          "u05_world_yaw": -1.712,
+          "yaw_rad": 1.75,
+          "is_portal": false,
+          "bg_rot_y": -0.1412
+        },
+        {
+          "id": "kitchen.centre",
+          "name": "Kitchen East & Sink",
+          "label": "K4 \u00b7 Sink & Centre",
+          "file": "centre.jpg",
+          "thumb": "/viewer/panos/_thumbs/kitchen_centre.jpg",
+          "x": 0.29,
+          "y": 1.5,
+          "z": 3.89,
+          "u05_world_yaw": 1.466,
+          "yaw_rad": -0.65,
+          "is_portal": false,
+          "bg_rot_y": 3.0368
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom Suite",
+      "short": "Bedroom",
+      "color": "#c084fc",
+      "has_mesh": false,
+      "pano_dir": "/viewer/panos/bedroom",
+      "bounds": {
+        "x_min": 1.85,
+        "x_max": 4.95,
+        "z_min": -2.25,
+        "z_max": 1.85
+      },
+      "polygon": [
+        [
+          1.85,
+          -2.25
+        ],
+        [
+          4.95,
+          -2.25
+        ],
+        [
+          4.95,
+          0.95
+        ],
+        [
+          3.95,
+          0.95
+        ],
+        [
+          3.95,
+          1.85
+        ],
+        [
+          1.85,
+          1.85
+        ]
+      ],
+      "stations": [
+        {
+          "id": "bedroom.portal",
+          "name": "Hallway Curtain Portal",
+          "label": "B1 \u00b7 Curtain Portal",
+          "file": "portal.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_portal.jpg",
+          "x": 0.22,
+          "y": 1.5,
+          "z": 0.78,
+          "u05_world_yaw": -1.7234,
+          "yaw_rad": -1.65,
+          "is_portal": true,
+          "portal_rooms": [
+            "living",
+            "bedroom"
+          ],
+          "bg_rot_y": -0.1526
+        },
+        {
+          "id": "bedroom.hallway",
+          "name": "Bedroom Threshold",
+          "label": "B2 \u00b7 Threshold",
+          "file": "hallway.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_hallway.jpg",
+          "x": 2.37,
+          "y": 1.5,
+          "z": 1.25,
+          "u05_world_yaw": -0.2257,
+          "yaw_rad": -0.05,
+          "is_portal": false,
+          "bg_rot_y": 1.3451
+        },
+        {
+          "id": "bedroom.corridor",
+          "name": "Service Corridor",
+          "label": "B3 \u00b7 Corridor",
+          "file": "corridor.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_corridor.jpg",
+          "x": 3.08,
+          "y": 1.5,
+          "z": 1.54,
+          "u05_world_yaw": -1.7801,
+          "yaw_rad": -1.65,
+          "is_portal": false,
+          "bg_rot_y": -0.2093
+        },
+        {
+          "id": "bedroom.entry",
+          "name": "Bedroom Entry",
+          "label": "B4 \u00b7 Entry",
+          "file": "entry.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_entry.jpg",
+          "x": 2.38,
+          "y": 1.5,
+          "z": 0.35,
+          "u05_world_yaw": -0.0719,
+          "yaw_rad": -0.35,
+          "is_portal": false,
+          "bg_rot_y": 1.4989
+        },
+        {
+          "id": "bedroom.centre",
+          "name": "Bedroom Centre",
+          "label": "B5 \u00b7 Centre",
+          "file": "centre.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_centre.jpg",
+          "x": 2.78,
+          "y": 1.5,
+          "z": -1.18,
+          "u05_world_yaw": -2.4097,
+          "yaw_rad": -0.85,
+          "is_portal": false,
+          "bg_rot_y": -0.8389
+        },
+        {
+          "id": "bedroom.bed",
+          "name": "Beside Queen Bed",
+          "label": "B6 \u00b7 Queen Bed",
+          "file": "bed.jpg",
+          "thumb": "/viewer/panos/_thumbs/bedroom_bed.jpg",
+          "x": 3.25,
+          "y": 1.5,
+          "z": -0.35,
+          "u05_world_yaw": 2.9893,
+          "yaw_rad": 0.85,
+          "is_portal": false,
+          "bg_rot_y": -1.7231
+        }
+      ]
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal-kitchen-arch",
+      "name": "Kitchen Archway",
+      "fromRoom": "living",
+      "toRoom": "kitchen",
+      "x0": -1.45,
+      "z0": 2.55,
+      "x1": -0.45,
+      "z1": 2.55,
+      "width_m": 1.0,
+      "stationA": "kitchen.nook",
+      "stationB": "kitchen.cooktop",
+      "color": "#34d399"
+    },
+    {
+      "id": "portal-bedroom-curtain",
+      "name": "Hallway Curtain Passage",
+      "fromRoom": "living",
+      "toRoom": "bedroom",
+      "x0": 1.85,
+      "z0": 0.95,
+      "x1": 1.85,
+      "z1": 1.85,
+      "width_m": 0.9,
+      "stationA": "bedroom.portal",
+      "stationB": "bedroom.hallway",
+      "color": "#c084fc"
+    },
+    {
+      "id": "portal-bedroom-door",
+      "name": "Bedroom Wooden Door",
+      "fromRoom": "bedroom",
+      "toRoom": "bedroom",
+      "x0": 2.05,
+      "z0": 0.95,
+      "x1": 2.85,
+      "z1": 0.95,
+      "width_m": 0.8,
+      "stationA": "bedroom.hallway",
+      "stationB": "bedroom.entry",
+      "color": "#c084fc"
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall-kitchen-w",
+      "x0": -2.35,
+      "z0": 2.55,
+      "x1": -1.45,
+      "z1": 2.55,
+      "blocks_path": true
+    },
+    {
+      "id": "wall-kitchen-e",
+      "x0": -0.45,
+      "z0": 2.55,
+      "x1": 1.85,
+      "z1": 2.55,
+      "blocks_path": true
+    },
+    {
+      "id": "wall-living-es",
+      "x0": 1.85,
+      "z0": -2.25,
+      "x1": 1.85,
+      "z1": 0.95,
+      "blocks_path": true
+    },
+    {
+      "id": "wall-living-en",
+      "x0": 1.85,
+      "z0": 1.85,
+      "x1": 1.85,
+      "z1": 2.55,
+      "blocks_path": true
+    },
+    {
+      "id": "wall-bed-jamb-w",
+      "x0": 1.85,
+      "z0": 0.95,
+      "x1": 2.05,
+      "z1": 0.95,
+      "blocks_path": true
+    },
+    {
+      "id": "wall-bed-corr-e",
+      "x0": 2.85,
+      "z0": 0.95,
+      "x1": 4.95,
+      "z1": 0.95,
+      "blocks_path": true
+    },
+    {
+      "id": "divider-fretwork",
+      "x0": 0.88,
+      "z0": 1.85,
+      "x1": 1.85,
+      "z1": 1.85,
+      "blocks_path": true
+    },
+    {
+      "id": "divider-jaali",
+      "x0": -1.85,
+      "z0": 0.7,
+      "x1": -1.05,
+      "z1": 0.7,
+      "blocks_path": true
+    }
+  ],
+  "edges": [
+    [
+      "living.centre",
+      "living.front_middle"
+    ],
+    [
+      "living.centre",
+      "living.front_left"
+    ],
+    [
+      "living.centre",
+      "living.back_middle"
+    ],
+    [
+      "living.centre",
+      "living.back_left"
+    ],
+    [
+      "living.centre",
+      "living.back_right"
+    ],
+    [
+      "living.front_middle",
+      "living.front_left"
+    ],
+    [
+      "living.front_middle",
+      "living.front_right"
+    ],
+    [
+      "living.back_middle",
+      "living.back_left"
+    ],
+    [
+      "living.back_middle",
+      "living.back_right"
+    ],
+    [
+      "living.back_right",
+      "bedroom.portal"
+    ],
+    [
+      "living.front_middle",
+      "kitchen.nook"
+    ],
+    [
+      "living.front_left",
+      "kitchen.nook"
+    ],
+    [
+      "living.front_right",
+      "kitchen.nook"
+    ],
+    [
+      "living.centre",
+      "kitchen.nook"
+    ],
+    [
+      "kitchen.nook",
+      "kitchen.cooktop"
+    ],
+    [
+      "kitchen.nook",
+      "kitchen.appliance"
+    ],
+    [
+      "kitchen.cooktop",
+      "kitchen.appliance"
+    ],
+    [
+      "kitchen.cooktop",
+      "kitchen.centre"
+    ],
+    [
+      "kitchen.appliance",
+      "kitchen.centre"
+    ],
+    [
+      "living.centre",
+      "bedroom.portal"
+    ],
+    [
+      "living.front_middle",
+      "bedroom.portal"
+    ],
+    [
+      "bedroom.portal",
+      "bedroom.hallway"
+    ],
+    [
+      "bedroom.hallway",
+      "bedroom.corridor"
+    ],
+    [
+      "bedroom.hallway",
+      "bedroom.entry"
+    ],
+    [
+      "bedroom.entry",
+      "bedroom.centre"
+    ],
+    [
+      "bedroom.entry",
+      "bedroom.bed"
+    ],
+    [
+      "bedroom.centre",
+      "bedroom.bed"
+    ]
+  ],
+  "pois": [
+    {
+      "id": "poi-tv",
+      "title": "Sony Bravia TV Unit",
+      "category": "furniture",
+      "roomId": "living",
+      "x": 1.78,
+      "y": 1.25,
+      "z": -0.5,
+      "tags": [
+        "tv",
+        "television",
+        "media",
+        "console"
+      ],
+      "description": "Wall-mounted Sony Bravia TV with backlit walnut panel and leaf jaali.",
+      "station": "living.back_right"
+    },
+    {
+      "id": "poi-sofa",
+      "title": "Velvet L-Sectional Sofa",
+      "category": "furniture",
+      "roomId": "living",
+      "x": -1.45,
+      "y": 0.65,
+      "z": -0.6,
+      "tags": [
+        "sofa",
+        "couch",
+        "lounge",
+        "mandala"
+      ],
+      "description": "Chocolate velvet sectional L-sofa with striped cushions and chaise.",
+      "station": "living.back_left"
+    },
+    {
+      "id": "poi-coffee-table",
+      "title": "Slotted Coffee Table",
+      "category": "furniture",
+      "roomId": "living",
+      "x": -0.2,
+      "y": 0.45,
+      "z": -0.55,
+      "tags": [
+        "table",
+        "coffee table",
+        "living"
+      ],
+      "description": "Solid wood coffee table centered in the main seating area.",
+      "station": "living.centre"
+    },
+    {
+      "id": "poi-clock",
+      "title": "Vintage Station Clock",
+      "category": "decor",
+      "roomId": "living",
+      "x": 1.75,
+      "y": 1.95,
+      "z": 0.82,
+      "tags": [
+        "clock",
+        "brass",
+        "east wall"
+      ],
+      "description": "Double-sided Roman numeral station clock beside the hallway curtain.",
+      "station": "living.centre"
+    },
+    {
+      "id": "poi-fretwork",
+      "title": "Geometric Fretwork Screen",
+      "category": "decor",
+      "roomId": "living",
+      "x": 0.95,
+      "y": 1.35,
+      "z": 1.82,
+      "tags": [
+        "screen",
+        "divider",
+        "monkey",
+        "wood"
+      ],
+      "description": "Teak geometric partition screen with plush white monkey.",
+      "station": "living.centre"
+    },
+    {
+      "id": "poi-mural",
+      "title": "Coastal Terrace Mural",
+      "category": "decor",
+      "roomId": "living",
+      "x": 1.75,
+      "y": 1.45,
+      "z": 2.2,
+      "tags": [
+        "mural",
+        "painting",
+        "ocean",
+        "art"
+      ],
+      "description": "Mediterranean terrace sky & sea mural inside the northeast alcove.",
+      "station": "living.front_right"
+    },
+    {
+      "id": "poi-nook",
+      "title": "Breakfast Nook & Fresco",
+      "category": "furniture",
+      "roomId": "living",
+      "x": 0.3,
+      "y": 1.25,
+      "z": 2.48,
+      "tags": [
+        "breakfast",
+        "counter",
+        "shelf",
+        "dining"
+      ],
+      "description": "Curved white breakfast shelf with Tuscan window fresco and spots.",
+      "station": "living.front_right"
+    },
+    {
+      "id": "poi-main-door",
+      "title": "Main Entrance Door (2.07 m)",
+      "category": "architecture",
+      "roomId": "living",
+      "x": -1.85,
+      "y": 1.05,
+      "z": 1.58,
+      "tags": [
+        "door",
+        "entrance",
+        "foyer",
+        "scale anchor"
+      ],
+      "description": "Ground-truth 2.07 m teak entrance door used for metric SfM calibration.",
+      "station": "living.front_left"
+    },
+    {
+      "id": "poi-foyer-jaali",
+      "title": "Foyer Jaali & Shoe Bench",
+      "category": "furniture",
+      "roomId": "living",
+      "x": -1.4,
+      "y": 1.1,
+      "z": 0.73,
+      "tags": [
+        "foyer",
+        "jaali",
+        "mirror",
+        "shoe rack"
+      ],
+      "description": "Botanical laser-cut foyer screen with vanity mirror and bench.",
+      "station": "living.front_left"
+    },
+    {
+      "id": "poi-ac-living",
+      "title": "Living Split AC",
+      "category": "appliance",
+      "roomId": "living",
+      "x": -0.45,
+      "y": 2.2,
+      "z": -2.2,
+      "tags": [
+        "ac",
+        "air conditioner",
+        "cooling"
+      ],
+      "description": "Split air conditioner mounted above the south botanical curtains.",
+      "station": "living.back_left"
+    },
+    {
+      "id": "poi-guitar-corner",
+      "title": "Guitar Corner & Curtains",
+      "category": "decor",
+      "roomId": "living",
+      "x": -1.55,
+      "y": 0.9,
+      "z": -2.05,
+      "tags": [
+        "guitar",
+        "music",
+        "curtain",
+        "window"
+      ],
+      "description": "Acoustic & electric guitar gig bags beside south full-height curtains.",
+      "station": "living.back_left"
+    },
+    {
+      "id": "poi-kitchen-arch",
+      "title": "Kitchen Archway Portal",
+      "category": "portal",
+      "roomId": "living",
+      "x": -0.95,
+      "y": 1.3,
+      "z": 2.55,
+      "tags": [
+        "arch",
+        "kitchen",
+        "doorway",
+        "portal"
+      ],
+      "description": "1.00 m open archway connecting the Dining area to the Kitchen.",
+      "station": "living.front_left"
+    },
+    {
+      "id": "poi-hallway-curtain",
+      "title": "Hallway Curtain Portal",
+      "category": "portal",
+      "roomId": "living",
+      "x": 1.83,
+      "y": 1.35,
+      "z": 1.4,
+      "tags": [
+        "curtain",
+        "bedroom",
+        "corridor",
+        "portal"
+      ],
+      "description": "0.90 m pleated passage opening into the Bedroom service corridor.",
+      "station": "living.front_middle"
+    },
+    {
+      "id": "poi-fridge",
+      "title": "Stainless Refrigerator",
+      "category": "appliance",
+      "roomId": "kitchen",
+      "x": -1.78,
+      "y": 1.2,
+      "z": 3.04,
+      "tags": [
+        "fridge",
+        "refrigerator",
+        "freezer"
+      ],
+      "description": "Tall brushed-steel double-door refrigerator along the southwest kitchen wall.",
+      "station": "kitchen.appliance"
+    },
+    {
+      "id": "poi-oven",
+      "title": "Built-in Wall Oven",
+      "category": "appliance",
+      "roomId": "kitchen",
+      "x": -1.78,
+      "y": 1.1,
+      "z": 4.33,
+      "tags": [
+        "oven",
+        "baking",
+        "wall oven"
+      ],
+      "description": "Stainless steel convection wall oven in the west cabinetry column.",
+      "station": "kitchen.appliance"
+    },
+    {
+      "id": "poi-microwave",
+      "title": "Microwave Oven",
+      "category": "appliance",
+      "roomId": "kitchen",
+      "x": -1.42,
+      "y": 1.25,
+      "z": 4.92,
+      "tags": [
+        "microwave",
+        "reheat",
+        "appliance"
+      ],
+      "description": "Open shelf microwave cubby in the northwest kitchen corner.",
+      "station": "kitchen.appliance"
+    },
+    {
+      "id": "poi-cooktop",
+      "title": "4-Burner Gas Cooktop & Hood",
+      "category": "appliance",
+      "roomId": "kitchen",
+      "x": -0.55,
+      "y": 1.05,
+      "z": 4.96,
+      "tags": [
+        "stove",
+        "gas",
+        "cooktop",
+        "chimney",
+        "hood"
+      ],
+      "description": "4-burner glass gas hob on white quartz counter under an angled black exhaust chimney.",
+      "station": "kitchen.cooktop"
+    },
+    {
+      "id": "poi-prep-sink",
+      "title": "Veg Prep Sink",
+      "category": "utility",
+      "roomId": "kitchen",
+      "x": 0.62,
+      "y": 0.92,
+      "z": 4.96,
+      "tags": [
+        "sink",
+        "prep",
+        "faucet",
+        "wash"
+      ],
+      "description": "Secondary stainless prep sink at the northeast end of the cooking counter.",
+      "station": "kitchen.centre"
+    },
+    {
+      "id": "poi-utility-balcony",
+      "title": "Utility Laundry Balcony",
+      "category": "portal",
+      "roomId": "kitchen",
+      "x": 1.62,
+      "y": 1.35,
+      "z": 4.06,
+      "tags": [
+        "utility",
+        "laundry",
+        "balcony",
+        "washer"
+      ],
+      "description": "East doorway leading to the covered washing & utility balcony.",
+      "station": "kitchen.centre"
+    },
+    {
+      "id": "poi-main-sink",
+      "title": "Main Dishwashing Sink",
+      "category": "utility",
+      "roomId": "kitchen",
+      "x": 1.3,
+      "y": 0.92,
+      "z": 2.94,
+      "tags": [
+        "sink",
+        "dishes",
+        "tap",
+        "counter"
+      ],
+      "description": "Deep single-bowl sink along the southeast service counter.",
+      "station": "kitchen.centre"
+    },
+    {
+      "id": "poi-purifier",
+      "title": "RO Water Purifier",
+      "category": "appliance",
+      "roomId": "kitchen",
+      "x": 1.52,
+      "y": 1.68,
+      "z": 3.24,
+      "tags": [
+        "water",
+        "filter",
+        "purifier",
+        "ro"
+      ],
+      "description": "Wall-mounted drinking water purifier above the main sink on the east wall.",
+      "station": "kitchen.centre"
+    },
+    {
+      "id": "poi-roller-blind",
+      "title": "Service Counter & Blind",
+      "category": "furniture",
+      "roomId": "kitchen",
+      "x": 0.4,
+      "y": 1.4,
+      "z": 2.66,
+      "tags": [
+        "blind",
+        "bottles",
+        "counter",
+        "peninsula"
+      ],
+      "description": "South preparation counter topped by the white roller blind behind the breakfast nook.",
+      "station": "kitchen.centre"
+    },
+    {
+      "id": "poi-bedroom-door",
+      "title": "Bedroom Wooden Door",
+      "category": "portal",
+      "roomId": "bedroom",
+      "x": 2.45,
+      "y": 1.2,
+      "z": 0.95,
+      "tags": [
+        "door",
+        "bedroom",
+        "threshold"
+      ],
+      "description": "0.80 m timber bedroom entry door off the east corridor.",
+      "station": "bedroom.hallway"
+    },
+    {
+      "id": "poi-wifi-router",
+      "title": "Wi-Fi Router & Breaker Box",
+      "category": "utility",
+      "roomId": "bedroom",
+      "x": 3.35,
+      "y": 1.75,
+      "z": 0.98,
+      "tags": [
+        "wifi",
+        "router",
+        "electrical",
+        "db",
+        "panel"
+      ],
+      "description": "High-mounted Wi-Fi router and main distribution breaker box.",
+      "station": "bedroom.corridor"
+    },
+    {
+      "id": "poi-washroom-door",
+      "title": "Corridor Bath Doors",
+      "category": "portal",
+      "roomId": "bedroom",
+      "x": 3.5,
+      "y": 1.25,
+      "z": 1.8,
+      "tags": [
+        "bathroom",
+        "washroom",
+        "restroom",
+        "door"
+      ],
+      "description": "North and east corridor doors serving the attached & common baths.",
+      "station": "bedroom.corridor"
+    },
+    {
+      "id": "poi-bedroom-clock",
+      "title": "Bedroom Wall Clock",
+      "category": "decor",
+      "roomId": "bedroom",
+      "x": 1.92,
+      "y": 1.85,
+      "z": -0.35,
+      "tags": [
+        "clock",
+        "wall",
+        "west"
+      ],
+      "description": "Minimal round wall clock on the shared west partition wall.",
+      "station": "bedroom.entry"
+    },
+    {
+      "id": "poi-lounge-chair",
+      "title": "Lounge Reading Chair",
+      "category": "furniture",
+      "roomId": "bedroom",
+      "x": 2.25,
+      "y": 0.65,
+      "z": -0.35,
+      "tags": [
+        "chair",
+        "armchair",
+        "reading"
+      ],
+      "description": "Dark cushioned accent chair opposite the foot of the bed.",
+      "station": "bedroom.entry"
+    },
+    {
+      "id": "poi-wardrobe",
+      "title": "Full-Height Wooden Wardrobe",
+      "category": "furniture",
+      "roomId": "bedroom",
+      "x": 3.05,
+      "y": 1.25,
+      "z": -2.15,
+      "tags": [
+        "wardrobe",
+        "closet",
+        "storage",
+        "cupboard"
+      ],
+      "description": "Two-tone oak and espresso fitted wardrobe on the south wall.",
+      "station": "bedroom.centre"
+    },
+    {
+      "id": "poi-bedroom-window",
+      "title": "Bedroom Window & AC",
+      "category": "architecture",
+      "roomId": "bedroom",
+      "x": 4.35,
+      "y": 1.35,
+      "z": -1.95,
+      "tags": [
+        "window",
+        "ac",
+        "curtain",
+        "south"
+      ],
+      "description": "Curtained south window with built-in window air conditioner.",
+      "station": "bedroom.centre"
+    },
+    {
+      "id": "poi-dressing-mirror",
+      "title": "Dressing Mirror & Shelf",
+      "category": "decor",
+      "roomId": "bedroom",
+      "x": 4.65,
+      "y": 1.4,
+      "z": -1.25,
+      "tags": [
+        "mirror",
+        "vanity",
+        "dressing"
+      ],
+      "description": "Tall wooden wall mirror and bedside floating ledge.",
+      "station": "bedroom.bed"
+    },
+    {
+      "id": "poi-queen-bed",
+      "title": "Queen Bed",
+      "category": "furniture",
+      "roomId": "bedroom",
+      "x": 4.33,
+      "y": 0.65,
+      "z": -0.35,
+      "tags": [
+        "bed",
+        "mattress",
+        "sleep",
+        "bedroom"
+      ],
+      "description": "Queen platform bed with wood headboard and geometric bedspread.",
+      "station": "bedroom.bed"
+    },
+    {
+      "id": "poi-study-desk",
+      "title": "Floating Study Desk",
+      "category": "furniture",
+      "roomId": "bedroom",
+      "x": 3.8,
+      "y": 1.05,
+      "z": 0.9,
+      "tags": [
+        "desk",
+        "study",
+        "work",
+        "cabinet",
+        "table"
+      ],
+      "description": "Wall-mounted study tabletop with overhead wood storage cabinet.",
+      "station": "bedroom.bed"
+    }
+  ]
+}

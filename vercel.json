@@ -7,6 +7,7 @@
     { "source": "/index.html", "destination": "/viewer/model.html" },
     { "source": "/viewer", "destination": "/viewer/model.html" },
     { "source": "/pano", "destination": "/viewer/pano.html" },
+    { "source": "/tour", "destination": "/viewer/pano.html" },
     { "source": "/viewer/pano", "destination": "/viewer/pano.html" }
   ],
   "headers": [

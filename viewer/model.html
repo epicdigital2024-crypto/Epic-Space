@@ -426,6 +426,27 @@
       color: #fff;
     }
 
+    .btn-search {
+      border-color: rgba(255, 212, 121, 0.45) !important;
+      color: #ffd479 !important;
+      background: rgba(255, 212, 121, 0.12) !important;
+    }
+    #model-poi-pins {
+      position: fixed; inset: 0; pointer-events: none; z-index: 750;
+    }
+    .m-poi-pin {
+      position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(8, 12, 20, 0.84); border: 1px solid rgba(255, 212, 121, 0.50);
+      color: #f8fafc; border-radius: 10px; padding: 4px 8px; font: 600 11px system-ui, sans-serif;
+      white-space: nowrap; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .m-poi-pin:hover { border-color: #ffd479; transform: translate(-50%, -105%) scale(1.04); }
+    .m-poi-pin.portal { border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; }
+    .m-poi-pin .m-dist { font: 600 10px ui-monospace, monospace; color: #ffd479; }
+    .m-poi-pin.portal .m-dist { color: #34d399; }
+
     @media (prefers-reduced-motion: reduce) {
       *, #info-panel, button, #minimap-card, #hud, #walk-blocker, #sop-modal-content {
         transition: none !important;
@@ -445,32 +466,37 @@
 <body>
   <!-- Canvas Viewport -->
   <div id="canvas-container"></div>
+  <div id="model-poi-pins"></div>
 
   <!-- 360° Stitched Equirectangular Panorama Station Bar -->
   <div id="pano-stations-bar">
     <div style="font-size: 11px; font-weight: 700; color: #ffd479; padding: 0 8px; display: flex; align-items: center; gap: 5px;">
       <span>📸</span> 360° PANO
     </div>
-    <button class="station-btn active" data-spot="centre" onclick="selectPanoStation('centre')">1 · Centre</button>
-    <button class="station-btn" data-spot="front_middle" onclick="selectPanoStation('front_middle')">2 · Sofa Lounge</button>
-    <button class="station-btn" data-spot="front_left" onclick="selectPanoStation('front_left')">3 · Foyer</button>
-    <button class="station-btn" data-spot="front_right" onclick="selectPanoStation('front_right')">4 · Window</button>
-    <button class="station-btn" data-spot="back_middle" onclick="selectPanoStation('back_middle')">5 · Dining</button>
-    <button class="station-btn" data-spot="back_left" onclick="selectPanoStation('back_left')">6 · Kitchen</button>
-    <button class="station-btn" data-spot="back_right" onclick="selectPanoStation('back_right')">7 · Hallway</button>
-    <a href="/viewer/pano.html" target="_blank" class="station-link-btn" title="Open full dedicated immersive 360 viewer in new tab">↗ Standalone Tour</a>
+    <button class="station-btn active" data-spot="centre" onclick="selectPanoStation('centre')">L1 · Centre</button>
+    <button class="station-btn" data-spot="front_middle" onclick="selectPanoStation('front_middle')">L2 · Nook</button>
+    <button class="station-btn" data-spot="front_left" onclick="selectPanoStation('front_left')">L3 · Foyer</button>
+    <button class="station-btn" data-spot="front_right" onclick="selectPanoStation('front_right')">L4 · Mural</button>
+    <button class="station-btn" data-spot="back_middle" onclick="selectPanoStation('back_middle')">L5 · Curtains</button>
+    <button class="station-btn" data-spot="back_left" onclick="selectPanoStation('back_left')">L6 · Sofa</button>
+    <button class="station-btn" data-spot="back_right" onclick="selectPanoStation('back_right')">L7 · TV</button>
+    <button class="station-btn" data-spot="kitchen.cooktop" onclick="selectPanoStation('kitchen.cooktop')">K · Cooktop</button>
+    <button class="station-btn" data-spot="kitchen.centre" onclick="selectPanoStation('kitchen.centre')">K · Sink</button>
+    <button class="station-btn" data-spot="bedroom.hallway" onclick="selectPanoStation('bedroom.hallway')">B · Hallway</button>
+    <button class="station-btn" data-spot="bedroom.bed" onclick="selectPanoStation('bedroom.bed')">B · Bed</button>
+    <a id="tour-deep-link" href="/viewer/pano.html?room=living&station=living.centre" class="station-link-btn" title="Open full 17-station 360 tour with POI tagging & AR">↗ 17-Station Tour</a>
     <button class="station-exit-btn" onclick="setViewMode('walk')" title="Exit 360 photo and return to 3D walking mode">✕ Exit Pano</button>
   </div>
 
   <!-- FPS Reticle Crosshair -->
   <div id="crosshair"></div>
 
-  <!-- Blocker Card for Entering FPS PointerLock -->
+  <!-- Blocker Card for Entering FPS PointerLock or Drag-Look Walk -->
   <div id="walk-blocker" onclick="engagePointerLock()">
     <div class="instructions-card">
-      <h3>🚶 Spatial Walkthrough</h3>
+      <h3>🚶 Multi-Room 3D Walkthrough</h3>
       <p style="color: var(--text-secondary); font-size: 13.5px; margin: 4px 0 16px 0;">
-        Click anywhere to engage fluid first-person perspective navigation.
+        Walk seamlessly across <b>Living Room</b>, <b>Kitchen</b>, and <b>Bedroom Suite</b> at 1.50 m eye level.
       </p>
       <div class="keys-guide">
         <div><span class="key-badge">W / ↑</span> Move Forward</div>
@@ -478,12 +504,15 @@
         <div><span class="key-badge">A / ←</span> Strafe Left</div>
         <div><span class="key-badge">D / →</span> Strafe Right</div>
         <div><span class="key-badge">Shift</span> Sprint Movement</div>
-        <div><span class="key-badge">Mouse</span> Fluid Camera Look</div>
-        <div><span class="key-badge">ESC</span> Release Mouse / Menu</div>
-        <div><span class="key-badge">Height</span> Eye Datum 1.50 m</div>
+        <div><span class="key-badge">Mouse</span> Look Around</div>
+        <div><span class="key-badge">ESC</span> Pause / Free Cursor</div>
+        <div><span class="key-badge">Ctrl+K</span> Search Rooms &amp; POIs</div>
       </div>
-      <button class="active" style="width: 100%; justify-content: center; padding: 12px; font-size: 13.5px; border-radius: var(--radius-pill); margin-top: 10px;">
-        ▶ Start Roaming Experience
+      <button type="button" class="active" style="width: 100%; justify-content: center; padding: 12px; font-size: 13.5px; border-radius: var(--radius-pill); margin-top: 10px;">
+        ▶ Start Roaming (Mouse Lock)
+      </button>
+      <button type="button" onclick="event.stopPropagation(); engageDragWalk()" style="width: 100%; justify-content: center; padding: 10px; font-size: 12.5px; border-radius: var(--radius-pill); margin-top: 8px; background: rgba(255,255,255,.07);">
+        🖱 Walk with Drag-Look (Keep Cursor Visible)
       </button>
     </div>
   </div>
@@ -493,7 +522,7 @@
     <div class="panel-header">
       <div class="brand-title-wrap">
         <h2>✦ Epic Space</h2>
-        <span class="brand-subtitle">Living Room · 3D Spatial Walkthrough</span>
+        <span class="brand-subtitle">3-Room Walkable 3D Twin · Living · Kitchen · Bedroom</span>
       </div>
       <button class="btn-sop" onclick="openSOPModal()">📋 Project Specs</button>
     </div>
@@ -515,21 +544,34 @@
       <button id="mode-tour" onclick="setViewMode('tour')">📸 360° Pano</button>
     </div>
 
+    <div class="section-title">Apartment Rooms (Walkable 3D)</div>
+    <div class="btn-group">
+      <button id="room-btn-living" class="hotspot-btn active" onclick="teleportToRoom('living')">Living 3D</button>
+      <button id="room-btn-kitchen" class="hotspot-btn" onclick="teleportToRoom('kitchen')">Kitchen 3D</button>
+      <button id="room-btn-bedroom" class="hotspot-btn" onclick="teleportToRoom('bedroom')">Bedroom 3D</button>
+      <button class="hotspot-btn" onclick="goToPanoTour()">360° Path · AR</button>
+      <button id="btn-model-search" class="btn-search">⌕ Search (Ctrl+K)</button>
+    </div>
+
     <div class="section-title">Spatial Teleport Stations</div>
     <div class="btn-group">
-      <button class="hotspot-btn" onclick="teleportToSpot('centre')">Center</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('front_middle')">Sofa Lounge</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('front_left')">Entrance Foyer</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('front_right')">South Curtains</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('back_middle')">Dining Alcove</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('back_left')">Kitchen Passage</button>
-      <button class="hotspot-btn" onclick="teleportToSpot('back_right')">Hallway Corridor</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('centre')">L1 · Centre</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('front_middle')">L2 · Dining &amp; Nook</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('front_left')">L3 · Foyer</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('back_left')">L6 · Sofa</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('back_right')">L7 · TV Corner</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('kitchen.cooktop')">K2 · Kitchen Cooktop</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('kitchen.centre')">K4 · Kitchen Sink</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('bedroom.hallway')">B2 · Corridor Door</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('bedroom.centre')">B5 · Bedroom</button>
+      <button class="hotspot-btn" onclick="teleportToSpot('bedroom.bed')">B6 · Queen Bed</button>
     </div>
 
     <div class="section-title">Tools & Overlays</div>
     <div class="btn-group">
       <button id="btn-grid" class="active" onclick="toggleFloorGrid()">1m Grid: ON</button>
       <button id="btn-cube" class="active" onclick="toggleCube()">1m Cube: ON</button>
+      <button id="btn-poi-pins" class="active" onclick="togglePoiPins()">POI Pins: ON</button>
       <button onclick="resetPlayerPos()">🔄 Reset Position</button>
     </div>
   </div>
@@ -580,6 +622,16 @@
     import * as THREE from 'three';
     import { GLTFLoader } from './js/GLTFLoader.js';
     import { OrbitControls } from './js/OrbitControls.js';
+    import { createSpatialIndex, findNearestStation, mergePois, stationBgRotY, yawPitchFromDir } from './js/namma-nav.js';
+    import { createSearchUI } from './js/search-ui.js';
+
+    const urlParams = new URLSearchParams(location.search);
+    const poiPinsLayer = document.getElementById('model-poi-pins');
+    let spatialIndex = null;
+    let modelPois = [];
+    let showPoiPins = true;
+    let searchUI = null;
+    window.__epicSearchOpen = () => Boolean(searchUI && searchUI.isOpen());
 
     const container = document.getElementById('canvas-container');
     const badge = document.getElementById('status-badge');
@@ -645,10 +697,10 @@
     dirLight1.shadow.mapSize.height = 2048;
     dirLight1.shadow.camera.near = 0.5;
     dirLight1.shadow.camera.far = 20;
-    dirLight1.shadow.camera.left = -4;
-    dirLight1.shadow.camera.right = 4;
-    dirLight1.shadow.camera.top = 5;
-    dirLight1.shadow.camera.bottom = -5;
+    dirLight1.shadow.camera.left = -4.5;
+    dirLight1.shadow.camera.right = 6.5;
+    dirLight1.shadow.camera.top = 6.5;
+    dirLight1.shadow.camera.bottom = -4;
     dirLight1.shadow.bias = -0.0004;
     scene.add(dirLight1);
 
@@ -673,9 +725,22 @@
     coveLight4.position.set(1.0, 2.50, -0.2);
     scene.add(coveLight4);
 
+    // Kitchen, Corridor & Master Bedroom Interior Lights
+    const kitchenLight = new THREE.PointLight(0xfff4e0, 1.50, 10, 1.15);
+    kitchenLight.position.set(-0.20, 2.38, 3.95);
+    scene.add(kitchenLight);
+
+    const corridorLight = new THREE.PointLight(0xffe8c6, 1.05, 7, 1.2);
+    corridorLight.position.set(2.85, 2.38, 1.40);
+    scene.add(corridorLight);
+
+    const bedroomLight = new THREE.PointLight(0xeef6ff, 1.45, 10, 1.15);
+    bedroomLight.position.set(3.40, 2.38, -0.55);
+    scene.add(bedroomLight);
+
     // 3. Calibration Overlays
-    const gridHelper = new THREE.GridHelper(10, 10, 0x58a6ff, 0x252c36);
-    gridHelper.position.y = 0.0;
+    const gridHelper = new THREE.GridHelper(14, 14, 0x58a6ff, 0x252c36);
+    gridHelper.position.set(1.5, 0.0, 1.0);
     scene.add(gridHelper);
 
     const axesHelper = new THREE.AxesHelper(1.2);
@@ -692,15 +757,25 @@
     cubeLine.position.set(0, 0.5, 0);
     scene.add(cubeLine);
 
-    // 4. Panorama Hotspots & Station Positions (SfM Calibrated Metric Ground-Truth)
+    // 4. Panorama Hotspots & Station Positions across all 3 Rooms
     const spotsData = {
-      'centre':       { x:  0.19, y: 1.50, z:  0.20, yaw_rad:  2.8491, file: 'centre.jpg', name: 'Centre' },
-      'front_middle': { x: -0.13, y: 1.50, z:  1.53, yaw_rad:  2.8581, file: 'front_middle.jpg', name: 'Front Middle' },
-      'front_left':   { x: -1.60, y: 1.50, z:  1.54, yaw_rad:  1.5017, file: 'front_left.jpg', name: 'Front Left' },
-      'front_right':  { x:  0.90, y: 1.50, z:  2.00, yaw_rad: -1.9227, file: 'front_right.jpg', name: 'Front Right' },
-      'back_middle':  { x: -0.13, y: 1.50, z: -1.94, yaw_rad: -0.3641, file: 'back_middle.jpg', name: 'Back Middle' },
-      'back_left':    { x: -0.55, y: 1.50, z: -1.87, yaw_rad:  1.1641, file: 'back_left.jpg', name: 'Back Left' },
-      'back_right':   { x:  1.31, y: 1.50, z: -1.47, yaw_rad: -1.1476, file: 'back_right.jpg', name: 'Back Right' }
+      'centre':          { roomId: 'living',  x:  0.19, y: 1.50, z:  0.20, yaw_rad:  2.8491, bg_rot_y: -1.8076, panoPath: '/viewer/panos/centre.jpg',            name: 'Centre' },
+      'front_middle':    { roomId: 'living',  x: -0.13, y: 1.50, z:  1.53, yaw_rad:  2.8581, bg_rot_y:  1.2949, panoPath: '/viewer/panos/front_middle.jpg',      name: 'Dining & Nook' },
+      'front_left':      { roomId: 'living',  x: -1.60, y: 1.50, z:  1.54, yaw_rad:  1.5017, bg_rot_y:  1.3278, panoPath: '/viewer/panos/front_left.jpg',        name: 'Entrance Foyer' },
+      'front_right':     { roomId: 'living',  x:  0.90, y: 1.50, z:  2.00, yaw_rad: -1.9227, bg_rot_y: -1.9740, panoPath: '/viewer/panos/front_right.jpg',       name: 'Mural & Screen' },
+      'back_middle':     { roomId: 'living',  x: -0.13, y: 1.50, z: -1.94, yaw_rad: -0.3641, bg_rot_y:  1.6498, panoPath: '/viewer/panos/back_middle.jpg',       name: 'Window Curtains' },
+      'back_left':       { roomId: 'living',  x: -0.55, y: 1.50, z: -1.87, yaw_rad:  1.1641, bg_rot_y: -1.9324, panoPath: '/viewer/panos/back_left.jpg',         name: 'Sofa Lounge' },
+      'back_right':      { roomId: 'living',  x:  1.31, y: 1.50, z: -1.47, yaw_rad: -1.1476, bg_rot_y:  1.1522, panoPath: '/viewer/panos/back_right.jpg',        name: 'TV Corner' },
+      'kitchen.nook':    { roomId: 'kitchen', x: -0.64, y: 1.50, z:  1.78, yaw_rad:  3.0400, bg_rot_y: -1.8034, panoPath: '/viewer/panos/kitchen/nook.jpg',      name: 'Kitchen Portal' },
+      'kitchen.cooktop': { roomId: 'kitchen', x: -0.77, y: 1.50, z:  3.98, yaw_rad:  3.0000, bg_rot_y: -0.0822, panoPath: '/viewer/panos/kitchen/cooktop.jpg',   name: 'Kitchen Cooktop' },
+      'kitchen.appliance':{ roomId:'kitchen', x: -1.39, y: 1.50, z:  4.01, yaw_rad:  1.7500, bg_rot_y: -0.1412, panoPath: '/viewer/panos/kitchen/appliance.jpg', name: 'Oven & Fridge' },
+      'kitchen.centre':  { roomId: 'kitchen', x:  0.29, y: 1.50, z:  3.89, yaw_rad: -0.6500, bg_rot_y:  3.0368, panoPath: '/viewer/panos/kitchen/centre.jpg',    name: 'Kitchen Sink & East' },
+      'bedroom.portal':  { roomId: 'bedroom', x:  0.22, y: 1.50, z:  0.78, yaw_rad: -1.6500, bg_rot_y: -0.1526, panoPath: '/viewer/panos/bedroom/portal.jpg',    name: 'Hallway Curtain' },
+      'bedroom.hallway': { roomId: 'bedroom', x:  2.42, y: 1.50, z:  1.36, yaw_rad: -0.0500, bg_rot_y:  1.3451, panoPath: '/viewer/panos/bedroom/hallway.jpg',   name: 'Bedroom Door' },
+      'bedroom.corridor':{ roomId: 'bedroom', x:  3.08, y: 1.50, z:  1.42, yaw_rad: -1.6500, bg_rot_y: -0.2093, panoPath: '/viewer/panos/bedroom/corridor.jpg',  name: 'Service Corridor' },
+      'bedroom.entry':   { roomId: 'bedroom', x:  2.38, y: 1.50, z:  0.35, yaw_rad: -0.3500, bg_rot_y:  1.4989, panoPath: '/viewer/panos/bedroom/entry.jpg',     name: 'Bedroom Entry' },
+      'bedroom.centre':  { roomId: 'bedroom', x:  2.78, y: 1.50, z: -1.18, yaw_rad: -0.8500, bg_rot_y: -0.8389, panoPath: '/viewer/panos/bedroom/centre.jpg',    name: 'Bedroom Centre' },
+      'bedroom.bed':     { roomId: 'bedroom', x:  3.25, y: 1.50, z: -0.35, yaw_rad:  0.8500, bg_rot_y: -1.7231, panoPath: '/viewer/panos/bedroom/bed.jpg',       name: 'Beside Queen Bed' }
     };
 
     const hotspotsGroup = new THREE.Group();
@@ -708,44 +783,34 @@
     ringGeo.rotateX(-Math.PI / 2);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0x58a6ff, side: THREE.DoubleSide });
 
-    for (const [key, data] of Object.entries(spotsData)) {
-      const ring = new THREE.Mesh(ringGeo, ringMat.clone());
-      ring.position.set(data.x, 0.02, data.z);
-      ring.userData = { spotKey: key };
-      hotspotsGroup.add(ring);
+    function rebuildHotspotRings() {
+      while (hotspotsGroup.children.length) {
+        const child = hotspotsGroup.children.pop();
+        if (child.material && child.material !== ringMat) child.material.dispose();
+      }
+      for (const [key, data] of Object.entries(spotsData)) {
+        const ring = new THREE.Mesh(ringGeo, ringMat.clone());
+        ring.position.set(data.x, 0.02, data.z);
+        ring.userData = { spotKey: key };
+        hotspotsGroup.add(ring);
+      }
     }
+    rebuildHotspotRings();
     scene.add(hotspotsGroup);
 
-    // 5. 360° Photorealistic Panorama Sphere (BackSide for interior viewing)
-    const sphereGeo = new THREE.SphereGeometry(45, 60, 40);
-    const sphereMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, visible: false });
-    const panoSphere = new THREE.Mesh(sphereGeo, sphereMat);
-    scene.add(panoSphere);
-
     const textureLoader = new THREE.TextureLoader();
-    const loadedTextures = {};
+    const MAX_CACHED_PANOS = 5;
+    const loadedTextures = new Map();
 
-    function loadPanoTexture(spotKey, callback) {
-      if (loadedTextures[spotKey]) {
-        callback(loadedTextures[spotKey]);
-        return;
+    function cachePanoTexture(spotKey, tex) {
+      if (loadedTextures.has(spotKey)) loadedTextures.delete(spotKey);
+      loadedTextures.set(spotKey, tex);
+      while (loadedTextures.size > MAX_CACHED_PANOS) {
+        const oldestKey = loadedTextures.keys().next().value;
+        const oldTex = loadedTextures.get(oldestKey);
+        loadedTextures.delete(oldestKey);
+        if (oldTex && scene.background !== oldTex) oldTex.dispose();
       }
-      const data = spotsData[spotKey];
-      badge.className = 'badge warning';
-      badge.innerHTML = `LOADING 360° PHOTO (${data.name})...`;
-      textureLoader.load(
-        `/viewer/panos/${data.file}`,
-        (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.minFilter = THREE.LinearFilter;
-          loadedTextures[spotKey] = tex;
-          badge.className = 'badge success';
-          badge.innerText = `WALKTHROUGH: ${data.name.toUpperCase()}`;
-          callback(tex);
-        },
-        undefined,
-        (err) => console.error('Failed to load pano texture:', err)
-      );
     }
 
     // 6. Load Architectural Phototextured 3D Model (.glb)
@@ -886,94 +951,105 @@
     const direction = new THREE.Vector3();
     let clock = new THREE.Clock();
 
-    // Wall & Obstacle AABB Collision Boundaries
-    const ROOM_BOUNDS = {
-      xMin: -1.65,
-      xMax:  1.65,
-      zMin: -2.05,
-      zMax:  2.35
-    };
-
-    // Interior Furniture Collision Obstacles (with player radius margin)
-    const OBSTACLES = [
-      // Sectional Sofa Chaise return (South side near window)
-      { xMin: -1.82, xMax: -0.28, zMin: -1.68, zMax: -0.88 },
-      // Sectional Sofa Main 3-seater section & North Armrest (Middle & North)
-      { xMin: -1.82, xMax: -0.85, zMin: -0.92, zMax: 0.60 },
-      // Foyer Partition Screen & Shoe Bench
-      { xMin: -1.85, xMax: -0.98, zMin: 0.55, zMax: 0.85 },
-      // Coffee Table (in L-nook in front of main seating)
-      { xMin: -0.85, xMax: -0.25, zMin: -0.72, zMax: 0.28 },
-      // Media Console (East wall)
-      { xMin:  1.45, xMax:  1.85, zMin: -1.50, zMax: 0.50 },
-      // Room Divider Screen & Coastal Mural (North-East wall, X: 0.85 to 1.85, Z: 2.38 to 2.55)
-      { xMin:  0.85, xMax:  1.85, zMin: 2.38, zMax: 2.55 },
-      // Breakfast Nook Counter (North wall, X: -0.15 to 0.75, Z: 2.15 to 2.55)
-      { xMin: -0.15, xMax:  0.75, zMin: 2.15, zMax: 2.55 }
+    // Connected Walkable Regions across Living Room, Kitchen & Bedroom Suite (1.50m player eye clearance)
+    const WALKABLE_ZONES = [
+      { id: 'living',          xMin: -1.68, xMax:  1.68, zMin: -2.08, zMax:  2.38 },
+      { id: 'kitchen_arch',    xMin: -1.32, xMax: -0.58, zMin:  2.28, zMax:  2.76 },
+      { id: 'kitchen',         xMin: -2.22, xMax:  1.52, zMin:  2.62, zMax:  5.15 },
+      { id: 'hallway_curtain', xMin:  1.58, xMax:  2.00, zMin:  1.08, zMax:  1.72 },
+      { id: 'corridor',        xMin:  1.85, xMax:  3.82, zMin:  1.08, zMax:  1.72 },
+      { id: 'bedroom_door',    xMin:  2.14, xMax:  2.76, zMin:  0.76, zMax:  1.18 },
+      { id: 'bedroom',         xMin:  1.98, xMax:  4.82, zMin: -2.12, zMax:  0.80 }
     ];
+
+    // Interior Furniture & Cabinet Obstacles across all 3 Rooms (with player clearance margin)
+    const OBSTACLES = [
+      // Living Room Furniture
+      { xMin: -1.82, xMax: -0.28, zMin: -1.68, zMax: -0.88 },
+      { xMin: -1.82, xMax: -0.85, zMin: -0.92, zMax:  0.60 },
+      { xMin: -1.85, xMax: -0.98, zMin:  0.55, zMax:  0.85 },
+      { xMin: -0.85, xMax: -0.25, zMin: -0.72, zMax:  0.28 },
+      { xMin:  1.45, xMax:  1.85, zMin: -1.50, zMax:  0.50 },
+      { xMin:  0.85, xMax:  1.85, zMin:  2.35, zMax:  2.55 },
+      { xMin: -0.15, xMax:  0.75, zMin:  2.15, zMax:  2.55 },
+      // Kitchen Appliances & Counters (X: -2.35..1.65, Z: 2.62..5.28)
+      { xMin: -2.35, xMax: -1.62, zMin:  2.62, zMax:  3.44 }, // Fridge (West South)
+      { xMin: -2.35, xMax: -1.62, zMin:  3.95, zMax:  4.72 }, // Wall Oven Tower (West North)
+      { xMin: -2.35, xMax:  1.30, zMin:  4.54, zMax:  5.28 }, // North Cooktop & Prep Sink Counter
+      { xMin: -0.32, xMax:  1.65, zMin:  2.62, zMax:  3.34 }, // South Blind & Main Sink Service Counter
+      // Bedroom Suite Furniture & Open Door Leaf
+      { xMin:  1.90, xMax:  2.13, zMin:  0.16, zMax:  0.95 }, // Swung-open wood door leaf
+      { xMin:  1.88, xMax:  2.56, zMin: -0.74, zMax: -0.02 }, // Lounge chair
+      { xMin:  1.94, xMax:  3.54, zMin: -2.25, zMax: -1.56 }, // Wardrobe
+      { xMin:  3.44, xMax:  4.95, zMin: -1.32, zMax:  0.12 }, // Queen Bed
+      { xMin:  3.46, xMax:  4.52, zMin:  0.42, zMax:  0.95 }  // Floating study desk
+    ];
+
+    const lastWalkPos = new THREE.Vector3(0.19, EYE_HEIGHT, 0.20);
+    const lastWalkEuler = new THREE.Euler(0, 2.8491, 0, 'YXZ');
 
     function isInsideObstacles(x, z) {
       for (const obs of OBSTACLES) {
-        if (x >= obs.xMin && x <= obs.xMax && z >= obs.zMin && z <= obs.zMax) {
-          return true;
-        }
+        if (x >= obs.xMin && x <= obs.xMax && z >= obs.zMin && z <= obs.zMax) return true;
       }
       return false;
     }
 
+    function isWalkable(x, z) {
+      let inRoom = false;
+      for (const r of WALKABLE_ZONES) {
+        if (x >= r.xMin && x <= r.xMax && z >= r.zMin && z <= r.zMax) {
+          inRoom = true;
+          break;
+        }
+      }
+      return inRoom && !isInsideObstacles(x, z);
+    }
+
+    function getRoomAt(x, z) {
+      if (z > 2.55) return 'kitchen';
+      if (x > 1.85) return 'bedroom';
+      return 'living';
+    }
+
     function applyAABBCollision(currentPos, nextX, nextZ) {
-      // Check if navigating into North hallway corridor (X in [0.05, 0.80m], Z in [2.30, 3.65m])
-      const inHallway = (nextX >= 0.05 && nextX <= 0.80 && nextZ > 2.30 && nextZ <= 3.65);
-      // Check if navigating into Kitchen walkthrough corridor (X in [-1.35, -0.55m], Z in [2.30, 3.65m])
-      const inKitchen = (nextX >= -1.35 && nextX <= -0.55 && nextZ > 2.30 && nextZ <= 3.65);
-      let clampedX, clampedZ;
-      if (inHallway) {
-        clampedX = Math.max(0.08, Math.min(0.77, nextX));
-        clampedZ = Math.max(2.30, Math.min(3.60, nextZ));
-        return { x: clampedX, z: clampedZ };
-      } else if (inKitchen) {
-        // West passage wall at -1.45, East kitchen counter at -0.80
-        clampedX = Math.max(-1.32, Math.min(-0.88, nextX));
-        clampedZ = Math.max(2.30, Math.min(3.55, nextZ));
-        return { x: clampedX, z: clampedZ };
-      } else {
-        // Living room bounds
-        clampedX = Math.max(ROOM_BOUNDS.xMin, Math.min(ROOM_BOUNDS.xMax, nextX));
-        clampedZ = Math.max(ROOM_BOUNDS.zMin, Math.min(ROOM_BOUNDS.zMax, nextZ));
+      if (isWalkable(nextX, nextZ)) return { x: nextX, z: nextZ };
+      const canX = isWalkable(nextX, currentPos.z);
+      const canZ = isWalkable(currentPos.x, nextZ);
+      if (canX && !canZ) return { x: nextX, z: currentPos.z };
+      if (canZ && !canX) return { x: currentPos.x, z: nextZ };
+      if (canX && canZ) {
+        return Math.abs(nextX - currentPos.x) >= Math.abs(nextZ - currentPos.z)
+          ? { x: nextX, z: currentPos.z }
+          : { x: currentPos.x, z: nextZ };
       }
-
-      // 2. Try direct full movement
-      if (!isInsideObstacles(clampedX, clampedZ)) {
-        return { x: clampedX, z: clampedZ };
-      }
-
-      // 3. Axis-separated sliding: try moving along X only
-      const canMoveX = !isInsideObstacles(clampedX, currentPos.z);
-      // 4. Axis-separated sliding: try moving along Z only
-      const canMoveZ = !isInsideObstacles(currentPos.x, clampedZ);
-
-      if (canMoveX && !canMoveZ) {
-        return { x: clampedX, z: currentPos.z };
-      }
-      if (canMoveZ && !canMoveX) {
-        return { x: currentPos.x, z: clampedZ };
-      }
-      if (canMoveX && canMoveZ) {
-        const dx = Math.abs(clampedX - currentPos.x);
-        const dz = Math.abs(clampedZ - currentPos.z);
-        return dx >= dz ? { x: clampedX, z: currentPos.z } : { x: currentPos.x, z: clampedZ };
-      }
-
-      // Both blocked: return current position
       return { x: currentPos.x, z: currentPos.z };
     }
     window.applyAABBCollision = applyAABBCollision;
+    window.isWalkable = isWalkable;
+    window.getRoomAt = getRoomAt;
     window.OBSTACLES = OBSTACLES;
 
-    // PointerLock event handlers
-    window.engagePointerLock = function() {
-      renderer.domElement.requestPointerLock();
+    window.engageDragWalk = function() {
+      walkBlocker.style.display = 'none';
+      crosshair.style.display = 'none';
+      badge.className = 'badge success';
+      badge.innerText = 'WALK ACTIVE (WASD + DRAG LOOK)';
     };
+
+    // PointerLock event handlers with graceful drag-look fallback
+    window.engagePointerLock = function() {
+      try {
+        const res = renderer.domElement.requestPointerLock();
+        if (res && typeof res.catch === 'function') res.catch(() => window.engageDragWalk());
+      } catch {
+        window.engageDragWalk();
+      }
+    };
+
+    document.addEventListener('pointerlockerror', () => {
+      if (activeMode === 'walk') window.engageDragWalk();
+    });
 
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === renderer.domElement) {
@@ -988,7 +1064,7 @@
         if (activeMode === 'walk') {
           walkBlocker.style.display = 'flex';
           badge.className = 'badge info';
-          badge.innerText = 'CLICK SCREEN TO RESUME WALK';
+          badge.innerText = 'CLICK TO LOCK MOUSE OR DRAG-LOOK';
         }
       }
     });
@@ -1003,6 +1079,8 @@
 
     // Keyboard handlers
     window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || window.__epicSearchOpen?.()) return;
       if (activeMode === 'tour') {
         const spotOrder = ['centre', 'front_middle', 'front_left', 'front_right', 'back_middle', 'back_left', 'back_right'];
         if (e.code === 'KeyP') {
@@ -1019,6 +1097,10 @@
           setViewMode('walk');
           return;
         }
+      }
+      if (activeMode === 'walk' && walkBlocker.style.display === 'flex' &&
+          ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
+        window.engageDragWalk();
       }
       switch (e.code) {
         case 'KeyW': case 'ArrowUp':    moveState.forward = true; break;
@@ -1105,45 +1187,38 @@
     const cinematicWaypoints = [
       {
         pos: new THREE.Vector3(0.0, 1.50, -0.20),
-        look: new THREE.Vector3(0.0, 1.45, 1.80),
-        title: "🏛️ Center Station: Living Room Architecture",
-        desc: "Polished Italian Breccia marble, 2.60m ceiling datum & dual ceiling fans",
-        duration: 5.0
+        look: new THREE.Vector3(0.0, 1.40, 2.20),
+        title: "🏛️ Center Station: Living Room Twin",
+        desc: "Polished Breccia marble, Breakfast Nook & open archway into Kitchen",
+        duration: 4.5
       },
       {
-        pos: new THREE.Vector3(0.40, 1.35, -0.40),
+        pos: new THREE.Vector3(0.35, 1.35, -0.45),
         look: new THREE.Vector3(-1.35, 0.70, -0.70),
-        title: "🛋️ Chocolate Velvet Sectional L-Sofa",
-        desc: "South chaise return, 4 embroidered lace mandalas & slotted coffee table",
-        duration: 6.0
-      },
-      {
-        pos: new THREE.Vector3(-0.45, 1.35, -0.35),
-        look: new THREE.Vector3(1.70, 1.30, -0.45),
-        title: "📺 Sony Bravia Entertainment Unit",
-        desc: "White mounting panel, backlit leaf jaali panel & floating walnut console",
-        duration: 5.5
-      },
-      {
-        pos: new THREE.Vector3(0.15, 1.40, 0.35),
-        look: new THREE.Vector3(1.50, 1.45, 1.50),
-        title: "🕰️ Corridor Transition: Vintage Station Clock",
-        desc: "Roman numeral station clock, pleated taupe curtain & screen with plush monkey",
-        duration: 6.5
-      },
-      {
-        pos: new THREE.Vector3(0.20, 1.35, 0.95),
-        look: new THREE.Vector3(0.35, 1.40, 2.50),
-        title: "🍽️ Breakfast Nook & Tuscan Fresco",
-        desc: "Rounded white counter shelf, Tuscan window mural & spotlight canopy",
-        duration: 5.5
-      },
-      {
-        pos: new THREE.Vector3(0.00, 1.15, 0.20),
-        look: new THREE.Vector3(0.00, 2.58, 0.20),
-        title: "✨ Dropped Gypsum False Ceiling",
-        desc: "Warm golden 2700K LED cove illumination, dual CNC lattice strips & spots",
+        title: "🛋️ Velvet Sectional L-Sofa & TV Console",
+        desc: "South chaise return, embroidered mandalas & slotted coffee table",
         duration: 5.0
+      },
+      {
+        pos: new THREE.Vector3(-0.70, 1.48, 3.65),
+        look: new THREE.Vector3(-0.45, 1.15, 4.96),
+        title: "🍳 Walkable 3D Kitchen Suite",
+        desc: "4-burner gas cooktop, angled chimney hood, stainless fridge, wall oven, blind & RO purifier",
+        duration: 5.5
+      },
+      {
+        pos: new THREE.Vector3(0.45, 1.45, 1.38),
+        look: new THREE.Vector3(2.90, 1.38, 1.38),
+        title: "🕰️ East Service Corridor & Station Clock",
+        desc: "Roman numeral station clock, breaker panel, washroom doors & open bedroom entry",
+        duration: 5.0
+      },
+      {
+        pos: new THREE.Vector3(2.60, 1.42, 0.45),
+        look: new THREE.Vector3(4.15, 0.75, -0.85),
+        title: "🛏️ Master Bedroom Suite",
+        desc: "Queen platform bed, two-tone wardrobe, study desk cabinet & curtained window AC",
+        duration: 5.5
       }
     ];
 
@@ -1178,7 +1253,6 @@
         walkBlocker.style.display = 'none';
         crosshair.style.display = 'none';
         orbitControls.enabled = false;
-        panoSphere.visible = false;
         if (solidMeshModel) solidMeshModel.visible = false;
         updateCeilingVisibility(false);
         hotspotsGroup.visible = false;
@@ -1192,6 +1266,7 @@
       } else {
         document.getElementById('pano-stations-bar')?.classList.remove('visible');
         scene.background = defaultBgColor;
+        scene.backgroundRotation.set(0, 0, 0);
         camera.fov = 65;
         camera.updateProjectionMatrix();
         if (solidMeshModel) solidMeshModel.visible = true;
@@ -1200,22 +1275,32 @@
         cubeLine.visible = true;
 
         if (mode === 'walk') {
-          panoSphere.visible = false;
           updateCeilingVisibility(true);
           hotspotsGroup.visible = true;
           orbitControls.enabled = false;
-          
-          // Reset to eye level 1.5m
-          camera.position.y = EYE_HEIGHT;
-          euler.setFromQuaternion(camera.quaternion);
+
+          // Ensure returning from Orbit/Floorplan never traps player outside walkable bounds
+          if (!isWalkable(camera.position.x, camera.position.z)) {
+            camera.position.copy(lastWalkPos);
+            euler.copy(lastWalkEuler);
+            camera.quaternion.setFromEuler(euler);
+          } else {
+            camera.position.y = EYE_HEIGHT;
+            euler.setFromQuaternion(camera.quaternion, 'YXZ');
+            euler.z = 0;
+            camera.quaternion.setFromEuler(euler);
+          }
           walkBlocker.style.display = 'flex';
           badge.className = 'badge success';
           badge.innerText = 'FIRST-PERSON WASD ROAM';
         } else if (mode === 'cinematic') {
+          if (isWalkable(camera.position.x, camera.position.z)) {
+            lastWalkPos.copy(camera.position);
+            lastWalkEuler.copy(euler);
+          }
           if (document.pointerLockElement) document.exitPointerLock();
           walkBlocker.style.display = 'none';
           crosshair.style.display = 'none';
-          panoSphere.visible = false;
           updateCeilingVisibility(true);
           hotspotsGroup.visible = false;
           orbitControls.enabled = false;
@@ -1225,46 +1310,66 @@
           const cap = document.getElementById('cinematic-caption');
           if (cap) cap.style.display = 'block';
         } else if (mode === 'model') {
+          if (isWalkable(camera.position.x, camera.position.z)) {
+            lastWalkPos.copy(camera.position);
+            lastWalkEuler.copy(euler);
+          }
           if (document.pointerLockElement) document.exitPointerLock();
           walkBlocker.style.display = 'none';
           crosshair.style.display = 'none';
-          panoSphere.visible = false;
           updateCeilingVisibility(false);
           hotspotsGroup.visible = true;
 
           orbitControls.enabled = true;
-          camera.position.set(2.8, 2.6, 3.8);
-          orbitControls.target.set(0.0, 1.0, 0.1);
+          camera.position.set(7.2, 6.0, 6.8);
+          orbitControls.target.set(0.3, 0.8, 1.1);
           orbitControls.update();
           badge.className = 'badge success';
-          badge.innerText = '3D ORBIT MODE';
+          badge.innerText = '3D ORBIT MODE (ALL 3 ROOMS)';
         } else if (mode === 'top') {
+          if (isWalkable(camera.position.x, camera.position.z)) {
+            lastWalkPos.copy(camera.position);
+            lastWalkEuler.copy(euler);
+          }
           if (document.pointerLockElement) document.exitPointerLock();
           walkBlocker.style.display = 'none';
           crosshair.style.display = 'none';
-          panoSphere.visible = false;
           updateCeilingVisibility(false);
           hotspotsGroup.visible = true;
 
           orbitControls.enabled = true;
-          camera.position.set(0.0, 6.0, 0.15);
-          orbitControls.target.set(0.0, 0.0, 0.15);
+          camera.position.set(0.3, 12.2, 1.3);
+          orbitControls.target.set(0.3, 0.0, 1.3);
           orbitControls.update();
           badge.className = 'badge info';
-          badge.innerText = 'TOP-DOWN FLOORPLAN (1M GRID)';
+          badge.innerText = 'TOP-DOWN 3-ROOM FLOORPLAN';
         }
       }
     };
+
+    function fullStationId(spotKey, roomHint = null) {
+      if (!spotKey) return 'living.centre';
+      if (spotKey.includes('.')) return spotKey;
+      const rId = spotsData[spotKey]?.roomId || roomHint || 'living';
+      return rId === 'living' ? `living.${spotKey}` : spotKey;
+    }
 
     window.selectPanoStation = function(spotKey) {
       const data = spotsData[spotKey];
       if (!data) return;
       currentPanoSpot = spotKey;
+      const roomId = data.roomId || 'living';
+      const fullStId = data.fullId || fullStationId(spotKey, roomId);
+      syncRoomButtons(roomId);
 
       // Update button highlights in floating bar
       document.querySelectorAll('#pano-stations-bar .station-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.spot === spotKey);
       });
+
+      // Update tour cross-link with current room & station
+      const dl = document.getElementById('tour-deep-link');
+      if (dl) dl.href = `/viewer/pano.html?room=${encodeURIComponent(roomId)}&station=${encodeURIComponent(fullStId)}`;
 
       // Position camera at exact SfM calibrated spot & orientation
       camera.position.set(data.x, data.y, data.z);
@@ -1274,31 +1379,67 @@
       badge.className = 'badge warning';
       badge.innerText = `LOADING 360° PANORAMA (${data.name.toUpperCase()})...`;
 
-      let tex = loadedTextures[spotKey];
+      const roomTag = roomId === 'kitchen' ? 'KITCHEN' : roomId === 'bedroom' ? 'BEDROOM' : 'LIVING';
+      const stationBadgeText = `360° ${roomTag} · ${data.name.toUpperCase()} (CALIBRATED SFM)`;
+      const tex = loadedTextures.get(spotKey);
       if (tex) {
+        cachePanoTexture(spotKey, tex);
         scene.background = tex;
+        scene.backgroundRotation.set(0, data.bg_rot_y || 0, 0);
         badge.className = 'badge success';
-        badge.innerText = `360° PANO STATION: ${data.name.toUpperCase()} (CALIBRATED SFM)`;
+        badge.innerText = stationBadgeText;
       } else {
         textureLoader.load(
-          `/viewer/panos/${data.file}`,
+          data.panoPath || `/viewer/panos/${data.file}`,
           (loadedTex) => {
             loadedTex.mapping = THREE.EquirectangularReflectionMapping;
             loadedTex.colorSpace = THREE.SRGBColorSpace;
             loadedTex.generateMipmaps = true;
             loadedTex.minFilter = THREE.LinearMipmapLinearFilter;
             loadedTex.magFilter = THREE.LinearFilter;
-            loadedTextures[spotKey] = loadedTex;
+            cachePanoTexture(spotKey, loadedTex);
             if (activeMode === 'tour' && currentPanoSpot === spotKey) {
               scene.background = loadedTex;
+              scene.backgroundRotation.set(0, data.bg_rot_y || 0, 0);
               badge.className = 'badge success';
-              badge.innerText = `360° PANO STATION: ${data.name.toUpperCase()} (CALIBRATED SFM)`;
+              badge.innerText = stationBadgeText;
             }
           },
           undefined,
           (err) => console.error('Failed to load pano texture:', err)
         );
       }
+    };
+
+    function syncRoomButtons(roomId) {
+      ['living', 'kitchen', 'bedroom'].forEach((rid) => {
+        document.getElementById(`room-btn-${rid}`)?.classList.toggle('active', rid === roomId);
+      });
+    }
+
+    window.teleportToRoom = function(roomId) {
+      const roomDefaults = {
+        living:  'centre',
+        kitchen: 'kitchen.cooktop',
+        bedroom: 'bedroom.centre'
+      };
+      syncRoomButtons(roomId);
+      if (activeMode === 'model') {
+        const targets = {
+          living:  { pos: [3.2, 3.2, 3.6], target: [0.0, 1.0, 0.1] },
+          kitchen: { pos: [-2.4, 4.2, 6.4], target: [-0.35, 1.0, 3.95] },
+          bedroom: { pos: [5.8, 3.8, -3.4], target: [3.4, 1.0, -0.5] }
+        }[roomId];
+        if (targets) {
+          camera.position.set(...targets.pos);
+          orbitControls.target.set(...targets.target);
+          orbitControls.update();
+        }
+        badge.className = 'badge success';
+        badge.innerText = `ORBITING: ${roomId.toUpperCase()}`;
+        return;
+      }
+      window.teleportToSpot(roomDefaults[roomId] || 'centre');
     };
 
     window.teleportToSpot = function(spotKey) {
@@ -1310,17 +1451,28 @@
         return;
       }
 
-      // Walk mode teleport: move player to spot at eye height and face station forward
-      camera.position.set(data.x, EYE_HEIGHT, data.z);
-      euler.set(0, data.yaw_rad, 0, 'YXZ');
-      camera.quaternion.setFromEuler(euler);
+      // Ensure Walk mode is active (fixing bug where OrbitControls overwrote camera on next frame)
+      if (activeMode !== 'walk') {
+        camera.position.set(data.x, EYE_HEIGHT, data.z);
+        euler.set(0, data.yaw_rad, 0, 'YXZ');
+        camera.quaternion.setFromEuler(euler);
+        lastWalkPos.copy(camera.position);
+        lastWalkEuler.copy(euler);
+        setViewMode('walk');
+      } else {
+        camera.position.set(data.x, EYE_HEIGHT, data.z);
+        euler.set(0, data.yaw_rad, 0, 'YXZ');
+        camera.quaternion.setFromEuler(euler);
+        lastWalkPos.copy(camera.position);
+        lastWalkEuler.copy(euler);
+      }
+      if (walkBlocker.style.display === 'flex' && !isPointerLocked) {
+        window.engageDragWalk();
+      }
+      currentPanoSpot = spotKey;
+      syncRoomButtons(data.roomId || getRoomAt(data.x, data.z));
       badge.className = 'badge success';
       badge.innerText = `TELEPORTED TO: ${data.name.toUpperCase()}`;
-    };
-
-    window.startWalkthrough = function(initialSpot = 'centre') {
-      setViewMode('tour');
-      selectPanoStation(initialSpot);
     };
 
     window.resetPlayerPos = function() {
@@ -1344,6 +1496,216 @@
       btn.innerText = `1m Cube: ${cubeLine.visible ? 'ON' : 'OFF'}`;
       btn.classList.toggle('active', cubeLine.visible);
     };
+
+    window.togglePoiPins = function() {
+      showPoiPins = !showPoiPins;
+      const btn = document.getElementById('btn-poi-pins');
+      if (btn) {
+        btn.innerText = `POI Pins: ${showPoiPins ? 'ON' : 'OFF'}`;
+        btn.classList.toggle('active', showPoiPins);
+      }
+      if (!showPoiPins && poiPinsLayer) poiPinsLayer.replaceChildren();
+    };
+
+    window.goToPanoTour = function(roomId = null, stationId = null, poiId = null) {
+      const targetUrl = new URL('/viewer/pano.html', location.origin);
+      const camRoom = getRoomAt(camera.position.x, camera.position.z);
+      let resolvedRoom = roomId;
+      let resolvedStation = stationId;
+
+      if (!resolvedStation) {
+        if (activeMode === 'tour' && spotsData[currentPanoSpot]) {
+          const cur = spotsData[currentPanoSpot];
+          if (!resolvedRoom || cur.roomId === resolvedRoom) {
+            resolvedRoom = cur.roomId;
+            resolvedStation = fullStationId(currentPanoSpot, cur.roomId);
+          }
+        }
+        if (!resolvedStation) {
+          resolvedRoom = resolvedRoom || camRoom || 'living';
+          if (spatialIndex?.stations) {
+            const near = findNearestStation(
+              { x: camera.position.x, z: camera.position.z },
+              resolvedRoom,
+              spatialIndex.stations,
+              false,
+              spatialIndex.walls
+            );
+            if (near) resolvedStation = near.id;
+          }
+          if (!resolvedStation && spotsData[currentPanoSpot]?.roomId === resolvedRoom) {
+            resolvedStation = fullStationId(currentPanoSpot, resolvedRoom);
+          }
+        }
+      } else if (!resolvedRoom) {
+        resolvedRoom = spatialIndex?.stations?.[resolvedStation]?.roomId
+          || spotsData[resolveSpotKey(resolvedStation)]?.roomId
+          || camRoom
+          || 'living';
+      }
+
+      targetUrl.searchParams.set('room', resolvedRoom || 'living');
+      if (resolvedStation) targetUrl.searchParams.set('station', resolvedStation);
+      if (poiId) targetUrl.searchParams.set('poi', poiId);
+      location.href = targetUrl.pathname + targetUrl.search;
+    };
+
+    function resolveSpotKey(stationId) {
+      if (!stationId) return 'centre';
+      const shortKey = stationId.startsWith('living.') ? stationId.slice(7) : stationId;
+      return spotsData[shortKey] ? shortKey : 'centre';
+    }
+
+    function focusPoiIn3D(poi) {
+      if (!poi) return;
+      const spotKey = resolveSpotKey(poi.station);
+      const st = spotsData[spotKey] || spotsData.centre;
+      currentPanoSpot = spotKey;
+      const { yaw, pitch } = yawPitchFromDir({ x: poi.x - st.x, y: poi.y - EYE_HEIGHT, z: poi.z - st.z });
+      if (activeMode === 'model' || activeMode === 'top') {
+        orbitControls.target.set(poi.x, poi.y, poi.z);
+        orbitControls.update();
+      } else {
+        camera.position.set(st.x, EYE_HEIGHT, st.z);
+        euler.set(Math.max(-1.0, Math.min(1.0, pitch)), yaw, 0, 'YXZ');
+        camera.quaternion.setFromEuler(euler);
+        lastWalkPos.copy(camera.position);
+        lastWalkEuler.copy(euler);
+        if (activeMode === 'tour') selectPanoStation(spotKey);
+        else if (walkBlocker.style.display === 'flex') window.engageDragWalk();
+      }
+      syncRoomButtons(poi.roomId || getRoomAt(camera.position.x, camera.position.z));
+      badge.className = 'badge success';
+      badge.innerText = `POI: ${poi.title.toUpperCase()}`;
+    }
+
+    const _poiFwd = new THREE.Vector3();
+    const _poiWorldVec = new THREE.Vector3();
+    const _poiDeltaVec = new THREE.Vector3();
+    const _modelPinPool = new Map();
+    let _lastMinimapKey = '';
+
+    function updateModelPoiPins() {
+      if (!poiPinsLayer) return;
+      const activeIds = new Set();
+      if (showPoiPins && modelPois.length && activeMode !== 'cinematic' && !isPointerLocked) {
+        camera.getWorldDirection(_poiFwd);
+        const curRoom = getRoomAt(camera.position.x, camera.position.z);
+        const maxDist = (activeMode === 'model' || activeMode === 'top') ? 16 : 6.8;
+        for (const poi of modelPois) {
+          const touchCurPortal = poi.roomId === curRoom ||
+            (curRoom === 'kitchen' && poi.id === 'poi-kitchen-arch') ||
+            (curRoom === 'living' && poi.category === 'portal' && (poi.id === 'poi-kitchen-arch' || poi.id === 'poi-hallway-curtain')) ||
+            (curRoom === 'bedroom' && poi.id === 'poi-hallway-curtain');
+          const allowed = (activeMode === 'model' || activeMode === 'top')
+            ? poi.category === 'portal'
+            : touchCurPortal;
+          if (!allowed) continue;
+          _poiWorldVec.set(poi.x, poi.y, poi.z);
+          _poiDeltaVec.copy(_poiWorldVec).sub(camera.position);
+          const dist = _poiDeltaVec.length();
+          if (dist < 0.25 || dist > maxDist) continue;
+          if (_poiDeltaVec.divideScalar(dist).dot(_poiFwd) <= 0.15) continue;
+          const proj = _poiWorldVec.project(camera);
+          if (proj.z > 1) continue;
+          const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+          activeIds.add(poi.id);
+          let pin = _modelPinPool.get(poi.id);
+          if (!pin) {
+            pin = document.createElement('div');
+            pin._titleEl = document.createElement('span');
+            pin._distEl = document.createElement('span');
+            pin._distEl.className = 'm-dist';
+            pin.append(pin._titleEl, pin._distEl);
+            pin.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const rNow = getRoomAt(camera.position.x, camera.position.z);
+              if (poi.id === 'poi-kitchen-arch') window.teleportToRoom(rNow === 'kitchen' ? 'living' : 'kitchen');
+              else if (poi.id === 'poi-hallway-curtain') window.teleportToRoom(rNow === 'bedroom' ? 'living' : 'bedroom');
+              else if (poi.id === 'poi-bedroom-door') window.teleportToSpot(camera.position.z > 0.95 ? 'bedroom.entry' : 'bedroom.hallway');
+              else focusPoiIn3D(poi);
+            });
+            _modelPinPool.set(poi.id, pin);
+            poiPinsLayer.appendChild(pin);
+          }
+          pin.className = 'm-poi-pin' + (poi.category === 'portal' ? ' portal' : '');
+          pin.style.display = 'inline-flex';
+          pin.style.left = `${sx.toFixed(1)}px`;
+          pin.style.top = `${sy.toFixed(1)}px`;
+          pin.title = `${poi.category} · click to focus (${poi.roomId})`;
+          if (pin._titleText !== poi.title) {
+            pin._titleEl.textContent = poi.title;
+            pin._titleText = poi.title;
+          }
+          const distTxt = `${dist.toFixed(1)}m`;
+          if (pin._distText !== distTxt) {
+            pin._distEl.textContent = distTxt;
+            pin._distText = distTxt;
+          }
+        }
+      }
+      for (const [id, pin] of _modelPinPool.entries()) {
+        if (!activeIds.has(id)) pin.style.display = 'none';
+      }
+    }
+
+    (async function initSpatialFeatures() {
+      try {
+        const venue = await (await fetch('/viewer/data/venue.json')).json();
+        const flat = createSpatialIndex(venue, venue.pois);
+        for (const st of Object.values(flat.stations)) {
+          const shortKey = st.roomId === 'living' ? st.id.replace(/^living\./, '') : st.id;
+          spotsData[shortKey] = {
+            roomId: st.roomId,
+            fullId: st.id,
+            x: st.x,
+            y: st.y ?? EYE_HEIGHT,
+            z: st.z,
+            yaw_rad: st.yaw_rad,
+            bg_rot_y: stationBgRotY(st),
+            panoPath: `${st.panoDir || '/viewer/panos'}/${st.file}`,
+            name: st.name,
+          };
+        }
+        rebuildHotspotRings();
+        _lastMinimapKey = '';
+
+        modelPois = mergePois(venue.pois, flat.rooms, flat.stations, flat.walls);
+        spatialIndex = createSpatialIndex(venue, modelPois);
+
+        searchUI = createSearchUI({
+          getIndex: () => spatialIndex,
+          getCurrentStationId: () => fullStationId(currentPanoSpot || 'centre'),
+          triggerButtons: [document.getElementById('btn-model-search')],
+          routeLabel: 'Walk / Focus 3D',
+          jumpLabel: 'Open 360° Tour',
+          onRoute: (item) => {
+            if (item.poi) focusPoiIn3D(item.poi);
+            else if (item.kind === 'room') window.teleportToRoom(item.roomId);
+            else window.teleportToSpot(resolveSpotKey(item.stationId));
+          },
+          onJump: (item) => {
+            window.goToPanoTour(item.roomId, item.stationId, item.poi?.id);
+          },
+        });
+
+        const reqRoom = urlParams.get('room');
+        const reqStation = urlParams.get('station');
+        const reqPoi = urlParams.get('poi');
+        if (reqPoi) {
+          const found = modelPois.find((p) => p.id === reqPoi);
+          if (found) focusPoiIn3D(found);
+        } else if (reqStation) {
+          const k = resolveSpotKey(reqStation);
+          if (spotsData[k]) teleportToSpot(k);
+        } else if (reqRoom && ['living', 'kitchen', 'bedroom'].includes(reqRoom) && reqRoom !== 'living') {
+          window.teleportToRoom(reqRoom);
+        }
+      } catch (err) {
+        console.warn('Spatial metadata unavailable:', err);
+      }
+    })();
 
     // -------------------------------------------------------------
     // 9. Interactive SOP Modal Logic
@@ -1435,318 +1797,93 @@
     };
 
     // -------------------------------------------------------------
-    // 10. Live 2D Floorplan Minimap Radar
+    // 10. Live Multi-Room 2D Floorplan Minimap Radar (Living + Kitchen + Bedroom)
     // -------------------------------------------------------------
+    const _minimapFwd = new THREE.Vector3();
     function drawMinimap() {
+      camera.getWorldDirection(_minimapFwd);
+      const yawAngle = Math.atan2(_minimapFwd.x, _minimapFwd.z);
+      const mKey = `${camera.position.x.toFixed(2)},${camera.position.z.toFixed(2)},${yawAngle.toFixed(2)},${camera.fov.toFixed(0)},${activeMode},${currentPanoSpot}`;
+      if (mKey === _lastMinimapKey) return;
+      _lastMinimapKey = mKey;
+
       const w = minimapCanvas.width;
       const h = minimapCanvas.height;
       minimapCtx.clearRect(0, 0, w, h);
 
-      // Room coordinates: X: [-1.85, 1.85], Z: [-2.25, 2.55]
-      // Mapping to 180x220 canvas coordinates
-      const scale = 32; // pixels per meter
-      const offsetX = w / 2;
-      const offsetZ = h / 2 - 0.15 * scale;
+      const xMin = -2.45, xMax = 5.05, zMin = -2.35, zMax = 5.40;
+      const pad = 10;
+      const scale = Math.min((w - pad * 2) / (xMax - xMin), (h - pad * 2) / (zMax - zMin));
+      const ox = pad + ((w - pad * 2) - (xMax - xMin) * scale) / 2;
+      const oy = pad + ((h - pad * 2) - (zMax - zMin) * scale) / 2;
 
       function toCanvas(x, z) {
-        return {
-          cx: offsetX + x * scale,
-          cz: offsetZ + z * scale
-        };
+        return { cx: ox + (x - xMin) * scale, cz: oy + (z - zMin) * scale };
+      }
+      function fillRectW(ax, az, bx, bz, fill, stroke) {
+        const p1 = toCanvas(ax, az), p2 = toCanvas(bx, bz);
+        if (fill) { minimapCtx.fillStyle = fill; minimapCtx.fillRect(p1.cx, p1.cz, p2.cx - p1.cx, p2.cz - p1.cz); }
+        if (stroke) { minimapCtx.strokeStyle = stroke; minimapCtx.lineWidth = 1.3; minimapCtx.strokeRect(p1.cx, p1.cz, p2.cx - p1.cx, p2.cz - p1.cz); }
+      }
+      function lineW(ax, az, bx, bz, color, lw = 2) {
+        const p1 = toCanvas(ax, az), p2 = toCanvas(bx, bz);
+        minimapCtx.strokeStyle = color; minimapCtx.lineWidth = lw;
+        minimapCtx.beginPath(); minimapCtx.moveTo(p1.cx, p1.cz); minimapCtx.lineTo(p2.cx, p2.cz); minimapCtx.stroke();
       }
 
-      // Background Grid (1m)
-      minimapCtx.strokeStyle = '#1a2332';
-      minimapCtx.lineWidth = 1;
-      for (let x = -2; x <= 2; x++) {
-        const p1 = toCanvas(x, -2.25);
-        const p2 = toCanvas(x, 2.55);
-        minimapCtx.beginPath();
-        minimapCtx.moveTo(p1.cx, p1.cz);
-        minimapCtx.lineTo(p2.cx, p2.cz);
-        minimapCtx.stroke();
-      }
-      for (let z = -2; z <= 2; z++) {
-        const p1 = toCanvas(-1.85, z);
-        const p2 = toCanvas(1.85, z);
-        minimapCtx.beginPath();
-        minimapCtx.moveTo(p1.cx, p1.cz);
-        minimapCtx.lineTo(p2.cx, p2.cz);
-        minimapCtx.stroke();
-      }
+      // Room footprints
+      fillRectW(-1.85, -2.25, 1.85, 2.55, 'rgba(88,166,255,0.08)', '#58a6ff');       // Living
+      fillRectW(-2.35,  2.55, 1.65, 5.28, 'rgba(52,211,153,0.08)', '#34d399');       // Kitchen
+      fillRectW( 1.85,  0.95, 3.95, 1.85, 'rgba(192,132,252,0.08)', '#c084fc');      // Corridor
+      fillRectW( 1.88, -2.25, 4.95, 0.92, 'rgba(192,132,252,0.08)', '#c084fc');      // Master Bedroom
 
-      // Hallway Passage Corridor Floor & Perimeter (East wall opening, X: 1.85 to 3.20m, Z: 0.95 to 1.85m)
-      const cor1 = toCanvas(1.85, 0.95);
-      const cor2 = toCanvas(3.20, 1.85);
-      minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.10)';
-      minimapCtx.fillRect(cor1.cx, cor1.cz, cor2.cx - cor1.cx, cor2.cz - cor1.cz);
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 1.8;
-      minimapCtx.beginPath();
-      const corS1 = toCanvas(1.85, 0.95);
-      const corS2 = toCanvas(3.20, 0.95);
-      const corE1 = toCanvas(3.20, 1.85);
-      const corN1 = toCanvas(1.85, 1.85);
-      minimapCtx.moveTo(corS1.cx, corS1.cz);
-      minimapCtx.lineTo(corS2.cx, corS2.cz);
-      minimapCtx.lineTo(corE1.cx, corE1.cz);
-      minimapCtx.lineTo(corN1.cx, corN1.cz);
-      minimapCtx.stroke();
+      // Key Furniture Footprints
+      fillRectW(-1.85, -1.65, -0.32, -0.90, 'rgba(163,113,247,0.32)');               // Sofa Chaise
+      fillRectW(-1.85, -0.90, -0.95,  0.45, 'rgba(163,113,247,0.32)');               // Sofa Main
+      fillRectW(-0.85, -0.70, -0.25,  0.25, 'rgba(210,153,34,0.35)');                // Coffee Table
+      fillRectW( 1.45, -1.45,  1.85,  0.45, 'rgba(56,139,253,0.35)');                // TV Console
+      fillRectW(-2.33,  2.68, -1.73,  3.38, 'rgba(52,211,153,0.28)');                // Fridge
+      fillRectW(-2.33,  4.00, -1.73,  4.66, 'rgba(52,211,153,0.28)');                // Wall Oven Tower
+      fillRectW(-2.33,  4.66,  1.25,  5.26, 'rgba(52,211,153,0.28)');                // North Cooktop Counter
+      fillRectW(-0.25,  2.64,  1.63,  3.24, 'rgba(52,211,153,0.28)');                // South Blind & Main Sink Counter
+      fillRectW( 2.02, -2.23,  3.48, -1.65, 'rgba(192,132,252,0.30)');               // Wardrobe
+      fillRectW( 3.55, -1.25,  4.92,  0.05, 'rgba(96,165,250,0.38)');                // Queen Bed
+      fillRectW( 3.55,  0.48,  4.45,  0.90, 'rgba(192,132,252,0.30)');               // Study Desk
 
-      // Hallway Passage Pleated Curtain across opening (X = 1.83m, Z: 0.95 to 1.85m)
-      const curP1 = toCanvas(1.83, 0.95);
-      const curP2 = toCanvas(1.83, 1.85);
-      minimapCtx.strokeStyle = '#c2a688';
-      minimapCtx.lineWidth = 3.0;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(curP1.cx, curP1.cz);
-      minimapCtx.lineTo(curP2.cx, curP2.cz);
-      minimapCtx.stroke();
+      // Green Doorway / Portal Indicators
+      lineW(-1.45,  2.55, -0.45, 2.55, '#34d399', 2.8);                              // Kitchen Arch
+      lineW( 1.65,  3.65,  1.65, 4.48, '#34d399', 2.4);                              // Utility Balcony
+      lineW( 1.85,  0.95,  1.85, 1.85, '#c2a688', 2.8);                              // Hallway Curtain
+      lineW( 2.05,  0.94,  2.85, 0.94, '#34d399', 2.8);                              // Bedroom Door
 
-      // Station Clock on Vintage Bracket (East wall at Z = 0.82m)
-      const clkP = toCanvas(1.68, 0.82);
-      minimapCtx.fillStyle = '#f2cc60';
-      minimapCtx.beginPath();
-      minimapCtx.arc(clkP.cx, clkP.cz, 4, 0, Math.PI * 2);
-      minimapCtx.fill();
-      minimapCtx.strokeStyle = '#111';
-      minimapCtx.lineWidth = 1;
-      minimapCtx.stroke();
-
-      // Kitchen Opening & Walkthrough Corridor (North wall, X: -1.45 to -0.45m, Z: 2.55 to 3.80m)
-      const kw1 = toCanvas(-1.45, 2.55);
-      const kw2 = toCanvas(-1.45, 3.80);
-      const ke1 = toCanvas(-0.45, 3.80);
-      const ke2 = toCanvas(-0.45, 2.55);
-      minimapCtx.fillStyle = 'rgba(88, 166, 255, 0.10)';
-      minimapCtx.fillRect(kw1.cx, kw1.cz, ke1.cx - kw1.cx, kw2.cz - kw1.cz);
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 1.8;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(kw1.cx, kw1.cz);
-      minimapCtx.lineTo(kw2.cx, kw2.cz);
-      minimapCtx.lineTo(ke1.cx, ke1.cz);
-      minimapCtx.lineTo(ke2.cx, ke2.cz);
-      minimapCtx.stroke();
-      // Kitchen opening threshold line (emerald green)
-      minimapCtx.strokeStyle = '#2ea043';
-      minimapCtx.lineWidth = 3.0;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(kw1.cx, kw1.cz);
-      minimapCtx.lineTo(ke2.cx, ke2.cz);
-      minimapCtx.stroke();
-
-      // Main Room Perimeter Walls
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
-
-      // South wall: from -1.85 to 1.85 (Curtain wall)
-      const sw1 = toCanvas(-1.85, -2.25);
-      const sw2 = toCanvas( 1.85, -2.25);
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(sw1.cx, sw1.cz);
-      minimapCtx.lineTo(sw2.cx, sw2.cz);
-      minimapCtx.stroke();
-
-      // East wall Segment 1: from -2.25 to 0.95
-      const ew1 = toCanvas(1.85, 0.95);
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(sw2.cx, sw2.cz);
-      minimapCtx.lineTo(ew1.cx, ew1.cz);
-      minimapCtx.stroke();
-
-      // East wall Segment 2: from 1.85 to 2.55 (North-East corner)
-      const ew2 = toCanvas(1.85, 1.85);
-      const ne_corner = toCanvas(1.85, 2.55);
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(ew2.cx, ew2.cz);
-      minimapCtx.lineTo(ne_corner.cx, ne_corner.cz);
-      minimapCtx.stroke();
-
-      // North wall:
-      // 1. Coastal Mural Wall: from 1.85 to 0.85
-      const mural_l = toCanvas(0.85, 2.55);
-      minimapCtx.strokeStyle = '#388bfd';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(ne_corner.cx, ne_corner.cz);
-      minimapCtx.lineTo(mural_l.cx, mural_l.cz);
-      minimapCtx.stroke();
-
-      // 2. Fretwork Screen (3D Lattice at Z = 2.45m, X: 0.85 to 1.85m)
-      const scr1 = toCanvas(0.85, 2.45);
-      const scr2 = toCanvas(1.85, 2.45);
-      minimapCtx.strokeStyle = '#8d5b36';
-      minimapCtx.lineWidth = 3.0;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(scr1.cx, scr1.cz);
-      minimapCtx.lineTo(scr2.cx, scr2.cz);
-      minimapCtx.stroke();
-
-      // Plush White Monkey dot on outer stile (X = 0.85, Z = 2.45)
-      minimapCtx.fillStyle = '#ffffff';
-      minimapCtx.beginPath();
-      minimapCtx.arc(scr1.cx, scr1.cz, 3.5, 0, Math.PI * 2);
-      minimapCtx.fill();
-      minimapCtx.strokeStyle = '#8d5b36';
-      minimapCtx.lineWidth = 1;
-      minimapCtx.stroke();
-
-      // 3. Breakfast Nook Wall: from 0.85 to -0.15
-      const bn_end = toCanvas(-0.15, 2.55);
-      minimapCtx.strokeStyle = '#e2d5c3';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(mural_l.cx, mural_l.cz);
-      minimapCtx.lineTo(bn_end.cx, bn_end.cz);
-      minimapCtx.stroke();
-
-      // Breakfast Counter Shelf (X: -0.15 to 0.75, depth to Z = 2.35)
-      const bc1 = toCanvas(-0.15, 2.35);
-      const bc2 = toCanvas( 0.75, 2.55);
-      minimapCtx.fillStyle = 'rgba(240, 235, 225, 0.45)';
-      minimapCtx.fillRect(bc1.cx, bc1.cz, bc2.cx - bc1.cx, bc2.cz - bc1.cz);
-
-      // 4. North wall mid segment: from -0.15 to -0.45
-      const nw_mid = toCanvas(-0.45, 2.55);
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(bn_end.cx, bn_end.cz);
-      minimapCtx.lineTo(nw_mid.cx, nw_mid.cz);
-      minimapCtx.stroke();
-
-      // 5. North wall west segment: from -1.45 to -1.85 (North-West corner)
-      const nw_corner = toCanvas(-1.85, 2.55);
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(kw1.cx, kw1.cz);
-      minimapCtx.lineTo(nw_corner.cx, nw_corner.cz);
-      minimapCtx.stroke();
-
-      // West Wall:
-      // From 2.55 to 2.11
-      const ent_top = toCanvas(-1.85, 2.11);
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(nw_corner.cx, nw_corner.cz);
-      minimapCtx.lineTo(ent_top.cx, ent_top.cz);
-      minimapCtx.stroke();
-
-      // Entrance Doorway (emerald green line from 2.11 to 1.04)
-      const ent_bot = toCanvas(-1.85, 1.04);
-      minimapCtx.strokeStyle = '#2ea043';
-      minimapCtx.lineWidth = 3.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(ent_top.cx, ent_top.cz);
-      minimapCtx.lineTo(ent_bot.cx, ent_bot.cz);
-      minimapCtx.stroke();
-
-      // West Wall: from 1.04 to -2.25
-      minimapCtx.strokeStyle = '#58a6ff';
-      minimapCtx.lineWidth = 2.5;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(ent_bot.cx, ent_bot.cz);
-      minimapCtx.lineTo(sw1.cx, sw1.cz);
-      minimapCtx.stroke();
-
-      // Furniture Overlays:
-      // Foyer Partition Screen (Z = 0.70, X: -1.85 to -1.05)
-      const fp1 = toCanvas(-1.85, 0.70);
-      const fp2 = toCanvas(-1.05, 0.70);
-      minimapCtx.strokeStyle = '#d29922';
-      minimapCtx.lineWidth = 3.0;
-      minimapCtx.beginPath();
-      minimapCtx.moveTo(fp1.cx, fp1.cz);
-      minimapCtx.lineTo(fp2.cx, fp2.cz);
-      minimapCtx.stroke();
-
-      // Sectional L-Sofa:
-      // 1. Main 3-Seater Base (X: -1.85 to -0.95, Z: -0.90 to 0.45)
-      const sf1 = toCanvas(-1.85, -0.90);
-      const sf2 = toCanvas(-0.95, 0.45);
-      minimapCtx.fillStyle = 'rgba(163, 113, 247, 0.35)';
-      minimapCtx.fillRect(sf1.cx, sf1.cz, sf2.cx - sf1.cx, sf2.cz - sf1.cz);
-      minimapCtx.strokeStyle = '#a371f7';
-      minimapCtx.lineWidth = 1.5;
-      minimapCtx.strokeRect(sf1.cx, sf1.cz, sf2.cx - sf1.cx, sf2.cz - sf1.cz);
-
-      // 2. Chaise Longue Return (X: -1.85 to -0.32, Z: -1.65 to -0.90)
-      const ch1 = toCanvas(-1.85, -1.65);
-      const ch2 = toCanvas(-0.32, -0.90);
-      minimapCtx.fillRect(ch1.cx, ch1.cz, ch2.cx - ch1.cx, ch2.cz - ch1.cz);
-      minimapCtx.strokeRect(ch1.cx, ch1.cz, ch2.cx - ch1.cx, ch2.cz - ch1.cz);
-
-      // Coffee Table (X: -0.85 to -0.25, Z: -0.70 to 0.25)
-      const tb1 = toCanvas(-0.85, -0.70);
-      const tb2 = toCanvas(-0.25, 0.25);
-      minimapCtx.fillStyle = 'rgba(210, 153, 34, 0.35)';
-      minimapCtx.fillRect(tb1.cx, tb1.cz, tb2.cx - tb1.cx, tb2.cz - tb1.cz);
-      minimapCtx.strokeStyle = '#d29922';
-      minimapCtx.lineWidth = 1.5;
-      minimapCtx.strokeRect(tb1.cx, tb1.cz, tb2.cx - tb1.cx, tb2.cz - tb1.cz);
-
-      // Sony TV Unit (East wall, X: 1.45 to 1.85, Z: -1.45 to 0.45)
-      const tv1 = toCanvas(1.45, -1.45);
-      const tv2 = toCanvas(1.85, 0.45);
-      minimapCtx.fillStyle = 'rgba(56, 139, 253, 0.35)';
-      minimapCtx.fillRect(tv1.cx, tv1.cz, tv2.cx - tv1.cx, tv2.cz - tv1.cz);
-      minimapCtx.strokeStyle = '#388bfd';
-      minimapCtx.lineWidth = 1.5;
-      minimapCtx.strokeRect(tv1.cx, tv1.cz, tv2.cx - tv1.cx, tv2.cz - tv1.cz);
-
-      // Draw Teleport Stations
+      // Stations
       for (const [key, spot] of Object.entries(spotsData)) {
         const sp = toCanvas(spot.x, spot.z);
-        const isPanoActive = (activeMode === 'tour' && key === currentPanoSpot);
-        if (isPanoActive) {
-          minimapCtx.fillStyle = 'rgba(255, 212, 121, 0.45)';
-          minimapCtx.beginPath();
-          minimapCtx.arc(sp.cx, sp.cz, 9, 0, Math.PI * 2);
-          minimapCtx.fill();
-          minimapCtx.fillStyle = '#ffd479';
-          minimapCtx.beginPath();
-          minimapCtx.arc(sp.cx, sp.cz, 5.5, 0, Math.PI * 2);
-          minimapCtx.fill();
-          minimapCtx.strokeStyle = '#fff';
-          minimapCtx.lineWidth = 1.5;
-          minimapCtx.stroke();
-        } else {
-          minimapCtx.fillStyle = '#58a6ff';
-          minimapCtx.beginPath();
-          minimapCtx.arc(sp.cx, sp.cz, 3.5, 0, Math.PI * 2);
-          minimapCtx.fill();
-        }
+        const active = (activeMode === 'tour' && key === currentPanoSpot);
+        minimapCtx.fillStyle = active ? '#ffd479' : (spot.roomId === 'kitchen' ? '#34d399' : spot.roomId === 'bedroom' ? '#c084fc' : '#58a6ff');
+        minimapCtx.beginPath();
+        minimapCtx.arc(sp.cx, sp.cz, active ? 4.5 : 2.3, 0, Math.PI * 2);
+        minimapCtx.fill();
       }
 
-      // Draw Player Position and Direction Radar Cone
+      // Live Player Dot & Camera FOV Cone
       const playerPos = toCanvas(camera.position.x, camera.position.z);
-      const forwardVec = new THREE.Vector3();
-      camera.getWorldDirection(forwardVec);
-      const yawAngle = Math.atan2(forwardVec.x, forwardVec.z);
-
-      // Radar Cone
-      const coneDist = 28;
+      const coneDist = 22;
       const fovHalf = THREE.MathUtils.degToRad(camera.fov / 2);
-      minimapCtx.fillStyle = 'rgba(240, 136, 62, 0.28)';
+      minimapCtx.fillStyle = 'rgba(240, 136, 62, 0.30)';
       minimapCtx.beginPath();
       minimapCtx.moveTo(playerPos.cx, playerPos.cz);
-      minimapCtx.lineTo(
-        playerPos.cx + Math.sin(yawAngle - fovHalf) * coneDist,
-        playerPos.cz + Math.cos(yawAngle - fovHalf) * coneDist
-      );
-      minimapCtx.lineTo(
-        playerPos.cx + Math.sin(yawAngle + fovHalf) * coneDist,
-        playerPos.cz + Math.cos(yawAngle + fovHalf) * coneDist
-      );
+      minimapCtx.lineTo(playerPos.cx + Math.sin(yawAngle - fovHalf) * coneDist, playerPos.cz + Math.cos(yawAngle - fovHalf) * coneDist);
+      minimapCtx.lineTo(playerPos.cx + Math.sin(yawAngle + fovHalf) * coneDist, playerPos.cz + Math.cos(yawAngle + fovHalf) * coneDist);
       minimapCtx.closePath();
       minimapCtx.fill();
 
-      // Player Dot
       minimapCtx.fillStyle = '#f0883e';
       minimapCtx.beginPath();
-      minimapCtx.arc(playerPos.cx, playerPos.cz, 5, 0, Math.PI * 2);
+      minimapCtx.arc(playerPos.cx, playerPos.cz, 4.2, 0, Math.PI * 2);
       minimapCtx.fill();
       minimapCtx.strokeStyle = '#ffffff';
-      minimapCtx.lineWidth = 1.5;
+      minimapCtx.lineWidth = 1.2;
       minimapCtx.stroke();
     }
 
@@ -1828,11 +1965,24 @@
         const nextX = camera.position.x + deltaX;
         const nextZ = camera.position.z + deltaZ;
 
-        // AABB Collision and sliding
+        // Multi-room AABB Collision and sliding across doorways
         const resolved = applyAABBCollision(camera.position, nextX, nextZ);
         camera.position.x = resolved.x;
         camera.position.z = resolved.z;
-        camera.position.y = EYE_HEIGHT; // Strictly locked to SOP human eye-height (1.50m)
+        camera.position.y = EYE_HEIGHT;
+        lastWalkPos.copy(camera.position);
+        lastWalkEuler.copy(euler);
+
+        const curRoomNow = getRoomAt(camera.position.x, camera.position.z);
+        syncRoomButtons(curRoomNow);
+        const roomLabel = curRoomNow === 'kitchen' ? 'KITCHEN' : curRoomNow === 'bedroom' ? 'BEDROOM SUITE' : 'LIVING ROOM';
+        if (walkBlocker.style.display === 'none') {
+          const expected = isPointerLocked ? `WALK: ${roomLabel} (WASD + MOUSE)` : `WALK: ${roomLabel} (WASD + DRAG LOOK)`;
+          if (badge.innerText !== expected && !badge.innerText.startsWith('POI:')) {
+            badge.className = 'badge success';
+            badge.innerText = expected;
+          }
+        }
 
       } else {
         orbitControls.update();
@@ -1850,8 +2000,9 @@
         ring.scale.set(s, s, s);
       }
 
-      // Update 2D Minimap
+      // Update 2D Minimap & Projected POI Pins
       drawMinimap();
+      updateModelPoiPins();
 
       renderer.render(scene, camera);
     }

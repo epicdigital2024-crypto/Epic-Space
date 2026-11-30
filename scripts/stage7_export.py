@@ -174,9 +174,27 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         with open(cleanup_path, "r") as f:
             cleanup_data = json.load(f)
             
+    manifest_path = scene_dir / "manifest.json"
+    existing_manifest = {}
+    if manifest_path.exists():
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                existing_manifest = json.load(f)
+        except Exception:
+            existing_manifest = {}
+    preserve_existing = existing_manifest.get("room_name") == room_name
+
     v2w_matrix = v2w_data.get("visual_to_world_matrix", np.eye(4).tolist())
     bounds = cleanup_data.get("filters_applied", {})
-    
+    default_bounds = {
+        "x_min_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[0],
+        "x_max_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[1],
+        "y_min_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[0],
+        "y_max_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[1],
+        "z_min_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[0],
+        "z_max_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[1],
+    }
+
     # Build complete manifest.json
     manifest = {
         "schema_version": "1.0",
@@ -186,16 +204,9 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         "up_axis": "+Y",
         "coordinate_convention": "Right-Handed (+X: Right, +Y: Up, +Z: Forward)",
         "floor_level_m": 0.0,
-        "ceiling_height_m": 3.15,
+        "ceiling_height_m": existing_manifest.get("ceiling_height_m", 3.15) if preserve_existing else 3.15,
         "visual_to_world_matrix_4x4": v2w_matrix,
-        "bounds": {
-            "x_min_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[0],
-            "x_max_m": bounds.get("lateral_bounds_x_m", [-5.5, 5.0])[1],
-            "y_min_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[0],
-            "y_max_m": bounds.get("vertical_bounds_y_m", [-0.05, 3.35])[1],
-            "z_min_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[0],
-            "z_max_m": bounds.get("lateral_bounds_z_m", [-7.0, 6.5])[1]
-        },
+        "bounds": existing_manifest.get("bounds", default_bounds) if preserve_existing else default_bounds,
         "visual_assets": [
             {
                 "lod": 0,
@@ -216,21 +227,29 @@ def run_stage7_export(room_name: str = "living", config_path: str = "configs/pro
         ],
         "reports": copied_reports
     }
-    
-    glb_path = scene_dir / "visual" / f"{room_name}_model.glb"
+
+    glb_rel = f"visual/{room_name}_model.glb"
+    glb_path = scene_dir / glb_rel
     if glb_path.exists():
+        existing_glb = next(
+            (a for a in existing_manifest.get("visual_assets", []) if a.get("file") == glb_rel),
+            {}
+        ) if preserve_existing else {}
         manifest["visual_assets"].append({
+            **existing_glb,
             "type": "model/gltf-binary",
-            "file": f"visual/{room_name}_model.glb",
-            "vertices": 56443,
-            "faces": 105135,
+            "file": glb_rel,
+            "vertices": existing_glb.get("vertices", 56443),
+            "faces": existing_glb.get("faces", 105135),
             "file_size_mb": float(os.path.getsize(glb_path) / (1024 * 1024)),
             "max_budget_mb": 20.0,
-            "reconstruction_method": "Screened Poisson Surface Reconstruction (COLMAP)"
+            "reconstruction_method": existing_glb.get("reconstruction_method", "Screened Poisson Surface Reconstruction (COLMAP)"),
         })
-    
-    manifest_path = scene_dir / "manifest.json"
-    with open(manifest_path, "w") as f:
+
+    if preserve_existing and "visual" in existing_manifest:
+        manifest["visual"] = existing_manifest["visual"]
+
+    with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
     print(f"\n[Export] Successfully generated scene manifest: {manifest_path}")
     return manifest

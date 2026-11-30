@@ -26,6 +26,9 @@ scene/visual_to_world.json
 # Competition distribution & scratch
 dist/
 scratch/
+New Images/
+repository.zip
+*.zip
 reports/competition_verification/
 reports/living_verification/
 reports/panos_crops/

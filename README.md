@@ -110,10 +110,22 @@ model** end-to-end, plus **sample data inside a test directory**:
 
 ## Final Deliverables & Packaging
 
-- **Submission Archive:** dist/epic_space_competition_package.zip (49.65 MiB, 147 files)
-- **Validation Script:** python scripts/validate_scene.py (verifies 10/10 assertions, scale datums, and budgets)
-- **Package Builder:** python scripts/package_submission.py
-- **Interactive WebGL Viewer:** http://localhost:8080/viewer/model.html (first-person WASD roam, 7-station teleport, 2D floorplan radar, collision detection)
+- **Submission Archive:** `dist/epic_space_competition_package.zip`
+- **Scene & Multi-Room Venue Validation:** `python scripts/validate_scene.py` (verifies Living Room GLB/splats, `scene/manifest.json`, and 3-room `viewer/data/venue.json` portal/wall integrity & 100% connectivity)
+- **A* Pathfinding & Spatial Index Unit Tests:** `node scripts/test_venue_nav.mjs` (verifies all 289 pairwise A* routes across 17 stations, wall clearance, POI lookup, and search ranking)
+- **Local Web Viewer Server:** `python scripts/stage8_check.py` (serves `http://localhost:8080/viewer/model.html` and `http://localhost:8080/viewer/pano.html`)
+
+## Multi-Room 360° Spatial Tour, Search, POI Tagging & AR Navigation
+
+The apartment experience spans **3 connected rooms** (`Living Room` + `Kitchen` + `Bedroom Suite`) across **17 calibrated metric 360° stations** on a unified coordinate datum (`+Y` up, floor `Y = 0.00 m`, eye height `1.50 m`):
+
+- **3D Living Digital Twin (`/viewer/model.html` & `/viewer/index.html`):** First-person WASD walkthrough, Orbit Mode, Floorplan view, Cinematic tour, calibrated 360° Pano toggle, projected 3D POI pins, and cross-room portals into `/viewer/pano.html`.
+- **Multi-Room 360° Tour (`/viewer/pano.html`):**
+  - **Modular Architecture (`viewer/js/`):** Zero-build ES modules (`namma-nav.js` spatial index & A*, `search-ui.js` `Ctrl+K` / `/` fuzzy command palette, `ar-nav.js` 3-tier AR navigator).
+  - **Spatial Indexing & POI Editor:** Category-indexed POIs auto-assigned to nearest reachable station, bounds-clamped, with click-to-place (`L`), click-to-inspect/edit/re-aim/delete, `localStorage` persistence, and **Export `venue.json`** / **Import JSON** / **Reset**.
+  - **Portal-Constrained A\* Pathfinding:** Any-start to any-destination routing (rooms, stations, or POIs) with turn-by-turn bearings and scaled multi-room polygon minimap with doorways/walls & live camera FOV cone.
+  - **Smooth Transitions:** Smooth departure rotation + dolly FOV zoom + GPU frame crossfade dissolve between calibrated panoramas.
+  - **3-Tier AR Navigation:** Tier 1 WebXR `immersive-ar` 3D chevron + distance ring; Tier 2 mobile camera pass-through + screen-compensated gyro with compass calibration slider; Tier 3 desktop **AR Waypoint Preview** HUD.
 
 ## Visual diagnostics (living)
 

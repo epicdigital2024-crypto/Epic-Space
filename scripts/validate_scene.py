@@ -98,11 +98,146 @@ def validate_scene():
             print(f"[PASS] Verified report archive: {r}")
             
     if all_ok:
+        print("[PASS] Living Room scene package validated.")
+    return all_ok
+
+
+def _orient2d(ax, az, bx, bz, cx, cz):
+    return (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
+
+
+def _on_segment(ax, az, bx, bz, px, pz):
+    return (
+        min(ax, bx) - 1e-9 <= px <= max(ax, bx) + 1e-9
+        and min(az, bz) - 1e-9 <= pz <= max(az, bz) + 1e-9
+    )
+
+
+def _segments_intersect(ax, az, bx, bz, cx, cz, dx, dz):
+    d1 = _orient2d(cx, cz, dx, dz, ax, az)
+    d2 = _orient2d(cx, cz, dx, dz, bx, bz)
+    d3 = _orient2d(ax, az, bx, bz, cx, cz)
+    d4 = _orient2d(ax, az, bx, bz, dx, dz)
+    if ((d1 > 1e-9 and d2 < -1e-9) or (d1 < -1e-9 and d2 > 1e-9)) and (
+        (d3 > 1e-9 and d4 < -1e-9) or (d3 < -1e-9 and d4 > 1e-9)
+    ):
+        return True
+    return (
+        (abs(d1) <= 1e-9 and _on_segment(cx, cz, dx, dz, ax, az))
+        or (abs(d2) <= 1e-9 and _on_segment(cx, cz, dx, dz, bx, bz))
+        or (abs(d3) <= 1e-9 and _on_segment(ax, az, bx, bz, cx, cz))
+        or (abs(d4) <= 1e-9 and _on_segment(ax, az, bx, bz, dx, dz))
+    )
+
+
+def validate_venue():
+    venue_path = Path("viewer/data/venue.json")
+    print("\n-------------------------------------------------------")
+    print(" EPIC SPACE - MULTI-ROOM VENUE SPATIAL VALIDATION")
+    print(f" Target: {venue_path.resolve()}")
+    print("-------------------------------------------------------\n")
+    if not venue_path.exists():
+        print(f"[FAIL] Missing venue.json at {venue_path}")
+        return False
+
+    with open(venue_path, "r", encoding="utf-8") as f:
+        venue = json.load(f)
+
+    assert venue.get("units") == "metres", "venue units must be metres"
+    assert venue.get("up_axis") == "+Y", "venue up_axis must be +Y"
+
+    rooms = {r["id"]: r for r in venue.get("rooms", [])}
+    stations = {}
+    all_ok = True
+
+    for rid, r in rooms.items():
+        pano_dir = Path(r["pano_dir"].lstrip("/"))
+        for st in r.get("stations", []):
+            stations[st["id"]] = {**st, "roomId": rid}
+            img_path = pano_dir / st["file"]
+            if not img_path.exists():
+                print(f"[FAIL] Missing panorama asset for {st['id']}: {img_path}")
+                all_ok = False
+            if st.get("thumb"):
+                t_path = Path(st["thumb"].lstrip("/"))
+                if not t_path.exists():
+                    print(f"[FAIL] Missing station thumbnail for {st['id']}: {t_path}")
+                    all_ok = False
+
+    print(f"[PASS] Verified {len(rooms)} rooms & {len(stations)} panorama assets/thumbnails.")
+
+    # Check edges, wall intersections & 100% connectivity
+    walls = [w for w in venue.get("walls", []) if w.get("blocks_path")]
+    adj = {sid: [] for sid in stations}
+    for a, b in venue.get("edges", []):
+        if a not in stations or b not in stations:
+            print(f"[FAIL] Invalid edge endpoint: {a} <-> {b}")
+            all_ok = False
+            continue
+        for w in walls:
+            if _segments_intersect(
+                stations[a]["x"], stations[a]["z"],
+                stations[b]["x"], stations[b]["z"],
+                w["x0"], w["z0"], w["x1"], w["z1"],
+            ):
+                print(f"[FAIL] Edge {a} <-> {b} cuts through blocking wall {w['id']}")
+                all_ok = False
+        adj[a].append(b)
+        adj[b].append(a)
+
+    # BFS reachability
+    start = next(iter(stations))
+    visited = set()
+    q = [start]
+    while q:
+        cur = q.pop(0)
+        if cur in visited:
+            continue
+        visited.add(cur)
+        q.extend(adj[cur])
+
+    if len(visited) != len(stations):
+        missing = sorted(set(stations) - visited)
+        print(f"[FAIL] Graph disconnected! Unreachable from {start}: {missing}")
+        all_ok = False
+    else:
+        print(f"[PASS] Graph connectivity 100%: {len(visited)}/{len(stations)} stations reachable, {len(venue.get('edges', []))} portal-safe edges.")
+
+    # Check POIs
+    blockers = [w for w in venue.get("walls", []) if w.get("blocks_path")]
+    for poi in venue.get("pois", []):
+        if poi.get("station") not in stations:
+            print(f"[FAIL] POI {poi.get('id')} references invalid station {poi.get('station')}")
+            all_ok = False
+            continue
+        if poi.get("roomId") not in rooms:
+            print(f"[FAIL] POI {poi.get('id')} references invalid room {poi.get('roomId')}")
+            all_ok = False
+            continue
+        b = rooms[poi["roomId"]]["bounds"]
+        if not (b["x_min"] <= poi["x"] <= b["x_max"] and b["z_min"] <= poi["z"] <= b["z_max"]):
+            print(f"[FAIL] POI {poi.get('id')} outside bounds of {poi['roomId']}")
+            all_ok = False
+        st = stations[poi["station"]]
+        hit_walls = [
+            w["id"]
+            for w in blockers
+            if _segments_intersect(poi["x"], poi["z"], st["x"], st["z"], w["x0"], w["z0"], w["x1"], w["z1"])
+        ]
+        if hit_walls:
+            print(f"[FAIL] POI {poi.get('id')} -> station {poi.get('station')} crosses blocking wall(s): {hit_walls}")
+            all_ok = False
+
+    print(f"[PASS] Validated {len(venue.get('pois', []))} POIs within room bounds.")
+    if all_ok:
         print("\n=======================================================")
-        print(" SCENE PACKAGE VALIDATION: ALL ASSERTIONS PASSED (100%)")
+        print(" ALL SCENE & MULTI-ROOM VENUE ASSERTIONS PASSED (100%)")
         print("=======================================================\n")
     return all_ok
 
+
 if __name__ == "__main__":
-    if not validate_scene():
+    ok1 = validate_scene()
+    ok2 = validate_venue()
+    if not (ok1 and ok2):
         sys.exit(1)

@@ -2,317 +2,1165 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Epic Space — 360° Station Panorama Tour</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Epic Space — Multi-Room 360° Tour, Spatial Index & AR Pathfinding</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏠</text></svg>">
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: dark;
+      --glass: rgba(10, 14, 22, 0.76);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: rgba(241, 245, 249, 0.62);
+      --gold: #ffd479;
+      --blue: #58a6ff;
+      --green: #34d399;
+      --purple: #c084fc;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; overflow: hidden; background: #0b0d10; font-family: system-ui, -apple-system, sans-serif; }
-    #app canvas { display: block; width: 100vw; height: 100vh; }
+    html, body { height: 100%; overflow: hidden; background: #0b0d10; font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: var(--text); }
+    #app { position: fixed; inset: 0; z-index: 2; pointer-events: auto; }
+    #app canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+    #xfade-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3;
+      pointer-events: none; opacity: 0;
+    }
 
-    /* ---- HUD ---- */
-    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-    #crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(255,255,255,.65); }
-    #brand { position: absolute; top: 12px; left: 16px; color: #fff; font: 600 15px system-ui; text-shadow: 0 1px 3px #000; display: flex; align-items: center; gap: 8px; }
-    #brand span { color: #58a6ff; }
-    #fps { position: absolute; top: 38px; left: 16px; color: rgba(255,255,255,.65); font: 500 12px monospace; }
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    #hud > * { pointer-events: auto; }
+    #crosshair { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 0 6px #000; pointer-events: none; }
+    #brand { position: absolute; top: 12px; left: 16px; font: 700 14px system-ui; text-shadow: 0 1px 4px #000; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+    #brand span { color: var(--gold); }
+    #fps { position: absolute; top: 34px; left: 16px; color: var(--muted); font: 500 11px ui-monospace, monospace; pointer-events: none; }
 
-    #stations { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: min(720px, calc(100vw - 240px)); pointer-events: auto; background: rgba(8,10,14,.65); backdrop-filter: blur(12px); padding: 6px 12px; border-radius: 30px; border: 1px solid rgba(255,255,255,.12); }
-    #stations button { border: 1px solid rgba(255,255,255,.2); border-radius: 20px; padding: 6px 12px; color: #e8e6e0; background: rgba(255,255,255,.05); font: 12px system-ui; cursor: pointer; transition: all .2s; }
-    #stations button:hover { border-color: #58a6ff; color: #58a6ff; }
-    #stations button.active { border-color: #ffd479; color: #ffd479; background: rgba(255,212,121,.15); font-weight: 600; box-shadow: 0 0 10px rgba(255,212,121,.25); }
+    #rooms {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 6px; background: var(--glass); backdrop-filter: blur(14px);
+      padding: 5px; border-radius: 24px; border: 1px solid var(--border);
+    }
+    #rooms button, #stations button, .panel-btn {
+      border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 6px 12px; color: #e8e6e0;
+      background: rgba(255,255,255,.05); font: 600 12px system-ui; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    #rooms button:hover, #stations button:hover, .panel-btn:hover { background: rgba(255,255,255,.12); }
+    #rooms button.active, #stations button.active {
+      border-color: var(--gold); color: var(--gold); background: rgba(255,212,121,.15);
+    }
 
-    #switch-model { position: absolute; top: 12px; right: 16px; pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: rgba(88,166,255,.18); border: 1px solid rgba(88,166,255,.45); border-radius: 20px; color: #58a6ff; font: 600 12px system-ui; text-decoration: none; transition: all .2s; }
-    #switch-model:hover { background: #58a6ff; color: #0b0d10; box-shadow: 0 0 16px rgba(88,166,255,.4); }
+    #stations {
+      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; justify-content: flex-start;
+      max-width: min(860px, calc(100vw - 380px)); background: var(--glass); backdrop-filter: blur(14px);
+      padding: 5px 8px; border-radius: 20px; border: 1px solid var(--border); scrollbar-width: none;
+    }
+    #stations::-webkit-scrollbar { display: none; }
+    #stations button { white-space: nowrap; flex: 0 0 auto; padding: 5px 10px; font-size: 11.5px; }
+    #station-preview {
+      display: none; position: fixed; z-index: 25; pointer-events: none;
+      width: 176px; border-radius: 10px; overflow: hidden;
+      background: rgba(8, 12, 20, 0.94); border: 1px solid rgba(255, 212, 121, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+    #station-preview img { width: 100%; height: 88px; object-fit: cover; display: block; }
+    #station-preview div { padding: 4px 8px; font: 600 11px system-ui; color: var(--gold); text-align: center; }
 
-    #location { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); color: #ffd479; font: 600 14px system-ui; text-shadow: 0 1px 3px #000; letter-spacing: .5px; }
-    #hints { position: absolute; bottom: 16px; left: 16px; color: rgba(255,255,255,.78); font: 12px/1.6 system-ui; background: rgba(8,10,14,.65); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 8px 14px; }
-    #hints b { color: #ffd479; font-weight: 600; }
-    #minimap { position: absolute; right: 16px; bottom: 16px; width: 170px; height: 170px; border-radius: 12px; border: 1px solid rgba(255,255,255,.16); background: rgba(8,10,14,.75); backdrop-filter: blur(12px); }
-    #toast { position: absolute; bottom: 85px; left: 50%; transform: translateX(-50%); color: #fff; font: 13px system-ui; background: rgba(8,10,14,.85); border: 1px solid rgba(255,212,121,.35); border-radius: 8px; padding: 8px 16px; opacity: 0; transition: opacity .25s; }
+    #top-right { position: absolute; top: 12px; right: 16px; display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    #top-right a, #top-right button {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      background: rgba(10, 14, 22, 0.84); backdrop-filter: blur(14px);
+      border: 1px solid rgba(88,166,255,.5);
+      border-radius: 20px; color: #93c5fd; font: 600 12px system-ui; text-decoration: none; cursor: pointer;
+    }
+    #top-right button#btn-open-search {
+      background: rgba(14, 18, 28, 0.88); border-color: rgba(255, 212, 121, 0.55); color: var(--gold);
+    }
+    .kbd-pill { font: 600 10px ui-monospace, monospace; opacity: .85; background: rgba(255,255,255,.1); padding: 1px 5px; border-radius: 5px; }
 
-    /* ---- Overlay ---- */
-    #overlay { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: radial-gradient(1200px 700px at 50% 35%, #141924, #0b0d10); }
-    #card { width: min(92vw, 500px); text-align: center; color: #e8e6e0; padding: 24px; }
-    #card h1 { font-size: 24px; font-weight: 600; letter-spacing: .5px; margin-bottom: 8px; }
-    #card p.sub { color: #9aa3ad; font-size: 13px; line-height: 1.5; margin-bottom: 20px; }
-    #progress { height: 6px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
-    #barfill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd479, #ff9d5c); transition: width .2s; }
-    #loadmsg { color: #9aa3ad; font-size: 12px; min-height: 1.2em; }
-    #enter { margin-top: 20px; display: none; pointer-events: auto; cursor: pointer; border: 0; border-radius: 8px; padding: 12px 28px; font: 600 15px system-ui; color: #10131a; background: #ffd479; transition: all .2s; }
-    #enter:hover { filter: brightness(1.1); transform: scale(1.02); }
-    #keys { display: none; margin-top: 22px; color: #9aa3ad; font-size: 12.5px; line-height: 1.7; }
+    #location {
+      position: absolute; top: 96px; left: 50%; transform: translateX(-50%);
+      color: var(--gold); font: 600 12px system-ui; text-shadow: 0 1px 3px #000; pointer-events: none;
+      background: rgba(8,12,20,.82); padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(255,212,121,.32);
+    }
+
+    #side {
+      position: absolute; left: 14px; top: 68px; width: 292px; max-height: calc(100vh - 144px);
+      overflow-y: auto; background: var(--glass); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    }
+    #side h3 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+    #side h3:first-child { margin-top: 0; }
+    #side label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    #side select, #side input, #side textarea {
+      width: 100%; background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 6px 8px; font: 12px system-ui; margin-bottom: 7px;
+    }
+    .row { display: flex; gap: 6px; }
+    .row > * { flex: 1; }
+    .panel-btn { width: 100%; justify-content: center; margin-bottom: 6px; border-radius: 10px; padding: 7px 10px; }
+    .panel-btn.gold { border-color: rgba(255,212,121,.55); color: var(--gold); background: rgba(255,212,121,.10); }
+    .panel-btn.green { border-color: rgba(52,211,153,.55); color: var(--green); background: rgba(52,211,153,.10); }
+    .panel-btn.danger { border-color: rgba(248,113,113,.55); color: #fca5a5; background: rgba(248,113,113,.10); }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; margin-bottom: 7px; }
+
+    #route-summary {
+      display: none; margin: 6px 0; padding: 7px 9px; border-radius: 9px;
+      background: rgba(255, 212, 121, 0.1); border: 1px solid rgba(255, 212, 121, 0.3);
+      font: 600 11px system-ui; color: var(--gold);
+    }
+    #route-list { list-style: none; font-size: 11.5px; max-height: 180px; overflow-y: auto; }
+    #route-list li {
+      padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.07);
+      display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+    }
+    #route-list li:hover { background: rgba(255,255,255,.04); }
+    #route-list li.here { color: var(--gold); }
+    #route-list li.done { color: var(--muted); opacity: .7; }
+    .rl-top { display: flex; justify-content: space-between; font-weight: 600; }
+    .rl-dir { font-size: 11px; color: #93c5fd; }
+
+    #poi-list { max-height: 175px; overflow-y: auto; }
+    .poi-chip {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 12px; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.06); cursor: pointer;
+    }
+    .poi-chip:hover { background: rgba(255,255,255,.05); border-radius: 6px; }
+    .poi-chip-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poi-chip-dist { font: 600 10.5px ui-monospace, monospace; color: var(--muted); }
+    .poi-chip-act { display: flex; gap: 3px; }
+    .poi-chip-act button {
+      border: 0; background: rgba(255,255,255,.07); color: #e2e8f0; border-radius: 5px;
+      padding: 2px 6px; cursor: pointer; font-size: 11px;
+    }
+    .poi-chip-act button.del { color: #f87171; }
+
+    #minimap-wrap {
+      position: absolute; right: 16px; bottom: 16px; width: 264px;
+      border-radius: 14px; border: 1px solid var(--border); background: var(--glass);
+      backdrop-filter: blur(12px); padding: 8px;
+    }
+    #minimap-head { display: flex; justify-content: space-between; font: 600 10.5px ui-monospace, monospace; color: var(--muted); margin-bottom: 4px; }
+    #minimap { display: block; width: 248px; height: 224px; cursor: crosshair; }
+
+    #hints {
+      position: absolute; bottom: 16px; left: 14px; font: 11.5px/1.5 system-ui;
+      background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; max-width: min(520px, calc(100vw - 310px));
+    }
+    #hints b { color: var(--gold); }
+    #toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); z-index: 30;
+      color: #fff; font: 600 12.5px system-ui; background: rgba(8,10,14,.92);
+      border: 1px solid rgba(255,212,121,.4); border-radius: 9px; padding: 8px 16px;
+      opacity: 0; transition: opacity .22s; pointer-events: none;
+    }
+
+    #pins-layer { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
+    .poi-pin {
+      position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(8,12,20,.86); border: 1px solid rgba(255,212,121,.52); color: #fff;
+      border-radius: 10px; padding: 4px 8px; font: 600 11px system-ui; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,.4);
+    }
+    .poi-pin.adjacent { opacity: .78; border-style: dashed; border-color: rgba(147,197,253,.45); }
+    .poi-pin .p-dist { font: 600 10px ui-monospace, monospace; color: var(--gold); }
+    .poi-pin::after {
+      content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+      border: 6px solid transparent; border-top-color: rgba(255,212,121,.52);
+    }
+    .nav-pin {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+      min-width: 30px; height: 30px; padding: 0 7px; border-radius: 999px; border: 2px solid #fff;
+      background: rgba(88,166,255,.88); color: #080d14; font: 700 11px system-ui;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    }
+    .nav-pin.next { background: var(--gold); transform: translate(-50%, -50%) scale(1.12); }
+
+    #overlay {
+      position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(1200px 700px at 50% 35%, #141924, #0b0d10);
+    }
+    #card { width: min(92vw, 560px); text-align: center; color: #e8e6e0; padding: 24px; }
+    #card h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    #card p.sub { color: #9aa3ad; font-size: 13.5px; line-height: 1.55; margin-bottom: 20px; }
+    #progress { height: 6px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+    #barfill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd479, #34d399); transition: width .2s; }
+    #enter {
+      margin-top: 14px; cursor: pointer; border: 0; border-radius: 10px; padding: 12px 28px;
+      font: 700 15px system-ui; color: #10131a; background: #ffd479;
+    }
+
+    #poi-modal {
+      display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.58);
+      backdrop-filter: blur(6px); align-items: center; justify-content: center;
+    }
+    #poi-modal .box {
+      width: min(94vw, 400px); background: #121826; border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    #poi-modal h2 { font-size: 16px; margin-bottom: 10px; color: var(--gold); }
+    #poi-modal label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    #poi-modal input, #poi-modal select, #poi-modal textarea {
+      width: 100%; background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 7px 9px; font: 12.5px system-ui; margin-bottom: 9px;
+    }
+    .poi-coords-note { font: 500 11px ui-monospace, monospace; color: #93c5fd; margin-bottom: 10px; }
+
+    @media (max-width: 860px) {
+      #side { display: none; }
+      #side.open { display: block; top: 116px; width: calc(100vw - 28px); max-height: 48vh; z-index: 22; }
+      #stations { max-width: calc(100vw - 20px); }
+      #hints { display: none; }
+      #minimap-wrap { width: 196px; }
+      #minimap { width: 180px; height: 160px; }
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
+  <canvas id="xfade-canvas"></canvas>
+  <div id="pins-layer"></div>
 
   <div id="hud">
     <div id="brand"><span>✦</span> Epic Space 360°</div>
     <div id="fps">-- fps</div>
     <div id="crosshair"></div>
-    <div id="location">Centre Station</div>
-    <nav id="stations" aria-label="360 Stations"></nav>
-    <a href="/viewer/model.html" id="switch-model">📦 3D Model Viewer</a>
-    <div id="hints"><b>Click & drag</b> look 360° &nbsp; <b>1–7 / P</b> change station &nbsp; <b>Esc</b> pause</div>
-    <canvas id="minimap" width="170" height="170"></canvas>
+    <nav id="rooms" aria-label="Rooms"></nav>
+    <nav id="stations" aria-label="Stations"></nav>
+    <div id="top-right">
+      <button type="button" id="btn-open-search">⌕ Search <span class="kbd-pill">Ctrl+K</span></button>
+      <button type="button" id="toggle-panel">Path &amp; POI</button>
+      <a id="link-3d-twin" href="/viewer/model.html">3D Living Twin</a>
+    </div>
+    <div id="location">Loading venue…</div>
+
+    <aside id="side">
+      <h3>Pathfinding (A* Graph)</h3>
+      <p class="hint">Portal-constrained shortest path across Living Room, Kitchen, and Bedroom Suite.</p>
+      <label for="route-start">Start point</label>
+      <select id="route-start"></select>
+      <label for="dest">Destination</label>
+      <select id="dest"></select>
+      <div class="row">
+        <button class="panel-btn gold" id="btn-route" type="button">Find Path</button>
+        <button class="panel-btn" id="btn-clear" type="button">Clear</button>
+      </div>
+      <div class="row">
+        <button class="panel-btn green" id="btn-nav" type="button">Start Nav</button>
+        <button class="panel-btn" id="btn-next" type="button">Next Hop →</button>
+      </div>
+      <div id="route-summary"></div>
+      <ul id="route-list"></ul>
+
+      <h3>Spatial POI Tagging</h3>
+      <p class="hint">Toggle label mode, click any point in the panorama to drop a pin, or click an existing pin to inspect, edit, or re-aim.</p>
+      <button class="panel-btn gold" id="btn-label" type="button">Label Mode: OFF</button>
+      <div class="row">
+        <button class="panel-btn" id="btn-poi-export" type="button">Export JSON</button>
+        <button class="panel-btn" id="btn-poi-import" type="button">Import JSON</button>
+        <button class="panel-btn danger" id="btn-poi-reset" type="button">Reset</button>
+      </div>
+      <input type="file" id="poi-import-file" accept=".json,application/json" style="display:none" />
+      <div id="poi-list"></div>
+
+      <h3>AR Navigation</h3>
+      <p class="hint">Tier 1 WebXR AR · Tier 2 Camera + Gyro · Tier 3 Desktop AR Waypoint Preview with 3D directional arrow.</p>
+      <div class="row">
+        <button class="panel-btn green" id="btn-ar" type="button">Enter AR</button>
+        <button class="panel-btn" id="btn-ar-stop" type="button">Exit AR</button>
+      </div>
+    </aside>
+
+    <div id="minimap-wrap">
+      <div id="minimap-head"><span>APARTMENT FLOORPLAN</span><span id="minimap-scale">1:1 m</span></div>
+      <canvas id="minimap" width="248" height="224"></canvas>
+    </div>
+
+    <div id="hints">
+      <b>Drag</b> look · <b>Ctrl+K / /</b> search · <b>L</b> label pin · <b>N</b> next hop · <b>P</b> cycle station · <b>Scroll</b> zoom
+    </div>
     <div id="toast"></div>
   </div>
 
+  <div id="station-preview"><img alt="" /><div></div></div>
+
   <div id="overlay">
     <div id="card">
-      <h1>✦ Epic Space 360° Pano Tour</h1>
-      <p class="sub">Explore the living room via original 5.7K equirectangular stitched panoramas captured across 7 calibrated stations. Click and drag to look in full 360° spherical view.</p>
+      <h1>✦ Epic Space Multi-Room 360° Tour</h1>
+      <p class="sub">Seventeen calibrated metric 360° capture stations across Living Room, Kitchen, and Bedroom Suite. Search anything with Ctrl+K, navigate portal-constrained A* routes with turn-by-turn guidance, tag 3D POIs, or launch 3-tier AR navigation.</p>
       <div id="progress"><div id="barfill"></div></div>
-      <div id="loadmsg">Loading stitched panoramas…</div>
-      <button id="enter">Start 360° Tour</button>
-      <div id="keys">
-        <b>Click & Drag</b> look around · <b>1–7</b> select station · <b>P</b> next station · <b>Esc</b> pause
+      <div id="loadmsg">Loading calibrated venue…</div>
+      <button id="enter">Start Multi-Room Tour</button>
+    </div>
+  </div>
+
+  <div id="poi-modal">
+    <div class="box">
+      <h2 id="poi-modal-heading">New Point of Interest</h2>
+      <div class="poi-coords-note" id="poi-modal-coords"></div>
+      <label for="poi-title">Title</label>
+      <input id="poi-title" placeholder="e.g. Gas cooktop" />
+      <label for="poi-cat">Category</label>
+      <select id="poi-cat">
+        <option value="furniture">furniture</option>
+        <option value="appliance">appliance</option>
+        <option value="architecture">architecture</option>
+        <option value="portal">portal</option>
+        <option value="decor">decor</option>
+        <option value="utility">utility</option>
+      </select>
+      <label for="poi-tags">Tags (comma separated)</label>
+      <input id="poi-tags" placeholder="e.g. stove, kitchen, cooking" />
+      <label for="poi-desc">Description</label>
+      <textarea id="poi-desc" rows="2" placeholder="Optional spatial description..."></textarea>
+      <div class="row">
+        <button class="panel-btn gold" id="poi-save" type="button">Save Pin</button>
+        <button class="panel-btn" id="poi-reaim" type="button" style="display:none">Re-aim</button>
+      </div>
+      <div class="row">
+        <button class="panel-btn danger" id="poi-delete" type="button" style="display:none">Delete</button>
+        <button class="panel-btn" id="poi-cancel" type="button">Cancel</button>
       </div>
     </div>
   </div>
 
   <script type="importmap">
-    {
-      "imports": {
-        "three": "./js/three.module.js"
-      }
-    }
+    { "imports": { "three": "./js/three.module.js" } }
   </script>
-
   <script type="module">
     import * as THREE from 'three';
+    import {
+      createSpatialIndex, findRoute, mergePois, addCustomPoi, removePoi, resetCustomPois,
+      exportVenueJson, parseImportedPois, normalizePoi, normalizeAngle,
+      yawPitchFromDir, dirFromYawPitch, stationYawTo, stationBgRotY, worldToMinimap, dist2, dist3
+    } from './js/namma-nav.js';
+    import { createSearchUI } from './js/search-ui.js';
+    import { createArNavigator } from './js/ar-nav.js';
 
     const $ = (id) => document.getElementById(id);
-    const el = {
-      overlay: $('overlay'),
-      progress: $('progress'),
-      barfill: $('barfill'),
-      loadmsg: $('loadmsg'),
-      enter: $('enter'),
-      keys: $('keys'),
-      fps: $('fps'),
-      toast: $('toast'),
-      minimap: $('minimap'),
-      stations: $('stations'),
-      location: $('location')
+    const toast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
     };
 
-    const STATIONS = [
-      { id: 'centre',       name: 'Centre',           file: 'centre.jpg',       x:  0.19, z:  0.20, yaw_rad:  2.8491, label: '1 · Centre' },
-      { id: 'front_middle', name: 'Sofa Lounge',      file: 'front_middle.jpg', x: -0.13, z:  1.53, yaw_rad:  2.8581, label: '2 · Sofa Mid' },
-      { id: 'front_left',   name: 'Entrance Foyer',   file: 'front_left.jpg',   x: -1.60, z:  1.54, yaw_rad:  1.5017, label: '3 · Foyer (FL)' },
-      { id: 'front_right',  name: 'Balcony Window',   file: 'front_right.jpg',  x:  0.90, z:  2.00, yaw_rad: -1.9227, label: '4 · Window (FR)' },
-      { id: 'back_middle',  name: 'Dining Alcove',    file: 'back_middle.jpg',  x: -0.13, z: -1.94, yaw_rad: -0.3641, label: '5 · Dining Mid' },
-      { id: 'back_left',    name: 'Kitchen Passage',  file: 'back_left.jpg',    x: -0.55, z: -1.87, yaw_rad:  1.1641, label: '6 · Kitchen (BL)' },
-      { id: 'back_right',   name: 'Hallway Corridor', file: 'back_right.jpg',   x:  1.31, z: -1.47, yaw_rad: -1.1476, label: '7 · Hallway (BR)' }
-    ];
+    const params = new URLSearchParams(location.search);
+    let venue, spatialIndex, rooms, stations, graph, world;
+    let pois = [];
+    let currentId = params.get('station') || 'living.centre';
+    let labelMode = false;
+    let reaimingPoiId = null;
+    let editingPoi = null;
+
+    let routePlan = null; // { path, instructions, roomTransitions, totalDistanceM, hopCount, targetPoi }
+    let route = [];
+    let navIndex = 0;
+    let navigating = false;
 
     let renderer, scene, camera;
-    let currentStation = 0;
-    let currentTexture = null;
-    let paused = true;
-    let dragging = false;
-    let lastPointerX = 0, lastPointerY = 0;
-    const FOV = 75;
-    const textureLoader = new THREE.TextureLoader();
-    const loadedTextures = {};
+    let arNavigator, searchUI;
+    let dragging = false, moved = 0, paused = true;
+    let lastX = 0, lastY = 0;
+    let transitioning = false;
+    let transitionCancel = null;
+    const loaded = {};
+    const loadedOrder = [];
+    const MAX_CACHED_PANOS = 5;
+    const loader = new THREE.TextureLoader();
+    const clock = new THREE.Clock();
+    let frames = 0, elapsed = 0;
+    let minimapNodes = [];
+    const BASE_FOV = 75;
 
-    init().catch(err => console.error(err));
+    const xfadeCanvas = $('xfade-canvas');
+    const pinsLayer = $('pins-layer');
+    const previewBox = $('station-preview');
+
+    init().catch((err) => {
+      console.error(err);
+      $('loadmsg').textContent = 'Failed to load venue data';
+    });
 
     async function init() {
-      progress(0.2, 'Initializing WebGL 360 renderer…');
+      progress(0.15, 'Loading multi-room spatial index…');
+      venue = await (await fetch('/viewer/data/venue.json')).json();
+      const flat = createSpatialIndex(venue, venue.pois);
+      pois = mergePois(venue.pois, flat.rooms, flat.stations, flat.walls);
+      rebuildSpatialIndex();
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      const reqRoom = params.get('room');
+      const reqPoi = params.get('poi');
+      if (reqPoi) {
+        const foundPoi = pois.find((p) => p.id === reqPoi);
+        if (foundPoi) currentId = foundPoi.station;
+      } else if (reqRoom && rooms[reqRoom]) {
+        currentId = rooms[reqRoom].stations[0].id;
+      }
+      if (!stations[currentId]) currentId = venue.rooms[0].stations[0].id;
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: true });
       renderer.setSize(innerWidth, innerHeight);
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.xr.enabled = true;
       $('app').appendChild(renderer.domElement);
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b0d10);
-
-      camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.05, 1000);
+      camera = new THREE.PerspectiveCamera(BASE_FOV, innerWidth / innerHeight, 0.05, 200);
       camera.rotation.order = 'YXZ';
 
-      buildStationButtons();
-      drawMinimap();
+      arNavigator = createArNavigator({
+        THREE,
+        renderer,
+        scene,
+        camera,
+        getStation: () => stations[currentId],
+        getNextHopStation: () => (route.length > 1 && navIndex + 1 < route.length ? stations[route[navIndex + 1]] : null),
+        getTargetPoi: () => routePlan?.targetPoi || null,
+        ensureRouteStarted: () => {
+          if (!route.length) computeRoute();
+          if (route.length >= 2 && !navigating) startNav();
+        },
+        onAdvanceHop: () => nextHop(),
+        onRestoreBackground: () => {
+          if (loaded[currentId]) {
+            scene.background = loaded[currentId];
+            scene.backgroundRotation.set(0, stationBgRotY(stations[currentId]), 0);
+          }
+        },
+        onToast: toast,
+      });
 
-      await selectStation(0);
+      searchUI = createSearchUI({
+        getIndex: () => spatialIndex,
+        getCurrentStationId: () => currentId,
+        triggerButtons: [$('btn-open-search')],
+        routeLabel: 'Go Here (Route)',
+        jumpLabel: 'Jump Directly',
+        onRoute: async (item) => {
+          $('route-start').value = '__current__';
+          $('dest').value = item.routeSpec;
+          computeRoute(item);
+          if (route.length >= 2) startNav();
+          else if (item.poi) await focusOnPoi(item.poi);
+          if (paused) $('enter').click();
+        },
+        onJump: async (item) => {
+          navigating = false;
+          await selectStation(item.stationId, { targetPoi: item.poi || null, manual: true });
+          if (item.poi) await focusOnPoi(item.poi);
+          if (paused) $('enter').click();
+        },
+      });
 
-      bindEvents();
-      progress(1.0, '');
-      el.loadmsg.textContent = '';
-      el.enter.style.display = 'inline-block';
-      el.keys.style.display = 'block';
+      buildRoomButtons();
+      fillStationSelectors();
+      bindUi();
 
-      requestAnimationFrame(loop);
+      await applyStationImmediate(currentId);
+      if (reqPoi) {
+        const fp = pois.find((p) => p.id === reqPoi);
+        if (fp) {
+          const st = stations[currentId];
+          const { yaw, pitch } = yawPitchFromDir({ x: fp.x - st.x, y: fp.y - st.y, z: fp.z - st.z });
+          camera.rotation.set(THREE.MathUtils.clamp(pitch, -1.25, 1.25), yaw, 0);
+        }
+      }
+
+      progress(1, '');
+      renderer.setAnimationLoop(loop);
     }
 
-    function progress(fraction, label) {
-      el.barfill.style.width = `${Math.round(fraction * 100)}%`;
-      if (label) el.loadmsg.textContent = label;
+    function rebuildSpatialIndex() {
+      spatialIndex = createSpatialIndex(venue, pois);
+      ({ rooms, stations, graph, world } = spatialIndex);
+      pois = spatialIndex.pois;
+    }
+
+    function progress(f, msg) {
+      $('barfill').style.width = `${Math.round(f * 100)}%`;
+      if (msg) $('loadmsg').textContent = msg;
+    }
+
+    function roomOf(id) { return rooms[stations[id].roomId]; }
+
+    function updateTwinLink() {
+      const st = stations[currentId];
+      if (!st) return;
+      const twinUrl = new URL('/viewer/model.html', location.origin);
+      twinUrl.searchParams.set('room', st.roomId);
+      twinUrl.searchParams.set('station', currentId);
+      $('link-3d-twin').href = twinUrl.pathname + twinUrl.search;
+    }
+
+    function syncUrlParams() {
+      const u = new URL(location.href);
+      u.searchParams.set('room', stations[currentId].roomId);
+      u.searchParams.set('station', currentId);
+      history.replaceState(null, '', u);
+      updateTwinLink();
+    }
+
+    function buildRoomButtons() {
+      $('rooms').replaceChildren();
+      for (const room of venue.rooms) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = room.short;
+        b.dataset.room = room.id;
+        b.addEventListener('click', () => {
+          const destSt = room.stations.find((s) => !s.is_portal) || room.stations[0];
+          selectStation(destSt.id, { manual: true });
+        });
+        $('rooms').appendChild(b);
+      }
     }
 
     function buildStationButtons() {
-      el.stations.replaceChildren();
-      STATIONS.forEach((st, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = st.label;
-        btn.title = st.name;
-        btn.addEventListener('click', () => selectStation(idx));
-        el.stations.appendChild(btn);
+      const room = roomOf(currentId);
+      $('stations').replaceChildren();
+      room.stations.forEach((st) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = st.label;
+        b.classList.toggle('active', st.id === currentId);
+        b.addEventListener('click', () => selectStation(st.id, { manual: true }));
+        b.addEventListener('mouseenter', (ev) => {
+          if (!st.thumb) return;
+          previewBox.querySelector('img').src = st.thumb;
+          previewBox.querySelector('div').textContent = st.name;
+          const r = b.getBoundingClientRect();
+          previewBox.style.left = `${Math.min(innerWidth - 190, Math.max(10, r.left + r.width / 2 - 88))}px`;
+          previewBox.style.top = `${r.bottom + 6}px`;
+          previewBox.style.display = 'block';
+        });
+        b.addEventListener('mouseleave', () => { previewBox.style.display = 'none'; });
+        $('stations').appendChild(b);
       });
+      Array.from($('rooms').children).forEach((b) => b.classList.toggle('active', b.dataset.room === room.id));
     }
 
-    async function selectStation(idx) {
-      if (idx < 0 || idx >= STATIONS.length) return;
-      currentStation = idx;
-      const st = STATIONS[idx];
+    function fillStationSelectors() {
+      const startSel = $('route-start');
+      const destSel = $('dest');
+      const prevStart = startSel.value || '__current__';
+      const prevDest = destSel.value;
+      startSel.replaceChildren();
+      destSel.replaceChildren();
 
-      // Update button styles
-      Array.from(el.stations.children).forEach((b, i) => {
-        b.classList.toggle('active', i === idx);
-      });
+      const curOpt = document.createElement('option');
+      curOpt.value = '__current__';
+      curOpt.textContent = 'Current station';
+      startSel.appendChild(curOpt);
 
-      el.location.textContent = `${st.label}: ${st.name.toUpperCase()}`;
-
-      progress(0.3, `Loading ${st.name} 360° panorama…`);
-
-      let tex = loadedTextures[st.id];
-      if (!tex) {
-        tex = await textureLoader.loadAsync(`/viewer/panos/${st.file}`);
-        tex.mapping = THREE.EquirectangularReflectionMapping;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.generateMipmaps = true;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        loadedTextures[st.id] = tex;
+      const roomGroup = document.createElement('optgroup');
+      roomGroup.label = 'Rooms (Nearest Entry)';
+      for (const r of venue.rooms) {
+        const o = document.createElement('option');
+        o.value = `room:${r.id}`;
+        o.textContent = `Room · ${r.name}`;
+        roomGroup.appendChild(o);
       }
+      destSel.appendChild(roomGroup);
 
-      currentTexture = tex;
-      scene.background = tex;
-
-      // Set initial forward rotation
-      camera.rotation.set(0, st.yaw_rad, 0);
-
-      drawMinimap();
-      progress(1.0, '');
-      el.loadmsg.textContent = '';
-    }
-
-    function drawMinimap() {
-      const cvs = el.minimap;
-      const ctx = cvs.getContext('2d');
-      const w = cvs.width, h = cvs.height;
-      ctx.clearRect(0, 0, w, h);
-
-      // Room bounds: X [-1.85, 1.85], Z [-2.25, 2.55]
-      const scale = 26;
-      const ox = w / 2;
-      const oz = h / 2 - 0.1 * scale;
-
-      function toC(x, z) {
-        return { cx: ox + x * scale, cz: oz + z * scale };
-      }
-
-      // Room boundary outline
-      ctx.strokeStyle = '#58a6ff';
-      ctx.lineWidth = 1.8;
-      const p1 = toC(-1.85, -2.25);
-      const p2 = toC( 1.85, -2.25);
-      const p3 = toC( 1.85,  2.55);
-      const p4 = toC(-1.85,  2.55);
-
-      ctx.beginPath();
-      ctx.moveTo(p1.cx, p1.cz);
-      ctx.lineTo(p2.cx, p2.cz);
-      ctx.lineTo(p3.cx, p3.cz);
-      ctx.lineTo(p4.cx, p4.cz);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Stations
-      STATIONS.forEach((st, i) => {
-        const pt = toC(st.x, st.z);
-        const isActive = i === currentStation;
-
-        if (isActive) {
-          // Glow aura
-          ctx.fillStyle = 'rgba(255, 212, 121, 0.35)';
-          ctx.beginPath();
-          ctx.arc(pt.cx, pt.cz, 9, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffd479';
-          ctx.beginPath();
-          ctx.arc(pt.cx, pt.cz, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#58a6ff';
-          ctx.beginPath();
-          ctx.arc(pt.cx, pt.cz, 3.5, 0, Math.PI * 2);
-          ctx.fill();
+      for (const room of venue.rooms) {
+        const gs = document.createElement('optgroup');
+        gs.label = `${room.name} Stations`;
+        const gd = document.createElement('optgroup');
+        gd.label = `${room.name} Stations`;
+        for (const st of room.stations) {
+          const os = document.createElement('option');
+          os.value = st.id;
+          os.textContent = `${room.short} · ${st.name}`;
+          gs.appendChild(os);
+          const od = document.createElement('option');
+          od.value = st.id;
+          od.textContent = `${room.short} · ${st.name}`;
+          gd.appendChild(od);
         }
+        startSel.appendChild(gs);
+        destSel.appendChild(gd);
+      }
 
-        ctx.fillStyle = isActive ? '#ffd479' : 'rgba(255,255,255,0.7)';
-        ctx.font = '10px system-ui';
-        ctx.fillText(String(i + 1), pt.cx + 7, pt.cz - 4);
+      const gpStart = document.createElement('optgroup');
+      gpStart.label = 'Points of Interest';
+      const gpDest = document.createElement('optgroup');
+      gpDest.label = 'Points of Interest';
+      for (const poi of pois) {
+        const rm = rooms[poi.roomId]?.short || poi.roomId;
+        const op1 = document.createElement('option');
+        op1.value = poi.station;
+        op1.textContent = `POI · ${poi.title} (${rm})`;
+        gpStart.appendChild(op1);
+        const op2 = document.createElement('option');
+        op2.value = `poi:${poi.id}`;
+        op2.textContent = `POI · ${poi.title} (${rm})`;
+        gpDest.appendChild(op2);
+      }
+      startSel.appendChild(gpStart);
+      destSel.appendChild(gpDest);
+
+      if (prevStart) startSel.value = prevStart;
+      if (prevDest && [...destSel.options].some((o) => o.value === prevDest)) destSel.value = prevDest;
+      else destSel.value = 'bedroom.bed';
+    }
+
+    function panoUrl(st) {
+      return `${st.panoDir}/${st.file}`;
+    }
+
+    async function loadStationTexture(id) {
+      if (loaded[id]) {
+        const idx = loadedOrder.indexOf(id);
+        if (idx >= 0) loadedOrder.splice(idx, 1);
+        loadedOrder.push(id);
+        return loaded[id];
+      }
+      const tex = await loader.loadAsync(panoUrl(stations[id]));
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      loaded[id] = tex;
+      loadedOrder.push(id);
+      while (loadedOrder.length > MAX_CACHED_PANOS) {
+        const evictId = loadedOrder.find((k) => k !== id && k !== currentId);
+        if (!evictId) break;
+        loadedOrder.splice(loadedOrder.indexOf(evictId), 1);
+        loaded[evictId]?.dispose?.();
+        delete loaded[evictId];
+      }
+      return tex;
+    }
+
+    async function applyStationImmediate(id, targetYaw = null, targetPitch = 0) {
+      currentId = id;
+      const st = stations[id];
+      buildStationButtons();
+      $('location').textContent = `${roomOf(id).name.toUpperCase()} · ${st.name}`;
+      syncUrlParams();
+      progress(0.5, `Loading ${st.name}…`);
+      const tex = await loadStationTexture(id);
+      if (arNavigator.getMode() !== 'xr' && arNavigator.getMode() !== 'camera-gyro') {
+        scene.background = tex;
+        scene.backgroundRotation.set(0, stationBgRotY(st), 0);
+      }
+      const nextHopSt = navigating && route[navIndex + 1] ? stations[route[navIndex + 1]] : null;
+      const aimYaw = targetYaw ?? (nextHopSt ? stationYawTo(st, nextHopSt) : st.yaw_rad);
+      camera.rotation.set(targetPitch, aimYaw, 0);
+      camera.fov = BASE_FOV;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld(true);
+      renderPoiList();
+      renderRoute();
+      drawMinimap();
+      updatePins();
+      progress(1, '');
+    }
+
+    /**
+     * Smooth 2-phase station transition:
+     * 1) Pivot smoothly toward departure bearing & dolly-zoom in (FOV 75 -> 58) while loading incoming pano
+     * 2) Capture GPU frame snapshot onto crossfade overlay canvas, swap calibrated incoming panorama & arrival look, dissolve 1 -> 0
+     */
+    async function selectStation(id, opts = {}) {
+      if (!stations[id]) return;
+      if (id === currentId && !opts.force) {
+        if (opts.targetPoi) await focusOnPoi(opts.targetPoi);
+        return;
+      }
+      if (transitionCancel) transitionCancel();
+
+      let cancelled = false;
+      transitionCancel = () => { cancelled = true; };
+      transitioning = true;
+
+      const fromSt = stations[currentId];
+      const toSt = stations[id];
+      const startYaw = camera.rotation.y;
+      const startPitch = camera.rotation.x;
+      const departYaw = fromSt && toSt && fromSt.id !== toSt.id ? stationYawTo(fromSt, toSt) : startYaw;
+      const yawDelta = normalizeAngle(departYaw - startYaw);
+
+      const texPromise = loadStationTexture(id);
+
+      // Phase 1: smooth turn toward outgoing direction + subtle dolly zoom (240ms)
+      await new Promise((resolve) => {
+        const t0 = performance.now();
+        const dur = paused ? 40 : 240;
+        function step(now) {
+          if (cancelled) return resolve();
+          const u = Math.min(1, (now - t0) / dur);
+          const ease = u * u * (3 - 2 * u);
+          camera.rotation.y = startYaw + yawDelta * ease;
+          camera.rotation.x = startPitch * (1 - ease);
+          camera.fov = BASE_FOV - 15 * ease;
+          camera.updateProjectionMatrix();
+          if (u < 1) requestAnimationFrame(step);
+          else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      if (cancelled) { transitioning = false; return; }
+
+      const tex = await texPromise;
+      if (cancelled) { transitioning = false; return; }
+
+      // Snapshot current WebGL frame into crossfade overlay right before swap
+      if (!paused && arNavigator.getMode() !== 'xr') {
+        renderer.render(scene, camera);
+        xfadeCanvas.width = innerWidth;
+        xfadeCanvas.height = innerHeight;
+        const xctx = xfadeCanvas.getContext('2d');
+        xctx.clearRect(0, 0, xfadeCanvas.width, xfadeCanvas.height);
+        xctx.drawImage(renderer.domElement, 0, 0, xfadeCanvas.width, xfadeCanvas.height);
+        xfadeCanvas.style.opacity = '1';
+      }
+
+      // Advance active station & navigation state (cancel stale nav on manual/off-route jumps)
+      currentId = id;
+      if (opts.manual) {
+        navigating = false;
+      } else if (navigating) {
+        const idx = route.indexOf(id);
+        if (idx >= 0) navIndex = idx;
+        else navigating = false;
+      }
+      buildStationButtons();
+      $('location').textContent = `${roomOf(id).name.toUpperCase()} · ${toSt.name}`;
+      syncUrlParams();
+
+      if (arNavigator.getMode() !== 'xr' && arNavigator.getMode() !== 'camera-gyro') {
+        scene.background = tex;
+        scene.backgroundRotation.set(0, stationBgRotY(toSt), 0);
+      }
+
+      // Determine arrival orientation: toward target POI if specified, next route hop if navigating, or default station yaw
+      let arrivalYaw = toSt.yaw_rad;
+      let arrivalPitch = 0;
+      if (opts.targetPoi) {
+        const yp = yawPitchFromDir({ x: opts.targetPoi.x - toSt.x, y: opts.targetPoi.y - toSt.y, z: opts.targetPoi.z - toSt.z });
+        arrivalYaw = yp.yaw;
+        arrivalPitch = THREE.MathUtils.clamp(yp.pitch, -1.1, 1.1);
+      } else if (navigating && route[navIndex + 1]) {
+        arrivalYaw = stationYawTo(toSt, stations[route[navIndex + 1]]);
+      } else if (fromSt && fromSt.id !== toSt.id && fromSt.roomId !== toSt.roomId) {
+        // When entering a new room, look into the new room
+        const intoSt = roomOf(id).stations.find((s) => !s.is_portal && s.id !== id);
+        if (intoSt) arrivalYaw = stationYawTo(toSt, intoSt);
+      }
+      camera.rotation.set(arrivalPitch, arrivalYaw, 0);
+      camera.updateMatrixWorld(true);
+
+      renderPoiList();
+      renderRoute();
+      drawMinimap();
+      updatePins();
+
+      // Phase 2: dissolve crossfade overlay + ease FOV back to natural 75° (320ms)
+      await new Promise((resolve) => {
+        const t0 = performance.now();
+        const dur = paused ? 40 : 320;
+        function step(now) {
+          if (cancelled) return resolve();
+          const u = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - u, 3);
+          xfadeCanvas.style.opacity = String(Math.max(0, 1 - ease));
+          camera.fov = 62 + (BASE_FOV - 62) * ease;
+          camera.updateProjectionMatrix();
+          if (u < 1) requestAnimationFrame(step);
+          else {
+            xfadeCanvas.style.opacity = '0';
+            camera.fov = BASE_FOV;
+            camera.updateProjectionMatrix();
+            resolve();
+          }
+        }
+        requestAnimationFrame(step);
+      });
+
+      if (cancelled) return;
+      transitioning = false;
+      if (navigating && routePlan?.targetPoi && id === route[route.length - 1]) {
+        await focusOnPoi(routePlan.targetPoi);
+        navigating = false;
+        toast(`Arrived at ${routePlan.targetPoi.title}`);
+        renderRoute();
+      } else if (navigating && id === route[route.length - 1]) {
+        navigating = false;
+        toast(`Arrived at ${toSt.name}`);
+        renderRoute();
+      }
+    }
+
+    function smoothAimCamera(targetYaw, targetPitch) {
+      const y0 = camera.rotation.y;
+      const p0 = camera.rotation.x;
+      const dy = normalizeAngle(targetYaw - y0);
+      const dp = THREE.MathUtils.clamp(targetPitch, -1.25, 1.25) - p0;
+      const t0 = performance.now();
+      function step(now) {
+        const u = Math.min(1, (now - t0) / 360);
+        const e = u * u * (3 - 2 * u);
+        camera.rotation.y = y0 + dy * e;
+        camera.rotation.x = p0 + dp * e;
+        if (u < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    async function focusOnPoi(poi) {
+      if (!poi) return;
+      if (poi.station && poi.station !== currentId) {
+        await selectStation(poi.station, { targetPoi: poi });
+        return;
+      }
+      const st = stations[currentId];
+      const { yaw, pitch } = yawPitchFromDir({ x: poi.x - st.x, y: poi.y - st.y, z: poi.z - st.z });
+      smoothAimCamera(yaw, pitch);
+      toast(`${poi.title} · ${dist3(st, poi).toFixed(1)} m`);
+    }
+
+    function computeRoute(overrideSearchItem = null) {
+      const startVal = $('route-start').value;
+      const startId = !startVal || startVal === '__current__' ? currentId : startVal;
+      const destVal = overrideSearchItem ? overrideSearchItem.routeSpec : $('dest').value;
+      const initialYaw = startId === currentId ? camera.rotation.y : null;
+
+      routePlan = findRoute(spatialIndex, startId, destVal, initialYaw);
+      route = routePlan?.path || [];
+      navIndex = Math.max(0, route.indexOf(currentId));
+      navigating = false;
+      renderRoute();
+      drawMinimap();
+
+      if (!route.length) {
+        toast('No reachable path for those nodes');
+        return;
+      }
+      if (startId !== currentId && route.length) {
+        toast(`Planned from ${stations[startId].name}: ${routePlan.hopCount} hops · ${routePlan.totalDistanceM.toFixed(1)} m`);
+      } else {
+        toast(`${routePlan.hopCount} hops · ${routePlan.totalDistanceM.toFixed(1)} m`);
+      }
+    }
+
+    function renderRoute() {
+      const summary = $('route-summary');
+      const ul = $('route-list');
+      ul.replaceChildren();
+      if (!routePlan || !route.length) {
+        summary.style.display = 'none';
+        return;
+      }
+      const roomsCrossed = routePlan.roomTransitions.map((t) => `${rooms[t.fromRoom].short}→${rooms[t.toRoom].short}`).join(', ');
+      summary.style.display = 'block';
+      summary.textContent = `${routePlan.totalDistanceM.toFixed(1)} m · ${routePlan.hopCount} hop${routePlan.hopCount === 1 ? '' : 's'}${roomsCrossed ? ` · ${roomsCrossed}` : ''}`;
+
+      const startLi = document.createElement('li');
+      const startSt = stations[route[0]];
+      startLi.className = route[0] === currentId ? 'here' : 'done';
+      const sTop = document.createElement('div');
+      sTop.className = 'rl-top';
+      const sTitle = document.createElement('span');
+      sTitle.textContent = `Start: ${startSt.name}`;
+      const sRoom = document.createElement('span');
+      sRoom.textContent = rooms[startSt.roomId].short;
+      sTop.append(sTitle, sRoom);
+      startLi.appendChild(sTop);
+      startLi.addEventListener('click', () => selectStation(startSt.id));
+      ul.appendChild(startLi);
+
+      routePlan.instructions.forEach((step) => {
+        const li = document.createElement('li');
+        const stepIdx = route.indexOf(step.toId);
+        if (step.kind !== 'poi' && step.toId === currentId) li.className = 'here';
+        else if (step.kind !== 'poi' && stepIdx >= 0 && stepIdx < navIndex) li.className = 'done';
+        const roomShort = rooms[step.roomId]?.short || '';
+        const topDiv = document.createElement('div');
+        topDiv.className = 'rl-top';
+        const nameSpan = document.createElement('span');
+        const label = step.kind === 'poi' ? (routePlan.targetPoi?.title || step.toId) : stations[step.toId].name;
+        nameSpan.textContent = `${step.index}. ${label}`;
+        const roomSpan = document.createElement('span');
+        roomSpan.textContent = roomShort;
+        topDiv.append(nameSpan, roomSpan);
+        const dirDiv = document.createElement('div');
+        dirDiv.className = 'rl-dir';
+        dirDiv.textContent = step.text;
+        li.append(topDiv, dirDiv);
+        li.addEventListener('click', () => {
+          if (step.kind === 'poi' && routePlan.targetPoi) focusOnPoi(routePlan.targetPoi);
+          else selectStation(step.toId);
+        });
+        ul.appendChild(li);
       });
     }
 
-    function bindEvents() {
-      el.enter.addEventListener('click', () => {
+    async function startNav() {
+      if (!route.length) computeRoute();
+      if (!route.length) return;
+      if (route[0] !== currentId && !route.includes(currentId)) {
+        await selectStation(route[0]);
+      }
+      navigating = true;
+      navIndex = Math.max(0, route.indexOf(currentId));
+      const next = route[navIndex + 1];
+      if (next) {
+        const st = stations[currentId];
+        smoothAimCamera(stationYawTo(st, stations[next]), -0.06);
+        toast(`Follow gold pin -> ${stations[next].name}`);
+      } else if (routePlan?.targetPoi) {
+        await focusOnPoi(routePlan.targetPoi);
+      }
+      renderRoute();
+      drawMinimap();
+    }
+
+    async function nextHop() {
+      if (!route.length) { computeRoute(); return; }
+      const nextIdx = Math.min(navIndex + 1, route.length - 1);
+      if (nextIdx === navIndex && routePlan?.targetPoi) {
+        await focusOnPoi(routePlan.targetPoi);
+        return;
+      }
+      navigating = true;
+      navIndex = nextIdx;
+      await selectStation(route[navIndex]);
+    }
+
+    function openPoiModal(poiData, isNew = true) {
+      editingPoi = { ...poiData, _isNew: isNew };
+      $('poi-modal-heading').textContent = isNew ? 'New Point of Interest' : 'Inspect / Edit POI';
+      $('poi-modal-coords').textContent = `Room: ${rooms[poiData.roomId]?.name || poiData.roomId} · Station: ${stations[poiData.station]?.name || poiData.station} · (${poiData.x.toFixed(2)}, ${poiData.y.toFixed(2)}, ${poiData.z.toFixed(2)})`;
+      $('poi-title').value = poiData.title || '';
+      $('poi-cat').value = poiData.category || 'furniture';
+      $('poi-tags').value = Array.isArray(poiData.tags) ? poiData.tags.join(', ') : (poiData.tags || '');
+      $('poi-desc').value = poiData.description || '';
+      $('poi-delete').style.display = isNew ? 'none' : 'block';
+      $('poi-reaim').style.display = isNew ? 'none' : 'block';
+      $('poi-modal').style.display = 'flex';
+      $('poi-title').focus();
+    }
+
+    function renderPoiList() {
+      const box = $('poi-list');
+      box.replaceChildren();
+      const visible = spatialIndex.visiblePois(currentId, { includeAdjacent: true });
+      if (!visible.length) {
+        box.innerHTML = '<p class="hint">No POIs mapped near this station.</p>';
+        return;
+      }
+      visible.forEach(({ poi, distanceM, sameStation }) => {
+        const row = document.createElement('div');
+        row.className = 'poi-chip';
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'poi-chip-title';
+        titleSpan.textContent = sameStation ? poi.title : `${poi.title} (nearby)`;
+        const distSpan = document.createElement('span');
+        distSpan.className = 'poi-chip-dist';
+        distSpan.textContent = `${distanceM.toFixed(1)}m`;
+
+        const act = document.createElement('span');
+        act.className = 'poi-chip-act';
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = '✎';
+        editBtn.title = 'Inspect / Edit / Re-aim POI';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPoiModal(poi, false);
+        });
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'del';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Delete POI';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deletePoiById(poi.id);
+        });
+        act.append(editBtn, delBtn);
+
+        row.append(titleSpan, distSpan, act);
+        row.addEventListener('click', () => focusOnPoi(poi));
+        box.appendChild(row);
+      });
+    }
+
+    function deletePoiById(id) {
+      removePoi(id);
+      pois = mergePois(venue.pois, rooms, stations, spatialIndex.walls);
+      rebuildSpatialIndex();
+      fillStationSelectors();
+      renderPoiList();
+      toast('POI deleted');
+    }
+
+    function commitPoiModal() {
+      if (!editingPoi) return;
+      const raw = {
+        id: editingPoi.id || `custom-${Date.now()}`,
+        title: $('poi-title').value.trim() || 'Untitled POI',
+        category: $('poi-cat').value,
+        tags: $('poi-tags').value.split(',').map((t) => t.trim()).filter(Boolean),
+        description: $('poi-desc').value.trim(),
+        roomId: editingPoi.roomId,
+        station: editingPoi.station,
+        x: editingPoi.x,
+        y: editingPoi.y,
+        z: editingPoi.z,
+      };
+      const saved = addCustomPoi(raw, rooms, stations, spatialIndex.walls);
+      pois = mergePois(venue.pois, rooms, stations, spatialIndex.walls);
+      rebuildSpatialIndex();
+      editingPoi = null;
+      $('poi-modal').style.display = 'none';
+      fillStationSelectors();
+      renderPoiList();
+      toast(`Saved POI · assigned to ${stations[saved.station]?.name || saved.station}`);
+    }
+
+    function bindUi() {
+      $('enter').addEventListener('click', () => {
         paused = false;
-        el.overlay.style.display = 'none';
-        renderer.domElement.focus();
+        $('overlay').style.display = 'none';
+      });
+      $('btn-route').addEventListener('click', () => computeRoute());
+      $('btn-clear').addEventListener('click', () => {
+        routePlan = null; route = []; navigating = false;
+        renderRoute(); drawMinimap();
+      });
+      $('btn-nav').addEventListener('click', startNav);
+      $('btn-next').addEventListener('click', nextHop);
+
+      $('btn-label').addEventListener('click', () => {
+        labelMode = !labelMode;
+        reaimingPoiId = null;
+        $('btn-label').textContent = `Label Mode: ${labelMode ? 'ON (Click Pano)' : 'OFF'}`;
+        toast(labelMode ? 'Click anywhere in the panorama to drop a POI pin' : 'Label Mode off');
       });
 
-      renderer.domElement.tabIndex = 0;
-      renderer.domElement.addEventListener('pointerdown', (e) => {
+      $('btn-poi-export').addEventListener('click', () => {
+        const text = exportVenueJson(venue, pois);
+        const blob = new Blob([text], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'venue.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        toast('Exported venue.json');
+      });
+      $('btn-poi-import').addEventListener('click', () => $('poi-import-file').click());
+      $('poi-import-file').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const text = await f.text();
+          pois = parseImportedPois(text, venue);
+          rebuildSpatialIndex();
+          fillStationSelectors();
+          renderPoiList();
+          toast(`Imported ${pois.length} POIs`);
+        } catch (err) {
+          toast(`Import failed: ${err.message}`);
+        }
+        e.target.value = '';
+      });
+      $('btn-poi-reset').addEventListener('click', () => {
+        resetCustomPois();
+        pois = mergePois(venue.pois, rooms, stations);
+        rebuildSpatialIndex();
+        fillStationSelectors();
+        renderPoiList();
+        toast('Reset POIs to venue.json defaults');
+      });
+
+      $('toggle-panel').addEventListener('click', () => $('side').classList.toggle('open'));
+      $('btn-ar').addEventListener('click', () => arNavigator.start());
+      $('btn-ar-stop').addEventListener('click', () => arNavigator.stop());
+
+      $('poi-cancel').addEventListener('click', () => { $('poi-modal').style.display = 'none'; editingPoi = null; });
+      $('poi-save').addEventListener('click', commitPoiModal);
+      $('poi-delete').addEventListener('click', () => {
+        if (editingPoi) deletePoiById(editingPoi.id);
+        $('poi-modal').style.display = 'none';
+        editingPoi = null;
+      });
+      $('poi-reaim').addEventListener('click', () => {
+        if (!editingPoi) return;
+        reaimingPoiId = editingPoi.id;
+        $('poi-modal').style.display = 'none';
+        toast('Click target spot in panorama to reposition this POI');
+      });
+
+      // Minimap click-to-navigate
+      $('minimap').addEventListener('click', (e) => {
+        const rect = e.target.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (e.target.width / rect.width);
+        const my = (e.clientY - rect.top) * (e.target.height / rect.height);
+        let best = null, bestD = 18;
+        for (const node of minimapNodes) {
+          const d = Math.hypot(node.cx - mx, node.cy - my);
+          if (d < bestD) { bestD = d; best = node.id; }
+        }
+        if (best) selectStation(best);
+      });
+
+      const el = renderer.domElement;
+      el.addEventListener('pointerdown', (e) => {
         if (paused || e.button !== 0) return;
-        dragging = true;
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        renderer.domElement.setPointerCapture(e.pointerId);
+        dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+        el.setPointerCapture(e.pointerId);
       });
-
-      renderer.domElement.addEventListener('pointermove', (e) => {
-        if (!dragging || paused) return;
-        camera.rotation.y -= (e.clientX - lastPointerX) * 0.0025;
-        camera.rotation.x = THREE.MathUtils.clamp(
-          camera.rotation.x - (e.clientY - lastPointerY) * 0.0025,
-          -Math.PI / 2 + 0.02,
-          Math.PI / 2 - 0.02
-        );
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging || paused || arNavigator.getMode() === 'xr' || arNavigator.getMode() === 'camera-gyro') return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        camera.rotation.y -= dx * 0.0025;
+        camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x - dy * 0.0025, -Math.PI / 2 + 0.02, Math.PI / 2 - 0.02);
+        lastX = e.clientX; lastY = e.clientY;
       });
-
-      const stopDrag = () => { dragging = false; };
-      renderer.domElement.addEventListener('pointerup', stopDrag);
-      renderer.domElement.addEventListener('pointercancel', stopDrag);
+      el.addEventListener('pointerup', (e) => {
+        const wasDrag = dragging;
+        dragging = false;
+        if (!wasDrag || paused) return;
+        if (moved < 8) onPanoClick(e);
+      });
+      el.addEventListener('wheel', (e) => {
+        if (paused || transitioning) return;
+        camera.fov = THREE.MathUtils.clamp(camera.fov + (e.deltaY > 0 ? 3 : -3), 38, 95);
+        camera.updateProjectionMatrix();
+      }, { passive: true });
 
       window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        if (typing || searchUI?.isOpen()) return;
         if (e.code === 'Escape') {
+          if ($('poi-modal').style.display === 'flex') { $('poi-cancel').click(); return; }
           paused = !paused;
-          dragging = false;
-          el.overlay.style.display = paused ? 'flex' : 'none';
-          el.progress.style.display = paused ? 'none' : 'block';
-          el.loadmsg.textContent = paused ? 'Paused' : '';
-          el.enter.textContent = paused ? 'Resume Tour' : 'Start 360° Tour';
+          $('overlay').style.display = paused ? 'flex' : 'none';
+          $('enter').textContent = paused ? 'Resume Tour' : 'Start Multi-Room Tour';
           return;
         }
         if (paused) return;
+        if (e.code === 'KeyL') $('btn-label').click();
+        if (e.code === 'KeyN') nextHop();
         if (e.code === 'KeyP') {
-          selectStation((currentStation + 1) % STATIONS.length);
-          return;
+          const list = roomOf(currentId).stations;
+          const i = list.findIndex((s) => s.id === currentId);
+          selectStation(list[(i + 1) % list.length].id);
         }
-        if (/^Digit[1-7]$/.test(e.code)) {
+        if (/^Digit[1-7]$/.test(e.code) && stations[currentId].roomId === 'living') {
           const idx = Number(e.code.slice(-1)) - 1;
-          selectStation(idx);
+          const st = rooms.living.stations[idx];
+          if (st) selectStation(st.id);
         }
       });
 
@@ -323,18 +1171,262 @@
       });
     }
 
-    const clock = new THREE.Clock();
-    let frames = 0, elapsed = 0;
+    function onPanoClick(e) {
+      const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, camera);
+      const dir = ray.ray.direction.clone().normalize();
+      const st = stations[currentId];
+      const pt = {
+        x: st.x + dir.x * 2.2,
+        y: st.y + dir.y * 2.2,
+        z: st.z + dir.z * 2.2,
+      };
+
+      if (reaimingPoiId) {
+        const target = pois.find((p) => p.id === reaimingPoiId);
+        if (target) {
+          const updated = addCustomPoi({ ...target, ...pt, roomId: target.roomId }, rooms, stations, spatialIndex.walls);
+          pois = mergePois(venue.pois, rooms, stations, spatialIndex.walls);
+          rebuildSpatialIndex();
+          fillStationSelectors();
+          renderPoiList();
+          toast(`Re-aimed ${updated.title} · Station: ${stations[updated.station]?.name}`);
+        }
+        reaimingPoiId = null;
+        return;
+      }
+
+      if (labelMode) {
+        const room = roomOf(currentId);
+        const draft = normalizePoi({
+          id: `custom-${Date.now()}`,
+          title: '',
+          category: 'furniture',
+          roomId: room.id,
+          station: currentId,
+          ...pt,
+          tags: [room.short.toLowerCase()],
+          description: '',
+        }, rooms, stations, spatialIndex.walls);
+        openPoiModal(draft, true);
+        return;
+      }
+
+      const next = route[navIndex + 1];
+      if (navigating && next) {
+        selectStation(next);
+      }
+    }
+
+    function drawMinimap() {
+      const cvs = $('minimap');
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      ctx.fillStyle = 'rgba(8,12,18,0.45)';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      // Draw exact scaled room polygons (including L-shaped Bedroom Suite)
+      for (const room of venue.rooms) {
+        ctx.fillStyle = `${room.color}14`;
+        ctx.strokeStyle = room.color;
+        ctx.lineWidth = 1.6;
+        if (room.polygon?.length >= 3) {
+          ctx.beginPath();
+          room.polygon.forEach(([px, pz], idx) => {
+            const p = worldToMinimap(px, pz, world, cvs);
+            if (idx === 0) ctx.moveTo(p.cx, p.cy);
+            else ctx.lineTo(p.cx, p.cy);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          const p0 = worldToMinimap(room.bounds.x_min, room.bounds.z_min, world, cvs);
+          ctx.fillStyle = room.color;
+          ctx.font = '700 10px system-ui';
+          ctx.fillText(room.short, p0.cx + 5, p0.cy + 12);
+        } else {
+          const a = worldToMinimap(room.bounds.x_min, room.bounds.z_min, world, cvs);
+          const b = worldToMinimap(room.bounds.x_max, room.bounds.z_max, world, cvs);
+          ctx.fillRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
+          ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
+        }
+      }
+
+      // Draw blocking interior walls & partitions
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+      ctx.lineWidth = 2.0;
+      for (const w of venue.walls || []) {
+        const w0 = worldToMinimap(w.x0, w.z0, world, cvs);
+        const w1 = worldToMinimap(w.x1, w.z1, world, cvs);
+        ctx.beginPath(); ctx.moveTo(w0.cx, w0.cy); ctx.lineTo(w1.cx, w1.cy); ctx.stroke();
+      }
+
+      // Draw doorway / portal openings cleanly
+      ctx.lineWidth = 3.2;
+      for (const p of venue.portals || []) {
+        const a = worldToMinimap(p.x0, p.z0, world, cvs);
+        const b = worldToMinimap(p.x1, p.z1, world, cvs);
+        ctx.strokeStyle = p.color || '#34d399';
+        ctx.beginPath(); ctx.moveTo(a.cx, a.cy); ctx.lineTo(b.cx, b.cy); ctx.stroke();
+      }
+
+      // Walkability graph edges
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1;
+      for (const [a, b] of venue.edges) {
+        const pa = worldToMinimap(stations[a].x, stations[a].z, world, cvs);
+        const pb = worldToMinimap(stations[b].x, stations[b].z, world, cvs);
+        ctx.beginPath(); ctx.moveTo(pa.cx, pa.cy); ctx.lineTo(pb.cx, pb.cy); ctx.stroke();
+      }
+
+      // A* Path polyline: completed segments (cyan) + upcoming segments (gold)
+      if (route.length > 1) {
+        const activeIdx = Math.max(0, route.indexOf(currentId));
+        for (let i = 1; i < route.length; i++) {
+          const p0 = worldToMinimap(stations[route[i - 1]].x, stations[route[i - 1]].z, world, cvs);
+          const p1 = worldToMinimap(stations[route[i]].x, stations[route[i]].z, world, cvs);
+          const isCompleted = i <= activeIdx;
+          ctx.strokeStyle = isCompleted ? '#38bdf8' : '#ffd479';
+          ctx.lineWidth = isCompleted ? 2.2 : 3.0;
+          ctx.setLineDash(isCompleted ? [3, 3] : []);
+          ctx.beginPath(); ctx.moveTo(p0.cx, p0.cy); ctx.lineTo(p1.cx, p1.cy); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Stations + pulse on active station
+      minimapNodes = [];
+      const pulse = 7 + Math.sin(performance.now() * 0.006) * 2.5;
+      Object.values(stations).forEach((st) => {
+        const p = worldToMinimap(st.x, st.z, world, cvs);
+        minimapNodes.push({ id: st.id, cx: p.cx, cy: p.cy });
+        const active = st.id === currentId;
+        if (active) {
+          ctx.fillStyle = 'rgba(255, 212, 121, 0.28)';
+          ctx.beginPath(); ctx.arc(p.cx, p.cy, pulse, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = active ? '#ffd479' : st.color;
+        ctx.beginPath(); ctx.arc(p.cx, p.cy, active ? 5 : 3.2, 0, Math.PI * 2); ctx.fill();
+        if (active) {
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+      });
+
+      // Live camera FOV cone
+      const curSt = stations[currentId];
+      const cp = worldToMinimap(curSt.x, curSt.z, world, cvs);
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      const yaw = Math.atan2(-fwd.x, -fwd.z);
+      const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+      const coneLen = 24;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(cp.cx, cp.cy);
+      ctx.lineTo(cp.cx - Math.sin(yaw - halfFov) * coneLen, cp.cy - Math.cos(yaw - halfFov) * coneLen);
+      ctx.lineTo(cp.cx - Math.sin(yaw + halfFov) * coneLen, cp.cy - Math.cos(yaw + halfFov) * coneLen);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    const _camFwd = new THREE.Vector3();
+    const _pinPool = new Map();
+    function getOrCreatePin(key, className, onClick) {
+      let el = _pinPool.get(key);
+      if (!el) {
+        el = document.createElement('div');
+        el._clickHandler = onClick;
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          el._clickHandler?.(ev);
+        });
+        _pinPool.set(key, el);
+        pinsLayer.appendChild(el);
+      }
+      el.className = className;
+      el._clickHandler = onClick;
+      return el;
+    }
+
+    function projectDir(dir) {
+      const unit = new THREE.Vector3(dir.x, dir.y, dir.z).normalize();
+      camera.getWorldDirection(_camFwd);
+      if (unit.dot(_camFwd) <= 0.15) return null; // strict behind-camera occlusion cull
+      unit.project(camera);
+      if (unit.z > 1) return null;
+      return { x: (unit.x * 0.5 + 0.5) * innerWidth, y: (-unit.y * 0.5 + 0.5) * innerHeight, z: unit.z };
+    }
+
+    function updatePins() {
+      const activeKeys = new Set();
+      if (!paused) {
+        const st = stations[currentId];
+        const visible = spatialIndex.visiblePois(currentId, { includeAdjacent: true });
+        visible.forEach(({ poi, distanceM, sameStation }) => {
+          const scr = projectDir({ x: poi.x - st.x, y: poi.y - st.y, z: poi.z - st.z });
+          if (!scr || scr.z > 0.99) return;
+          const key = `poi:${poi.id}`;
+          activeKeys.add(key);
+          const pin = getOrCreatePin(
+            key,
+            'poi-pin' + (sameStation ? '' : ' adjacent'),
+            () => (sameStation ? openPoiModal(poi, false) : focusOnPoi(poi))
+          );
+          pin.style.display = 'inline-flex';
+          pin.style.left = `${scr.x.toFixed(1)}px`;
+          pin.style.top = `${scr.y.toFixed(1)}px`;
+          pin.title = `${poi.category} · ${poi.description || 'Click to inspect or edit'}`;
+          const labelKey = `${poi.title}\0${distanceM.toFixed(1)}`;
+          if (pin._labelKey !== labelKey) {
+            pin._labelKey = labelKey;
+            const titleEl = document.createElement('span');
+            titleEl.textContent = poi.title;
+            const distEl = document.createElement('span');
+            distEl.className = 'p-dist';
+            distEl.textContent = `${distanceM.toFixed(1)}m`;
+            pin.replaceChildren(titleEl, distEl);
+          }
+        });
+
+        const neighbors = graph[currentId] || [];
+        neighbors.forEach((nb) => {
+          const to = stations[nb.id];
+          const yaw = stationYawTo(st, to);
+          const scr = projectDir(dirFromYawPitch(yaw, -0.10));
+          if (!scr || scr.z > 0.99) return;
+          const isNext = route.length > 1 && route[navIndex + 1] === nb.id;
+          const key = `nav:${nb.id}`;
+          activeKeys.add(key);
+          const pin = getOrCreatePin(
+            key,
+            'nav-pin' + (isNext ? ' next' : ''),
+            () => selectStation(nb.id)
+          );
+          pin.style.display = 'flex';
+          pin.style.left = `${scr.x.toFixed(1)}px`;
+          pin.style.top = `${scr.y.toFixed(1)}px`;
+          pin.title = `Go to ${to.name} (${nb.w.toFixed(1)} m)`;
+          const txt = isNext ? `→ ${to.name}` : rooms[to.roomId].short[0];
+          if (pin.textContent !== txt) pin.textContent = txt;
+        });
+      }
+      for (const [key, el] of _pinPool.entries()) {
+        if (!activeKeys.has(key)) el.style.display = 'none';
+      }
+    }
 
     function loop() {
-      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      arNavigator.update(performance.now() * 0.001);
       renderer.render(scene, camera);
+      updatePins();
       frames++;
-      elapsed += Math.min(clock.getDelta(), 0.1);
+      elapsed += dt;
       if (elapsed >= 0.5) {
-        el.fps.textContent = `${Math.round(frames / elapsed)} fps`;
-        frames = 0;
-        elapsed = 0;
+        $('fps').textContent = `${Math.round(frames / elapsed)} fps`;
+        frames = 0; elapsed = 0;
+        drawMinimap();
       }
     }
   </script>

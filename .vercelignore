@@ -3,6 +3,8 @@ colmap/
 data/
 dist/
 images/
+New Images/
+repository/
 scratch/
 reports/
 scripts/
@@ -20,3 +22,10 @@ Makefile
 *.py
 *.bat
 *.sh
+.env*
+.vercel/
+scene/*.jpg
+scene/pano_views/
+scene/pano_strips/
+scene/textures/
+scene/visual/*.splat
