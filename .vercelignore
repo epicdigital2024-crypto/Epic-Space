@@ -1,13 +1,15 @@
 .git
-colmap/
-data/
-dist/
-images/
-New Images/
-repository/
-scratch/
-reports/
-scripts/
+/.agents/
+/skills-lock.json
+/colmap/
+/data/
+/dist/
+/images/
+/New Images/
+/repository/
+/scratch/
+/reports/
+/scripts/
 requirements.txt
 environment.yml
 *.zip
@@ -24,8 +26,8 @@ Makefile
 *.sh
 .env*
 .vercel/
-scene/*.jpg
-scene/pano_views/
-scene/pano_strips/
-scene/textures/
-scene/visual/*.splat
+/scene/*.jpg
+/scene/pano_views/
+/scene/pano_strips/
+/scene/textures/
+/scene/visual/*.splat

@@ -961,18 +961,20 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
     return template
 
 def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
-    img_pano_tour = img_to_b64(brain_dir / "verify_pano_tour_mode.png")
-    img_orbit_mode = img_to_b64(brain_dir / "verify_orbit_mode_button.png")
+    img_model = img_to_b64(brain_dir / "verify_multiroom_model.png")
+    img_pano_living = img_to_b64(brain_dir / "verify_multiroom_pano_living.png")
+    img_pano_kitchen = img_to_b64(brain_dir / "verify_multiroom_pano_kitchen.png")
+    img_pano_ar = img_to_b64(brain_dir / "verify_multiroom_pano_bedroom_ar.png")
 
     template = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Epic Space - Proof of Concept & Web Viewer Link</title>
+  <title>Epic Space - Updated Code Repository & Live Web App Links</title>
   <style>
     @page {
       size: A4 portrait;
-      margin: 12mm 14mm 12mm 14mm;
+      margin: 11mm 13mm 11mm 13mm;
     }
     * { box-sizing: border-box; }
     body {
@@ -981,28 +983,28 @@ def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
       background: #ffffff;
       margin: 0;
       padding: 0;
-      font-size: 9.5pt;
-      line-height: 1.45;
+      font-size: 9pt;
+      line-height: 1.4;
     }
     .header {
       border-bottom: 2.5px solid #0284c7;
       padding-bottom: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
     }
     .header h1 {
       margin: 0;
-      font-size: 19pt;
+      font-size: 16.5pt;
       color: #0f172a;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.4px;
       font-weight: 800;
     }
     .header .subtitle {
       color: #0284c7;
-      font-size: 10.5pt;
-      margin-top: 3px;
+      font-size: 9.8pt;
+      margin-top: 2px;
       font-weight: 600;
     }
     .tag-live {
@@ -1011,37 +1013,38 @@ def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 20px;
-      font-size: 8.5pt;
+      font-size: 8pt;
       border: 1px solid #16a34a;
+      white-space: nowrap;
     }
-
     .card {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
+      break-inside: avoid;
     }
     .card-title {
-      font-size: 11pt;
+      font-size: 10.5pt;
       font-weight: 700;
       color: #0f172a;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       gap: 6px;
     }
-
     .links-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 8.8pt;
+      margin: 6px 0 2px 0;
+      font-size: 8.3pt;
     }
     .links-table th, .links-table td {
       border: 1px solid #cbd5e1;
-      padding: 8px 10px;
+      padding: 6px 8px;
       text-align: left;
+      vertical-align: top;
     }
     .links-table th {
       background: #f1f5f9;
@@ -1052,63 +1055,48 @@ def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
       color: #0284c7;
       font-weight: 700;
       text-decoration: none;
-      font-size: 9.5pt;
+      word-break: break-all;
     }
-    .links-table td a:hover {
-      text-decoration: underline;
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 10px 0;
-    }
-    .control-box {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 8px;
-      text-align: center;
+    .links-table td code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 7.8pt;
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
     }
     .key-badge {
       display: inline-block;
       background: #0f172a;
       color: #ffffff;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 4px;
       font-family: ui-monospace, monospace;
-      font-size: 8.5pt;
+      font-size: 8pt;
       font-weight: 700;
-      margin-bottom: 4px;
     }
-    .control-desc {
-      font-size: 7.8pt;
-      color: #475569;
-    }
-
     .img-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin: 12px 0;
+      margin-top: 8px;
     }
     .img-box {
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       overflow: hidden;
-      background: #000;
+      background: #0b1120;
+      break-inside: avoid;
     }
     .img-box img {
       width: 100%;
-      height: 125px;
+      height: 150px;
       object-fit: cover;
       display: block;
     }
     .img-caption {
       background: #ffffff;
       padding: 5px 8px;
-      font-size: 7.5pt;
+      font-size: 7.6pt;
       font-weight: 600;
       color: #334155;
       border-top: 1px solid #e2e8f0;
@@ -1119,130 +1107,118 @@ def build_proof_of_concept_html(base_dir, comp_dir, brain_dir):
 
   <div class="header">
     <div>
-      <h1>✦ Epic Space: Proof of Concept & Web Viewer Access</h1>
-      <div class="subtitle">Official Verification Document · Production Live Free-Roaming System</div>
+      <h1>Epic Space: Updated Repository &amp; Live Web App Links</h1>
+      <div class="subtitle">Multi-Room Spatial Indexing · POI Tagging · Fuzzy Search · A* Walkable Floor Paths</div>
     </div>
-    <div class="tag-live">● PRODUCTION LIVE & VERIFIED</div>
+    <div class="tag-live">LIVE &amp; VERIFIED · NOV 30, 2026</div>
   </div>
 
   <div class="card" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-color: #38bdf8;">
-    <div class="card-title" style="color: #0369a1;">
-      <span>🚀</span> Live Production Web Viewer Endpoints (Zero Installation Required)
-    </div>
-    <p style="margin: 0 0 8px 0; font-size: 8.8pt; color: #334155;">
-      The Epic Space 3D digital twin is deployed and globally accessible via high-performance edge infrastructure. 
-      Click any of the direct URLs below to immediately enter the interactive viewer in any modern web browser (Chrome, Edge, Safari, Firefox):
-    </p>
-
+    <div class="card-title" style="color: #0369a1;">Live Web App Links (POIs, Spatial Search &amp; Walkable Floor Paths)</div>
     <table class="links-table" style="background: #ffffff;">
       <thead>
         <tr>
-          <th>Application Environment</th>
-          <th>Direct Working Link</th>
-          <th>Description & Features</th>
+          <th style="width: 24%;">Mode / Endpoint</th>
+          <th style="width: 34%;">Direct Working URL</th>
+          <th>Demonstrated Capabilities</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><b>Production Web Viewer (Primary)</b></td>
-          <td><a href="https://epic-space.vercel.app">https://epic-space.vercel.app</a></td>
-          <td><b>Free-roaming WASD walkthrough</b> with AABB collision sliding, 3D Orbit Mode, 2D floorplan radar, and project specs modal.</td>
+          <td><b>Multi-Room 360° POI, Search &amp; A* Path Tour</b></td>
+          <td><a href="https://epic-space.vercel.app/pano">https://epic-space.vercel.app/pano</a><br><span style="color:#64748b;font-size:7.6pt;">(<a href="https://epic-space.vercel.app/viewer/pano.html">/viewer/pano.html</a>)</span></td>
+          <td>Click projected <code>.poi-pin</code> markers to inspect/edit/place/export POIs; execute <span class="key-badge">Ctrl+K</span> / <span class="key-badge">/</span> spatial search; follow portal-safe A* floor paths across Living ↔ Kitchen ↔ Bedroom with 2D radar, turn instructions, smooth crossfades &amp; AR Waypoint Preview.</td>
         </tr>
         <tr>
-          <td><b>Standalone 360° Pano Tour</b></td>
-          <td><a href="https://epic-space.vercel.app/pano">https://epic-space.vercel.app/pano</a></td>
-          <td><b>Original 5.7K equirectangular stitched panoramas</b> across all 7 calibrated station nodes with fluid drag-look and minimap.</td>
+          <td><b>3-Room Walkable 3D Digital Twin (Primary)</b></td>
+          <td><a href="https://epic-space.vercel.app">https://epic-space.vercel.app</a><br><span style="color:#64748b;font-size:7.6pt;">(<a href="https://epic-space.vercel.app/viewer/model.html">/viewer/model.html</a>)</span></td>
+          <td>Walk connected floor zones (<span class="key-badge">WASD</span> + AABB collision sliding at 1.50 m eye level), click 3D POI &amp; portal pins (<code>.m-poi-pin</code>), run <span class="key-badge">Ctrl+K</span> search, inspect Orbit / Floorplan / 360° Pano views.</td>
         </tr>
         <tr>
-          <td><b>Direct 3D Model View</b></td>
-          <td><a href="https://epic-space.vercel.app/viewer/model.html">https://epic-space.vercel.app/viewer/model.html</a></td>
-          <td>Direct access to the 1:1 phototextured architectural digital twin model with metric scale calibration.</td>
-        </tr>
-        <tr>
-          <td><b>Local Evaluation Host</b></td>
-          <td><a href="http://localhost:8080/viewer/model.html">http://localhost:8080/viewer/model.html</a></td>
-          <td>Offline local evaluation server endpoint running locally on port 8080.</td>
-        </tr>
-        <tr>
-          <td><b>GitHub Code Repository</b></td>
-          <td><a href="https://github.com/epicdigital2024-crypto/namma-space">github.com/epicdigital2024-crypto/namma-space</a></td>
-          <td>Complete open-source submission repository with automated reproduction pipeline scripts and documentation.</td>
+          <td><b>Kitchen &amp; Bedroom Direct Deep Links</b></td>
+          <td><a href="https://epic-space.vercel.app/viewer/pano.html?room=kitchen&station=kitchen.cooktop">...pano.html?room=kitchen&amp;station=kitchen.cooktop</a><br><a href="https://epic-space.vercel.app/viewer/pano.html?room=bedroom&station=bedroom.bed&poi=poi-queen-bed">...pano.html?room=bedroom&amp;station=bedroom.bed&amp;poi=poi-queen-bed</a></td>
+          <td>URL-driven room, station, and POI camera focus preserving navigation context across 3D Twin &harr; 360° Tour switches.</td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <div class="card">
-    <div class="card-title">🎮 Free-Roaming Walkthrough Navigation Controls</div>
-    <p style="margin: 0 0 6px 0; font-size: 8.8pt;">
-      Click anywhere on the 3D canvas to engage the <b>First-Person PointerLock</b> controller. Camera eye height is strictly maintained at the 1.50m datum:
+    <div class="card-title">Updated Code Repository Link (<code>main</code> Branch)</div>
+    <p style="margin: 0 0 6px 0; font-size: 8.6pt; color: #334155;">
+      <b>GitHub Repository Branch:</b> <a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main" style="color:#0284c7;font-weight:700;">https://github.com/epicdigital2024-crypto/namma-space/tree/main</a>
     </p>
-
-    <div class="controls-grid">
-      <div class="control-box">
-        <span class="key-badge">W / &uarr;</span><br>
-        <span class="control-desc">Move Forward</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">S / &darr;</span><br>
-        <span class="control-desc">Move Backward</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">A / &larr;</span><br>
-        <span class="control-desc">Strafe Left</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">D / &rarr;</span><br>
-        <span class="control-desc">Strafe Right</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">Shift</span><br>
-        <span class="control-desc">Sprint (2.2&times; Speed)</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">Mouse</span><br>
-        <span class="control-desc">Fluid Camera Look (6DOF)</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">1 &ndash; 7</span><br>
-        <span class="control-desc">Select 360 Station</span>
-      </div>
-      <div class="control-box">
-        <span class="key-badge">Esc</span><br>
-        <span class="control-desc">Release Mouse / Menu</span>
-      </div>
-    </div>
+    <table class="links-table" style="background: #ffffff;">
+      <thead>
+        <tr>
+          <th style="width: 28%;">Implementation Module</th>
+          <th>Role on <code>main</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>viewer/js/namma-nav.js</code></td>
+          <td>Multi-room spatial index, wall-clear POI assignment (<code>segmentsIntersect</code>), priority-updated A* solver, turn-by-turn floor steps, minimap projection &amp; JSON import/export.</td>
+        </tr>
+        <tr>
+          <td><code>viewer/js/search-ui.js</code></td>
+          <td>Instant <span class="key-badge">Ctrl+K</span> / <span class="key-badge">/</span> fuzzy command palette with category filters, keyboard navigation, and <b>Go Here (Route)</b> / <b>Jump Directly</b> actions.</td>
+        </tr>
+        <tr>
+          <td><code>viewer/data/venue.json</code></td>
+          <td>Metric (<code>+Y</code> up, floor <code>0.00 m</code>) spatial graph: 3 connected rooms, 17 stations, 27 portal-safe edges, 8 wall barriers, and 32 categorized POIs.</td>
+        </tr>
+        <tr>
+          <td><code>viewer/pano.html</code> &amp; <code>viewer/model.html</code></td>
+          <td>Interactive 360° POI tagging tour + smooth transitions, 3-tier AR controller (<code>viewer/js/ar-nav.js</code>), and walkable 3D mesh walkthrough.</td>
+        </tr>
+        <tr>
+          <td><code>scripts/test_venue_nav.mjs</code> &amp; <code>scripts/validate_scene.py</code></td>
+          <td>Automated test suite checking 289/289 pairwise A* paths, wall-clear POI sightlines, search ranking, and asset integrity.</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <div class="card">
-    <div class="card-title">📐 Key Verification Capabilities Available in Viewer</div>
-    <ul style="margin: 0 0 4px 18px; padding: 0; font-size: 8.8pt; line-height: 1.5;">
-      <li><b>Tactile AABB Sliding Collision:</b> Walls, the velvet sectional sofa, coffee table, fretwork jaali screen, and TV console possess rigid bounding volumes preventing clipping while allowing smooth wall sliding.</li>
-      <li><b>Interactive Navigation Modes:</b> Switch instantaneously between <b>🚶 Walk (WASD)</b>, <b>🏛️ Orbit Mode</b> (dollhouse inspection), <b>📐 Floorplan</b> (1m grid view), and <b>📸 360° Pano</b> (photographic ground truth).</li>
-      <li><b>Dynamic Minimap Radar:</b> Displays live 2D player coordinates (X, Z), real-time orientation viewing cone, and station teleporters.</li>
-      <li><b>Metric Grid & Cube Tools:</b> Toggle 1-meter floor calibration grid and 1m &times; 1m &times; 1m reference cube at coordinates (0,0,0).</li>
-    </ul>
+    <div class="card-title">How to Verify POIs, Spatial Search &amp; Walkable Floor Paths</div>
+    <ol style="margin: 0 0 2px 18px; padding: 0; font-size: 8.4pt; line-height: 1.48;">
+      <li><b>Click POIs:</b> On <code>/pano</code> click any floating <code>.poi-pin</code> badge (or sidebar chip) to inspect/edit/re-aim/focus, or toggle <span class="key-badge">L</span> to place a new bounds-clamped POI and export <code>venue.json</code>. On <code>/</code>, click 3D <code>.m-poi-pin</code> portals/POIs directly.</li>
+      <li><b>Execute Spatial Search:</b> Press <span class="key-badge">Ctrl+K</span> or <span class="key-badge">/</span>, filter by category (e.g. <i>Appliances</i>, <i>Furniture</i>, <i>Portals</i>), search <code>queen bed</code> or <code>gas cooktop</code>, and press <span class="key-badge">Enter</span>.</li>
+      <li><b>Follow Walkable Floor Paths:</b> Choose <b>Go Here (Route)</b> to draw the portal-safe A* polyline on the 2D radar and step along turn-by-turn floor instructions via <b>Next Hop &rarr;</b> / floor hotspot rings / AR chevron, or walk continuously with <span class="key-badge">WASD</span> in 3D mode.</li>
+    </ol>
   </div>
 
   <div class="img-row">
     <div class="img-box">
-      <img src="__IMG_ORBIT_MODE__" alt="Orbit Mode Interface">
-      <div class="img-caption">Figure A: Real-Time WebGL Interface with Navigation Modes & Glass HUD.</div>
+      <img src="__IMG_MODEL__" alt="3-Room 3D Living Twin">
+      <div class="img-caption">Figure A: 3-Room Walkable 3D Twin with Projected POI Pins &amp; Minimap Radar.</div>
     </div>
     <div class="img-box">
-      <img src="__IMG_PANO_TOUR__" alt="360 Station Tour Interface">
-      <div class="img-caption">Figure B: Original 5.7K Stitched 360° Panorama Station Tour Mode.</div>
+      <img src="__IMG_PANO_LIVING__" alt="Multi-Room 360 Tour with POIs">
+      <div class="img-caption">Figure B: 360° Tour Showing Clickable POIs, Search Bar &amp; Multi-Room Radar.</div>
+    </div>
+    <div class="img-box">
+      <img src="__IMG_PANO_KITCHEN__" alt="Kitchen POI Tagging & Navigation">
+      <div class="img-caption">Figure C: Kitchen Station Navigation with Wall-Clear POI Distance Badges.</div>
+    </div>
+    <div class="img-box">
+      <img src="__IMG_PANO_AR__" alt="Bedroom Routing & AR Waypoint Preview">
+      <div class="img-caption">Figure D: Cross-Room A* Floor Route &amp; AR Waypoint Preview Guidance.</div>
     </div>
   </div>
 
 </body>
 </html>
 """
-    template = template.replace("__IMG_PANO_TOUR__", img_pano_tour)
-    template = template.replace("__IMG_ORBIT_MODE__", img_orbit_mode)
+    template = template.replace("__IMG_MODEL__", img_model)
+    template = template.replace("__IMG_PANO_LIVING__", img_pano_living)
+    template = template.replace("__IMG_PANO_KITCHEN__", img_pano_kitchen)
+    template = template.replace("__IMG_PANO_AR__", img_pano_ar)
     return template
 
 def main():
+    poc_only = "--poc-only" in sys.argv
     base_dir = Path(r"C:\Namma Space")
     rep_dir = base_dir / "reports"
     comp_dir = rep_dir / "competition_verification"
@@ -1252,13 +1228,13 @@ def main():
     print(" EPIC SPACE - TECHNICAL ABSTRACT & POC PDF GENERATOR")
     print("=" * 65)
 
-    # 1. Build and save HTML files
-    print("[1/4] Constructing Technical Abstract HTML...")
-    abstract_html = build_technical_abstract_html(base_dir, comp_dir, brain_dir)
     abstract_html_path = rep_dir / "Epic_Space_Technical_Abstract.html"
-    with open(abstract_html_path, "w", encoding="utf-8") as f:
-        f.write(abstract_html)
-    print(f"  Saved HTML: {abstract_html_path} ({len(abstract_html) / 1024:.1f} KB)")
+    if not poc_only:
+        print("[1/4] Constructing Technical Abstract HTML...")
+        abstract_html = build_technical_abstract_html(base_dir, comp_dir, brain_dir)
+        with open(abstract_html_path, "w", encoding="utf-8") as f:
+            f.write(abstract_html)
+        print(f"  Saved HTML: {abstract_html_path} ({len(abstract_html) / 1024:.1f} KB)")
 
     print("[2/4] Constructing Proof of Concept & Web Viewer Link HTML...")
     poc_html = build_proof_of_concept_html(base_dir, comp_dir, brain_dir)
@@ -1267,10 +1243,7 @@ def main():
         f.write(poc_html)
     print(f"  Saved HTML: {poc_html_path} ({len(poc_html) / 1024:.1f} KB)")
 
-    # 2. Render Technical Abstract PDF via Selenium Chrome
-    print("[3/4] Compiling Technical Abstract PDF via headless Chrome...")
     abstract_pdf_path = rep_dir / "Epic_Space_Technical_Abstract.pdf"
-    
     options = Options()
     options.add_argument("--headless=new")
     options.add_argument("--disable-gpu")
@@ -1279,24 +1252,25 @@ def main():
 
     driver = webdriver.Chrome(options=options)
     try:
-        # Technical Abstract PDF
-        driver.get(f"file:///{abstract_html_path.resolve()}".replace("\\", "/"))
-        time.sleep(2)
         po = PrintOptions()
         po.orientation = "portrait"
         po.shrink_to_fit = True
         po.background = True
-        pdf_b64 = driver.print_page(po)
-        pdf_bytes = base64.b64decode(pdf_b64)
-        with open(abstract_pdf_path, "wb") as f:
-            f.write(pdf_bytes)
-        
-        # Check page count
-        matches = re.findall(rb'/Type\s*/Page[^s]', pdf_bytes)
-        page_count = len(matches)
-        print(f"  SUCCESS: Generated {abstract_pdf_path.name}")
-        print(f"  Size: {len(pdf_bytes) / 1024:.1f} KB | Page Count: {page_count} (Constraint: max 5 pages)")
-        assert page_count <= 5, f"ERROR: Page count {page_count} exceeds maximum 5 pages!"
+
+        if not poc_only:
+            print("[3/4] Compiling Technical Abstract PDF via headless Chrome...")
+            driver.get(f"file:///{abstract_html_path.resolve()}".replace("\\", "/"))
+            time.sleep(2)
+            pdf_b64 = driver.print_page(po)
+            pdf_bytes = base64.b64decode(pdf_b64)
+            with open(abstract_pdf_path, "wb") as f:
+                f.write(pdf_bytes)
+            matches = re.findall(rb'/Type\s*/Page[^s]', pdf_bytes)
+            page_count = len(matches)
+            print(f"  SUCCESS: Generated {abstract_pdf_path.name}")
+            print(f"  Size: {len(pdf_bytes) / 1024:.1f} KB | Page Count: {page_count} (Constraint: max 5 pages)")
+            assert page_count <= 5, f"ERROR: Page count {page_count} exceeds maximum 5 pages!"
+            shutil.copy2(abstract_pdf_path, base_dir / "Technical_Abstract_Epic_Space.pdf")
 
         # Proof of Concept Document PDF
         print("[4/4] Compiling Proof of Concept & Web Viewer Link PDF...")
@@ -1314,11 +1288,10 @@ def main():
     finally:
         driver.quit()
 
-    # Also copy to root directory for easy access
-    shutil.copy2(abstract_pdf_path, base_dir / "Technical_Abstract_Epic_Space.pdf")
     shutil.copy2(poc_pdf_path, base_dir / "Proof_of_Concept_and_Web_Viewer_Link.pdf")
     print(f"\n[DONE] Copied deliverables to workspace root:")
-    print(f"  - {base_dir / 'Technical_Abstract_Epic_Space.pdf'}")
+    if not poc_only:
+        print(f"  - {base_dir / 'Technical_Abstract_Epic_Space.pdf'}")
     print(f"  - {base_dir / 'Proof_of_Concept_and_Web_Viewer_Link.pdf'}")
 
 if __name__ == "__main__":

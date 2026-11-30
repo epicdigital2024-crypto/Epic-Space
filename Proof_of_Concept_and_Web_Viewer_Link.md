@@ -1,80 +1,73 @@
-# ✦ Epic Space: Proof of Concept & Live Web Viewer Access
-**Project:** Epic Space — Autonomous Spatial Digital Twin & 360° Neural Reconstruction  
-**Status:** 100% Operational & Deployed on Global Edge Infrastructure  
-**Target Environment:** Calibrated Residential Living Suite  
-**Date:** October 31, 2026  
+# Epic Space: Updated Code Repository & Live Web App Links
+
+**Project:** Epic Space — Multi-Room 360° Spatial Digital Twin, POI Tagging, Search & Walkable Navigation  
+**Active Branch (`main`):** [`https://github.com/epicdigital2024-crypto/namma-space/tree/main`](https://github.com/epicdigital2024-crypto/namma-space/tree/main)  
+**Live Web App (3D + Floor Paths):** [`https://epic-space.vercel.app`](https://epic-space.vercel.app)  
+**Live Interactive POI / Search / A\* Tour:** [`https://epic-space.vercel.app/pano`](https://epic-space.vercel.app/pano)  
+**Date:** November 30, 2026
 
 ---
 
-## 🚀 Live Working Web Viewer Endpoints
+## 1. Updated Code Repository Link (`main` Branch)
 
-The Epic Space 3D digital twin is deployed live on Vercel's global edge network and available for instant zero-install browser evaluation. Click any of the links below:
+All Round 2 multi-room POI tagging, spatial indexing, fuzzy search command UI, portal-constrained A\* pathfinding, AR navigation fallbacks, and automated verification suites live on the `main` branch:
 
-| Application Environment | Direct Working URL | Key Capabilities & Description |
+- **Repository Branch URL:** [`https://github.com/epicdigital2024-crypto/namma-space/tree/main`](https://github.com/epicdigital2024-crypto/namma-space/tree/main)
+
+### Key Implementation Files on `main`
+
+| Capability | File on `main` | Description |
 | :--- | :--- | :--- |
-| **🌐 Production Web Viewer (Primary)** | [**https://epic-space.vercel.app**](https://epic-space.vercel.app) | **Free-roaming first-person WASD walkthrough** with tactile AABB obstacle sliding collision, 3D Orbit Mode, 2D floorplan radar, 1m calibration grid, and project specs modal. |
-| **📸 Standalone 360° Station Tour** | [**https://epic-space.vercel.app/pano**](https://epic-space.vercel.app/pano) | **Original 5.7K equirectangular stitched panoramas** across all 7 calibrated station nodes with fluid drag look-around, station pill navigation, and 2D radar. |
-| **📦 Direct 3D Model View** | [**https://epic-space.vercel.app/viewer/model.html**](https://epic-space.vercel.app/viewer/model.html) | Direct viewport to the 1:1 phototextured architectural digital twin model with metric scale calibration. |
-| **💻 Local Offline Host** | [**http://localhost:8080/viewer/model.html**](http://localhost:8080/viewer/model.html) | Offline zero-latency evaluation endpoint running locally (`python -m http.server 8080`). |
-| **💻 Local Standalone Tour** | [**http://localhost:8080/viewer/pano.html**](http://localhost:8080/viewer/pano.html) | Local host dedicated 360 station panorama tour. |
-| **📂 GitHub Source Repository** | [**github.com/epicdigital2024-crypto/namma-space**](https://github.com/epicdigital2024-crypto/namma-space) | Complete open-source reproduction repository with automated pipeline scripts and documentation. |
+| **Spatial Index & A\* Pathfinding** | [`viewer/js/namma-nav.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/namma-nav.js) | Builds room/station/POI index, wall-clear station assignment (`segmentsIntersect`), priority-updated A\* routing, turn-by-turn floor instructions, minimap projection, `localStorage` persistence & JSON export/import. |
+| **Command Search UI (`Ctrl+K` / `/`)** | [`viewer/js/search-ui.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/search-ui.js) | Keyboard-navigable (`↑`/`↓`/`Enter`/`Esc`) fuzzy search across rooms, stations, POI titles, categories, and tags with **Go Here (Route)** & **Jump Directly** actions. |
+| **Multi-Room Venue Dataset** | [`viewer/data/venue.json`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/data/venue.json) | Unified metric dataset (`+Y` up, floor `Y = 0.00 m`, eye height `1.50 m`) across 3 connected rooms (`Living Room`, `Kitchen`, `Bedroom Suite`), `17` stations, `27` portal-safe edges, `8` wall barriers, and `32` POIs. |
+| **Multi-Room 360° Tour & POI Editor** | [`viewer/pano.html`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/pano.html) | Interactive equirectangular viewer with clickable `.poi-pin` labels, click-to-place (`L`) & edit/re-aim/delete modal, smooth dolly+crossfade transitions, 2D floorplan radar + path polyline, and `ar-nav.js`. |
+| **3-Room 3D Living Twin Walkthrough** | [`viewer/model.html`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/model.html) | WebGL walkable 3D mesh across all 3 rooms with AABB sliding collision, projected clickable 3D POI & portal pins, search integration, and deep-linked handoff into `/viewer/pano.html`. |
+| **AR Navigation Controller** | [`viewer/js/ar-nav.js`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/viewer/js/ar-nav.js) | 3-tier AR navigator (Tier 1 WebXR `immersive-ar`, Tier 2 camera + gyro pass-through, Tier 3 desktop AR Waypoint Preview with compass alignment). |
+| **Automated Validation & Graph Tests** | [`scripts/test_venue_nav.mjs`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/scripts/test_venue_nav.mjs) & [`scripts/validate_scene.py`](https://github.com/epicdigital2024-crypto/namma-space/blob/main/scripts/validate_scene.py) | Verifies `17/17` station reachability (`289/289` A\* pairs), portal-safe edge/POI wall clearance, search ranking, and scene package integrity. |
 
 ---
 
-## 🎮 Free-Roaming Walkthrough Navigation Controls
+## 2. Live Web App Links (Production Deployment)
 
-Click anywhere inside the 3D viewport to lock the mouse reticle and engage the **First-Person PointerLock** controller. The camera eye height is strictly maintained at the $1.50\text{ m}$ datum:
+Deployed live on Vercel Edge (`https://epic-space.vercel.app`) with zero installation required across desktop and mobile browsers:
 
-| Key / Input | Action | Technical Behavior |
+| Experience | Direct Working URL | Verified Interactive Capabilities |
 | :--- | :--- | :--- |
-| **`W` / `↑`** | Move Forward | Smooth inertial acceleration along forward horizontal vector. |
-| **`S` / `↓`** | Move Backward | Smooth deceleration / backward translation. |
-| **`A` / `←`** | Strafe Left | Lateral sliding leftward perpendicular to camera forward direction. |
-| **`D` / `→`** | Strafe Right | Lateral sliding rightward perpendicular to camera forward direction. |
-| **`Shift`** | Sprint | Boosts movement velocity by $2.2\times$ ($3.8\text{ m/s}$). |
-| **`Mouse`** | Fluid Camera Look | 6DOF look with pitch clamped between $-85^\circ$ and $+85^\circ$. |
-| **`1` – `7`** | Select Station | Teleport directly to calibrated camera station nodes. |
-| **`P`** | Next Station | Cycles to the next 360° panorama station node. |
-| **`Esc`** | Release Mouse | Exits PointerLock mode and displays the floating navigation island. |
+| **Interactive Multi-Room 360° Tour, POIs, Search & A\* Floor Paths (Recommended)** | [**https://epic-space.vercel.app/pano**](https://epic-space.vercel.app/pano) | **Click POIs** on-screen (or sidebar chips) to inspect/edit/focus; press `Ctrl+K` or `/` for **spatial search**; generate and follow **walkable A\* floor paths** with 2D minimap polyline, turn-by-turn floor steps, animated hop transitions, and AR waypoint preview. |
+| **3-Room Walkable 3D Digital Twin** | [**https://epic-space.vercel.app**](https://epic-space.vercel.app) | **First-person WASD walkable floor paths** across Living Room, Kitchen & Bedroom (`1.50 m` eye height), clickable 3D POI & portal pins (`.m-poi-pin`), `Ctrl+K` search (`Walk / Focus 3D` or `Open 360° Tour`), Orbit Mode, Floorplan, and 360° Pano mode. |
+| **Direct Kitchen Station Deep Link** | [**https://epic-space.vercel.app/viewer/pano.html?room=kitchen&station=kitchen.cooktop**](https://epic-space.vercel.app/viewer/pano.html?room=kitchen&station=kitchen.cooktop) | Launches directly at `Cooktop & Island` in the Kitchen with nearby appliance POIs and instant routing back to Living Room or Bedroom Suite. |
+| **Direct Bedroom & Queen Bed POI Link** | [**https://epic-space.vercel.app/viewer/pano.html?room=bedroom&station=bedroom.bed&poi=poi-queen-bed**](https://epic-space.vercel.app/viewer/pano.html?room=bedroom&station=bedroom.bed&poi=poi-queen-bed) | Launches at `Beside Queen Bed` automatically oriented onto the Queen Platform Bed POI. |
+| **Local Development Server** | `python scripts/stage8_check.py` ([`http://127.0.0.1:8080/viewer/model.html`](http://127.0.0.1:8080/viewer/model.html)) | Local static server bound to `127.0.0.1:8080` serving both `model.html` and `pano.html`. |
 
 ---
 
-## 📐 Verification & Inspection Capabilities in Web Viewer
+## 3. Quick Interactive Walkthrough (Evaluating POIs, Search & Floor Paths)
 
-1. **Tactile AABB Sliding Collision Physics:**
-   - Solid obstacles (the velvet sectional L-sofa, coffee table, teak fretwork screen, media console, and walls) possess rigid bounding boxes. The physics engine separates X and Z displacement axes, allowing natural sliding along walls and furniture without clipping or camera jitter.
-2. **Interactive Multi-Mode Navigation:**
-   - **`🚶 Walk (WASD)`**: First-person free-roaming walkthrough at $1.50\text{ m}$ eye level.
-   - **`🏛️ Orbit Mode`**: 3D orbit inspection with damped controls and automated ceiling cutaway.
-   - **`📐 Floorplan`**: Top-down orthogonal projection with 1-meter calibration grid.
-   - **`🎬 Cinematic`**: Smooth Catmull-Rom spline camera flight path with architectural subtitle captions.
-   - **`📸 360° Pano`**: Switches directly into the original 5.7K equirectangular stitched panoramas with a floating glass station pill selector bar (`1 · Centre` to `7 · Hallway`).
-3. **Dynamic 2D Floorplan Radar:**
-   - Positioned in the bottom-right corner, rendering live player coordinates $(X, Z)$, real-time orientation viewing cone, and golden aura indicators for the active 360 station.
-4. **Metric Calibration Tools:**
-   - Toggle the 1-meter floor calibration grid (**1m Grid: ON**) and the $1\text{m} \times 1\text{m} \times 1\text{m}$ reference cube (**1m Cube: ON**) at origin $(0, 0, 0)$.
-5. **Project Specs Modal:**
-   - Click the **📋 Project Specs** button in the floating top-left glass panel to inspect physical measurements, compliance matrices, and coordinate boundaries.
+1. **Click on POIs:**
+   - Open [`https://epic-space.vercel.app/pano`](https://epic-space.vercel.app/pano) -> click **Enter 360° Tour**.
+   - Click any projected gold/blue `.poi-pin` floating badge (such as *Main Entrance Door*, *Kitchen Archway Portal*, or *Geometric Fretwork Screen*) to open the POI Inspector / Editor modal, or toggle **Label (`L`)** to click-place a new custom POI, save to `localStorage`, and export `venue.json`.
+   - On [`https://epic-space.vercel.app`](https://epic-space.vercel.app), click any projected `.m-poi-pin` portal or POI pin in Walk, Orbit, or Floorplan mode to cross rooms or focus the 3D camera onto the object.
+2. **Execute Spatial Searches (`Ctrl+K` or `/`):**
+   - Press `Ctrl+K` (or `/`, or click **Search**) in either [`/pano`](https://epic-space.vercel.app/pano) or [`/`](https://epic-space.vercel.app).
+   - Type `queen bed`, `gas cooktop`, or filter by category chips (`Appliances`, `Furniture`, `Portals`, `Rooms`), navigate with `↑`/`↓`, and choose **Go Here (Route)** (`Enter`) or **Jump Directly**.
+3. **Follow Generated Walkable Floor Paths:**
+   - Selecting **Go Here (Route)** computes the shortest portal-constrained A\* path (for example, `Living -> Bedroom` across Hallway Curtain -> Service Corridor -> Bedroom Entry -> Beside Queen Bed) avoiding solid walls and dividers.
+   - Follow the highlighted golden polyline and station markers on the scaled **2D floorplan radar**, read turn-by-turn floor bearings (`Turn left/right X° ...`), and click **Next Hop →** (or the projected `→ Next` floor hotspot ring) or **Start AR** to step smoothly between rooms.
+   - Switch into [`https://epic-space.vercel.app`](https://epic-space.vercel.app) **Walk (WASD)** mode via **↗ 3D Twin** to walk the connected floorplan continuously (`WASD` + `Shift` sprint + AABB obstacle sliding collision).
 
 ---
 
-## ⚙️ Technical Specifications & System Performance
+## 4. Verification Summary
 
-| Benchmark | Value | Target Standard | Compliance |
-| :--- | :--- | :--- | :--- |
-| **Total Model File Size** | **$17.8\text{ MiB}$** (`living_model.glb`) | $\le 20.0\text{ MiB}$ budget | **100% Compliant** |
-| **Rendering Performance** | **$60.0\text{ FPS}$** @ 1080p WebGL 2.0 | $\ge 30\text{ FPS}$ standard | **Exceeded** |
-| **Client Memory Footprint** | **$142\text{ MB}$** GPU VRAM | $\le 500\text{ MB}$ budget | **100% Compliant** |
-| **Lighthouse Performance Score** | **98 / 100** Performance, **100** Best Practices | $\ge 90$ | **Exceeded** |
-| **Metric Scale Accuracy** | **$\pm 0.38\%$** ($8\text{ mm}$ error on $2070\text{ mm}$ door) | $\le \pm 1.0\%$ error | **100% Compliant** |
-| **Floor Level Alignment** | **$Y = 0.000\text{ m}$** (RMS residual: $1.8\text{ cm}$) | Zero floor tilt | **100% Compliant** |
-| **Client Accessibility** | **Zero installation required** | Standard Chrome / Edge / Safari / Firefox | **100% Compliant** |
+- `python scripts/validate_scene.py` — Validated 3 rooms, 17 panorama assets & thumbnails, `17/17` connected graph stations, `27` portal-safe edges, and `32` wall-clear POIs within bounds.
+- `node scripts/test_venue_nav.mjs` — Verified `289/289` pairwise A\* paths, barrier wall clearance across all 32 POIs, queued priority updates, AR heading calibration, and search ranking.
+- Headless Chromium end-to-end verification against live `https://epic-space.vercel.app` (`/` + `/pano` + `/viewer/model.html` + `/viewer/pano.html`) verified live POI clicking, `Ctrl+K` spatial search, multi-room A\* floor navigation, Kitchen/Bedroom deep links, and zero console `SEVERE` errors.
 
 ---
 
-## 📄 Accompanying Deliverables
+## Accompanying Repository Documents
 
-- **Technical Abstract PDF (Max 5 Pages):** [`Technical_Abstract_Epic_Space.pdf`](file:///c:/Namma%20Space/Technical_Abstract_Epic_Space.pdf)
-- **Proof of Concept PDF:** [`Proof_of_Concept_and_Web_Viewer_Link.pdf`](file:///c:/Namma%20Space/Proof_of_Concept_and_Web_Viewer_Link.pdf)
+- **Technical Abstract (5 Pages):** [`Technical_Abstract_Epic_Space.pdf`](file:///c:/Namma%20Space/Technical_Abstract_Epic_Space.pdf)
+- **Updated Links PDF:** [`Proof_of_Concept_and_Web_Viewer_Link.pdf`](file:///c:/Namma%20Space/Proof_of_Concept_and_Web_Viewer_Link.pdf)
 - **Capture SOP Documentation:** [`SOP_DATA_COLLECTION.md`](file:///c:/Namma%20Space/SOP_DATA_COLLECTION.md)
-- **Presentation Script & Slides:** [`reports/EPIC_SPACE_PRESENTATION_SLIDES.md`](file:///c:/Namma%20Space/reports/EPIC_SPACE_PRESENTATION_SLIDES.md)
