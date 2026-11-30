@@ -25,6 +25,7 @@ scene/visual_to_world.json
 
 # Competition distribution & scratch
 dist/
+submission/
 scratch/
 New Images/
 repository.zip
