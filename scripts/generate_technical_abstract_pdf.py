@@ -326,73 +326,97 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
       <span>Page 1 of 5</span>
     </div>
 
-    <h1 class="doc-title">EPIC SPACE: High-Fidelity Neural & Architectural Digital Twin Reconstruction from Sparse 360° Spherical Panoramas</h1>
-    <div class="doc-subtitle">A Unified Hybrid Framework for Calibrated Metric Reconstruction, Neural Radiance Splatting, and Zero-Install WebGL Roaming</div>
-    <div class="meta-authors">Author: Epic Space Autonomous Engineering Team | Round 1 Competition Deliverable | Target Room: Residential Living Suite</div>
+    <h1 class="doc-title" style="font-size:14.2pt;">EPIC SPACE: Multi-Room 3D Digital Twin, Spatial Indexing &amp; Walkable WebGL Navigation</h1>
+    <div class="doc-subtitle" style="margin-bottom:5px;">Hybrid Metric Reconstruction, Neural Radiance Splatting, POI Tagging, Spatial Search &amp; A* Pathfinding</div>
+
+    <!-- Mandatory Competition Team Identification Block (Page 1 Top) -->
+    <div style="background:#f8fafc;border:1.5px solid #0284c7;border-radius:6px;padding:6px 10px;margin-bottom:7px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.2pt;font-weight:700;color:#0f172a;margin-bottom:4px;">
+        <span>Team ID: <span style="color:#0284c7;font-family:ui-monospace,monospace;">TM-829CFFAF53A</span></span>
+        <span>Team Name: <span style="color:#0284c7;">Epic Stars</span></span>
+        <span class="tag-pass">ROUND 2 SUBMISSION</span>
+      </div>
+      <table class="data-table" style="margin:0;font-size:7.2pt;background:#ffffff;">
+        <thead>
+          <tr>
+            <th>Member Name</th>
+            <th>College / Institution</th>
+            <th>Current Year</th>
+            <th>Programme</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Amaan Aslam Khan</b></td>
+            <td>Lokmanya Tilak College of Engineering</td>
+            <td>2nd Year</td>
+            <td>B.Tech</td>
+          </tr>
+          <tr>
+            <td><b>Soundarya Munjannavar</b></td>
+            <td>Jai Hind, Belgaum (Bellgau)</td>
+            <td>4th Year</td>
+            <td>B.Tech</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <!-- Proof of Concept Live Banner -->
-    <div class="poc-banner">
-      <div class="poc-banner-header">
+    <div class="poc-banner" style="padding:6px 10px;margin:5px 0 7px 0;">
+      <div class="poc-banner-header" style="margin-bottom:4px;">
         <div class="poc-banner-title">
-          <span>🚀</span> PROOF OF CONCEPT & LIVE PRODUCTION WEB VIEWER (CLICKABLE)
+          <span>🚀</span> LIVE HOSTED WEB APP &amp; REPOSITORY LINKS (CLICKABLE)
         </div>
-        <span class="tag-pass">STATUS: 100% OPERATIONAL (VERCEL PRODUCTION)</span>
+        <span class="tag-pass">VERCEL PRODUCTION + MAIN BRANCH</span>
       </div>
       <div class="poc-links-grid">
         <div class="poc-link-item">
-          <span class="label">Primary Production Web Viewer (WASD Roam)</span>
+          <span class="label">Live Web App (3D Twin + Walkable Floor Paths)</span>
           <a href="https://epic-space.vercel.app">https://epic-space.vercel.app</a>
         </div>
         <div class="poc-link-item">
-          <span class="label">Standalone 360° Station Tour (5.7K Equirectangular)</span>
+          <span class="label">Interactive POI, Spatial Search &amp; A* Path Tour</span>
           <a href="https://epic-space.vercel.app/pano">https://epic-space.vercel.app/pano</a>
         </div>
         <div class="poc-link-item">
-          <span class="label">Direct 3D Model Walkthrough & Dollhouse Orbit</span>
-          <a href="https://epic-space.vercel.app/viewer/model.html">https://epic-space.vercel.app/viewer/model.html</a>
+          <span class="label">Updated Repository Branch (main)</span>
+          <a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main">github.com/epicdigital2024-crypto/namma-space/tree/main</a>
         </div>
         <div class="poc-link-item">
-          <span class="label">Source Code & Full Reproduction Repository</span>
-          <a href="https://github.com/epicdigital2024-crypto/namma-space">github.com/epicdigital2024-crypto/namma-space</a>
+          <span class="label">Proof of Concept &amp; Verification Links PDF</span>
+          <a href="https://epic-space.vercel.app/Proof_of_Concept_and_Web_Viewer_Link.pdf">.../Proof_of_Concept_and_Web_Viewer_Link.pdf</a>
         </div>
       </div>
     </div>
 
-    <h2 class="section-title">1. Executive Abstract & Problem Formulation</h2>
-    <p>
-      Digital twin reconstruction from sparse consumer-grade spherical visual data has historically suffered from a crippling trade-off: 
-      volumetric Neural Radiance Fields (NeRFs) and 3D Gaussian Splats (3DGS) achieve photographic view synthesis but yield degenerate uncalibrated metric scale, floating artifacts, and heavy client compute burdens; conversely, traditional photogrammetry produces jagged, hollow non-watertight meshes with missing specular characteristics. 
-      <b>Epic Space</b> resolves this dichotomy through a unified, 8-stage hybrid architectural paradigm that consumes seven 5.7K equirectangular panoramas (5952 × 2976 px) captured across a calibrated residential living suite and generates:
-      (1) an anisotropic 3D Gaussian Splat model trained under strict 6 GB VRAM budgets with MCMC densification, and 
-      (2) a metric, gravity-aligned, phototextured CAD-grade watertight 3D architectural model (&le; 20.0 MiB) delivered directly to commodity web browsers at 60 FPS without software installation.
+    <h2 class="section-title" style="margin:6px 0 4px 0;">1. Executive Abstract &amp; Multi-Room Architecture</h2>
+    <p style="font-size:8.2pt;margin-bottom:4px;">
+      <b>Epic Space</b> addresses the core trade-off between photorealistic Neural Radiance Fields / 3D Gaussian Splats and metrically calibrated CAD/BIM geometry across a connected <b>3-room residential suite</b> (Living Room, Kitchen, Master Bedroom; <b>17 calibrated 5.7K Insta360 X3 stations</b>, floor <code>Y=0.00 m</code>, eye level <code>1.50 m</code>). Our 8-stage pipeline produces both radiance splats and a <code>2.13 MiB</code> phototextured watertight mesh, coupled with a zero-build WebGL navigation engine featuring <b>wall-clear spatial POI indexing</b> (32 POIs), <b><code>Ctrl+K</code> fuzzy search</b>, <b>portal-constrained A* floor pathfinding</b> across all 289 station pairs, and a <b>3-tier WebXR / Camera+Gyro / Desktop AR</b> guidance mode.
     </p>
 
-    <h2 class="section-title">2. System Architecture Overview</h2>
-    <p>
-      The Epic Space system architecture comprises four interconnected, decoupled functional tiers designed to ensure complete reproducibility, metric fidelity, and sub-second web streaming:
-    </p>
-
-    <div class="arch-flow">
+    <h2 class="section-title" style="margin:6px 0 4px 0;">2. System Architecture Overview</h2>
+    <div class="arch-flow" style="margin:4px 0;">
       <div class="arch-box">
         <h4>1. Edge Capture Tier</h4>
-        <p>Insta360 X3 dual-sensor 5.7K camera; rigid survey tripod with fixed 1.50m &plusmn; 0.05m datum; laser distance meter (&plusmn; 1.5mm); Wi-Fi remote triggering eliminating operator occlusion.</p>
+        <p>Insta360 X3 5.7K/12K dual-fisheye captures across 17 stations; rigid 1.50m tripod datum; Class II laser door anchor (2.070m).</p>
       </div>
       <div class="arch-box">
         <h4>2. Processing Pipeline</h4>
-        <p>Automated QC (Laplacian &gt; 100, exposure check); 18-crop pinhole decomposition; rig-aware binary masking; GPU SIFT matching with zero-baseline pair elimination in COLMAP.</p>
+        <p>Automated Stage 1 QC; 18-crop pinhole decomposition; rig-aware masks; COLMAP SfM with zero-baseline pruning.</p>
       </div>
       <div class="arch-box">
         <h4>3. Hybrid Reconstructor</h4>
-        <p>Screened Poisson planar surface reconstruction; PBR texture baking (albedo, normal, roughness, metallic); RANSAC floor metric alignment (Y=0.00m) anchored to 2.07m door.</p>
+        <p>Phototextured 3-room architectural mesh + RANSAC metric gravity alignment (Y=0.00m) + unified venue.json spatial graph.</p>
       </div>
       <div class="arch-box">
-        <h4>4. Client WebGL Engine</h4>
-        <p>Three.js WebGL 2.0 runtime; AABB sliding collision physics; WASD first-person roam; 3D Orbit Mode; 2D floorplan radar; 5.7K equirectangular reflection mapping.</p>
+        <h4>4. Client Navigation Engine</h4>
+        <p>Three.js WASD AABB sliding collision + clickable POI editor + Ctrl+K Search + A* floor paths + 3-tier AR navigator.</p>
       </div>
     </div>
 
-    <h2 class="section-title">3. Key Architectural Metrics & Physical Constraints</h2>
-    <table class="data-table">
+    <h2 class="section-title" style="margin:6px 0 4px 0;">3. Key Architectural Metrics &amp; Physical Constraints</h2>
+    <table class="data-table" style="margin:4px 0 5px 0;">
       <thead>
         <tr>
           <th>System Parameter</th>
@@ -423,8 +447,8 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
         <tr>
           <td><b>Asset Storage Footprint</b></td>
           <td>&le; 20.0 MiB total binary bundle</td>
-          <td>17.8 MiB (living_model.glb with full PBR textures)</td>
-          <td><span class="tag-pass">PASSED (17.8 MiB)</span></td>
+          <td>2.13 MiB (3-room living_model.glb) / 13.60 MiB (LOD0 splat)</td>
+          <td><span class="tag-pass">PASSED (&le; 20 MiB)</span></td>
         </tr>
         <tr>
           <td><b>WebGL Frame Performance</b></td>
@@ -441,13 +465,13 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
       </tbody>
     </table>
 
-    <div class="img-grid-2" style="margin-top: 6px;">
+    <div class="img-grid-2" style="margin-top: 4px;">
       <div class="img-card">
-        <img src="__IMG_MINIMAP__" alt="Top-Down Minimap Radar">
-        <div class="img-card-caption">Figure 1.1: 2D Floorplan Radar & Metric Coordinate Grid with 7 Calibrated Capture Stations.</div>
+        <img src="__IMG_MINIMAP__" alt="Top-Down Minimap Radar" style="height: 76px;">
+        <div class="img-card-caption">Figure 1.1: 2D Floorplan Radar &amp; Metric Coordinate Grid with 7 Living Stations.</div>
       </div>
       <div class="img-card">
-        <img src="__IMG_ORBIT_MODE__" alt="3D Orbit Dollhouse Mode">
+        <img src="__IMG_ORBIT_MODE__" alt="3D Orbit Mode" style="height: 76px;">
         <div class="img-card-caption">Figure 1.2: Client WebGL Interface featuring 3D Orbit Mode, Walk Roam, and Floorplan.</div>
       </div>
     </div>
@@ -863,7 +887,7 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
         <tr>
           <td><b>Total Bundle Size</b></td>
           <td>&le; 20.0 MiB asset ceiling</td>
-          <td>17.8 MiB (living_model.glb self-contained)</td>
+          <td>2.13 MiB (3-room living_model.glb) / 13.60 MiB (LOD0 splat)</td>
           <td><span class="tag-pass">100% COMPLIANT</span></td>
         </tr>
         <tr>
@@ -911,29 +935,29 @@ def build_technical_abstract_html(base_dir, comp_dir, brain_dir):
           <tr>
             <td><b>Production 3D Walkthrough</b></td>
             <td><a href="https://epic-space.vercel.app" style="color: #0284c7; font-weight: 700;">https://epic-space.vercel.app</a></td>
-            <td>WASD roam + mouse look, AABB collision sliding, floorplan radar cone.</td>
+            <td>3-room WASD roam + mouse look, AABB collision sliding, floorplan radar cone.</td>
           </tr>
           <tr>
             <td><b>Dedicated 360° Pano Tour</b></td>
             <td><a href="https://epic-space.vercel.app/pano" style="color: #0284c7; font-weight: 700;">https://epic-space.vercel.app/pano</a></td>
-            <td>Original 5.7K equirectangular stitched panoramas, 7 stations, drag look.</td>
+            <td>17 calibrated stations (Living, Kitchen, Bedroom), clickable POIs, Ctrl+K Search, A* &amp; AR.</td>
           </tr>
           <tr>
             <td><b>Local Offline Server</b></td>
-            <td><a href="http://localhost:8080/viewer/model.html" style="color: #0284c7; font-weight: 700;">http://localhost:8080/viewer/model.html</a></td>
-            <td>Zero-latency local evaluation endpoint (python -m http.server 8080).</td>
+            <td><a href="http://127.0.0.1:8080/viewer/model.html" style="color: #0284c7; font-weight: 700;">http://127.0.0.1:8080/viewer/model.html</a></td>
+            <td>Zero-latency local evaluation endpoint (python scripts/stage8_check.py).</td>
           </tr>
           <tr>
             <td><b>GitHub Source Repository</b></td>
-            <td><a href="https://github.com/epicdigital2024-crypto/namma-space" style="color: #0284c7; font-weight: 700;">github.com/epicdigital2024-crypto/namma-space</a></td>
-            <td>Complete pipeline code, reproducible make targets, and documentation.</td>
+            <td><a href="https://github.com/epicdigital2024-crypto/namma-space/tree/main" style="color: #0284c7; font-weight: 700;">github.com/epicdigital2024-crypto/namma-space/tree/main</a></td>
+            <td>Complete pipeline code, POI/navigation modules, and verification tests.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <p style="font-size: 7.2pt; color: #64748b; margin-top: 4px;">
-      <b>Evaluation Instructions for Reviewers:</b> To test free-roaming, open <a href="https://epic-space.vercel.app" style="color:#0284c7;">https://epic-space.vercel.app</a>. Click anywhere on the viewport to lock mouse controls. Use <b>W/A/S/D</b> or arrow keys to move, hold <b>Shift</b> to sprint, and move the mouse to look in 6DOF. Click <b>🏛️ Orbit Mode</b> to orbit the dollhouse, <b>📐 Floorplan</b> for top-down calibration, or <b>📸 360° Pano</b> to view the original 5.7K equirectangular stitched panoramas across all 7 stations.
+      <b>Evaluation Instructions for Reviewers:</b> Open <a href="https://epic-space.vercel.app/pano" style="color:#0284c7;">https://epic-space.vercel.app/pano</a> to click POIs, run <b>Ctrl+K</b> spatial search, and follow portal-safe A* walkable floor paths across all 3 rooms, or visit <a href="https://epic-space.vercel.app" style="color:#0284c7;">https://epic-space.vercel.app</a> for free-roaming <b>W/A/S/D</b> walkthroughs at 1.50 m eye level.
     </p>
 
     <div class="running-footer">
