@@ -327,7 +327,7 @@
   </div>
 
   <script type="importmap">
-    { "imports": { "three": "./js/three.module.js" } }
+    { "imports": { "three": "/viewer/js/three.module.js" } }
   </script>
   <script type="module">
     import * as THREE from 'three';
@@ -335,9 +335,9 @@
       createSpatialIndex, findRoute, mergePois, addCustomPoi, removePoi, resetCustomPois,
       exportVenueJson, parseImportedPois, normalizePoi, normalizeAngle,
       yawPitchFromDir, dirFromYawPitch, stationYawTo, stationBgRotY, worldToMinimap, dist2, dist3
-    } from './js/namma-nav.js';
-    import { createSearchUI } from './js/search-ui.js';
-    import { createArNavigator } from './js/ar-nav.js';
+    } from '/viewer/js/namma-nav.js';
+    import { createSearchUI } from '/viewer/js/search-ui.js';
+    import { createArNavigator } from '/viewer/js/ar-nav.js';
 
     const $ = (id) => document.getElementById(id);
     const toast = (msg) => {
